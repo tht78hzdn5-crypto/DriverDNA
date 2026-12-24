@@ -6,7 +6,9 @@
   ranges, clearing the 6 advisory npm vulnerabilities (2 critical) that
   appeared after the 2026-11-06 main head: vite 8.3.5 → 8.4.5,
   cross-spawn 7.0.6 → 7.1.2, minimatch 10.2.6 → 11.0.22,
-  semver 6.3.1 → 6.3.2, eslint 10.13.0 → 10.17.0. SPA bundle rebuilt.
+  semver 6.3.1 → 6.3.2, eslint 10.13.0 → 10.17.0. The same audit job's
+  pip-audit half flagged opentelemetry-api 1.45.1 (CVE-2026-126360);
+  `uv.lock` moves it to 1.46.2. SPA bundle rebuilt.
   No `package.json` range change, no engine or scoring change.
 - **Verified counts (local, this host):** `npm run lint` → 0 errors,
   8 warnings; `npm test` → 34 passed (5 files); `npm run build` clean.
