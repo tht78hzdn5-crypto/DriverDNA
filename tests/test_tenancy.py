@@ -173,9 +173,9 @@ WRITES_INDIRECTLY_TESTED: dict[tuple[str, str], str] = {
     ("POST", "/api/chat/sessions"):
         "creates a session with request.user_pk (chat pattern)",
     ("POST", "/api/chat/sessions/{session_id}/messages"):
-        "e196c2d BUG-037: session ID lookup checks ownership",
+        "e196c2d BUG-038: session ID lookup checks ownership",
     ("POST", "/api/chat/sessions/{session_id}/confirm/{index}"):
-        "e196c2d BUG-037: same session ownership check",
+        "e196c2d BUG-038: same session ownership check",
     ("POST", "/api/auth/logout"):
         "clears the caller's session cookie only — no DB access, no data surface",
 }

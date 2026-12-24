@@ -580,7 +580,7 @@ def test_pitlane_laps_are_skipped_before_any_fetch_when_enabled(db):
 
 
 def test_sync_driver_cleans_up_memory_between_cohorts(db, monkeypatch):
-    """Memory guard (BUG-037): sync_driver triggers explicit garbage collection
+    """Memory guard (BUG-055): sync_driver triggers explicit garbage collection
     at the end of each cohort to prevent memory exhaustion on constrained hosts."""
     import gc
     gc_calls = 0
