@@ -1,5 +1,32 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-23 (bug-log consolidation; issues and project cleanup).**
+
+- **What changed:** `docs/BUG-LOG.md` consolidated and verified against
+  main. Mojibake (double-encoded UTF-8, 214 lines) repaired; duplicate IDs
+  resolved — the Garage61 sync OOM entry renumbered BUG-037 → BUG-055 and
+  the census N² entry BUG-038 → BUG-056, since BUG-037/BUG-038 already
+  belonged to the earlier-discovered Google OAuth CSRF and chat-session
+  ownership entries; references in tests and this file corrected to match.
+  BUG-057 (Hockenheim corner map, issue #95) filed as open; two
+  fixed-but-unfiled defects backfilled as BUG-058 (password-reset minimum
+  length, PR #61) and BUG-059 (dependency advisories, PR #68/#97). Stale
+  in-entry claims corrected: BUG-056's named pin tests never existed (fix
+  unpinned, issue #104), BUG-046's unmerged-PR-#54 note removed (merged;
+  payload v13). An index table now heads the log.
+- **Verified counts:** 60 bug-log entries — 3 open/mitigated (BUG-057 open;
+  BUG-032 and BUG-013b mitigated with open parts), 57 fixed/closed
+  (including BUG-019 closed-premise-falsified and BUG-018
+  closed-undiagnosed).
+- **Issues filed:** #98 (BUG-013b detection), #99 (BUG-032b per-user
+  config), #100 (Tranche 2), #101 (retrospective), #102 (OAuth
+  email_verified/google_sub), #103 (pit-lane laps), #104 (census pin
+  tests). Open bug-log entries link their issue.
+- **Project cleanup:** 5 project items marked Done; Tranche 2 (#100) and
+  the retrospective (#101) filed as Todo issues; issue #4 closed.
+
+---
+
 **Snapshot date: 2026-12-23 (npm audit advisories cleared in the UI toolchain).**
 
 - **What shipped:** lockfile-only updates within existing `ui/package.json`
@@ -17,7 +44,7 @@
 
 ---
 
-**Snapshot date: 2026-10-30 (Stage 2 tendency persistence, SPEC.md A59, PR pending — unmerged).**
+**Snapshot date: 2026-10-30 (Stage 2 tendency persistence, SPEC.md A59, PR pending — unmerged).** *(Superseded 2026-12-23: the Stage 2 code merged in PR #77; the "PR pending — unmerged" framing below is history, not current state.)*
 
 - **What shipped:** fixed eras (per-driver lap blocks, default 500, never
   re-cut, frozen summaries on close) replacing A36's re-cut buckets;
@@ -217,7 +244,7 @@
   register does, a permanent lockout (BUG-034); all pre-A32 rows owned by a
   seeded account with a `'placeholder'` hash no password can match (BUG-035);
   and the tenancy test gate ACCOUNTS-SPEC specified never being written
-  (BUG-036). BUG-037/035 backfill the two `e196c2d` security fixes that merged
+  (BUG-036). BUG-037/038 backfill the two `e196c2d` security fixes that merged
   without entries.
 - **Not a hole, but pinned too high:** the blob store is shared rather than
   per-user (`blobs.py:114-125`). No leak is reachable — `lap_pk` is globally
