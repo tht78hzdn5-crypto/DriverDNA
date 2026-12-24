@@ -711,3 +711,91 @@ The two reinforce pairs needed no rule: `smooth_hands` vs `one_commitment`
 measure different things (RMS steering acceleration vs correction count)
 with different drills, and `commit_early` vs the throttle pair is outcome vs
 input shape — so both voices speak at the same corner.
+
+## Racing-school fundamentals language (2026-12-23)
+
+Owner supplied paraphrase summaries of a racing-school text (chapters 1-12)
+on 2026-12-23 and directed that the learnings be recorded here. Per the prime
+coaching rule above, this section records enduring concepts in our own words.
+Books lend language, not authority: no advice is justified by a source, only
+by this driver's evidence plus vehicle dynamics, and no coaching concept
+enters the ontology without a versioned principle and a deterministic trigger.
+
+### Priority and diagnosis order
+
+- Diagnose in this order: line, then corner-exit speed, then corner entry.
+  Exit speed carries down the following straight, so check it before chasing
+  later braking. Near the pace, minimum corner speed from turn-in to apex is
+  the gauge; earlier in learning, exit speed or exit RPM serves.
+- Needing more steering after the apex, or being unable to unwind the wheel
+  at exit, is an early-apex / line symptom. Check line before treating excess
+  steering purely as a pedal or rotation problem. Unused road at exit is the
+  opposite symptom: apex too late, entry speed given away.
+- Apex placement follows corner shape: constant radius slightly past the
+  midpoint, decreasing radius later, increasing radius earlier, tight
+  hairpin usually a single late apex. Banking, camber, surface, and
+  elevation change grip and therefore the line; compression adds grip,
+  crests remove it.
+
+### Corner types, name-free cues (owner preference, 2026-12-23)
+
+The owner does not remember turn names and will never do specific drills; he
+just races. Coaching cues therefore describe the type of corner and the
+technique, never a named corner, and arrive as one cue per race: one action,
+one feel to look for. Explanation belongs after the race. Corner names may
+remain in trace analysis for the record. Where an ontology principle carries
+a drill field, its driver-facing expression for this owner is an in-race cue,
+not an isolated practice routine.
+
+- A corner that leads onto a straight rewards exit speed and a later apex.
+- A corner that ends a straight rewards braking deep and arriving at the
+  right speed.
+- A corner that leads into another corner is the sacrifice in a linked pair:
+  give up the less important corner to set up the one that leads onto the
+  straight. The longer the gap between them, the less is given up.
+
+### Four blocks of corner entry
+
+Entry decomposes into throttle-to-brake transition, straight-line
+deceleration, brake-turn (holding or releasing pressure while turning), and
+brake-to-throttle transition. Not every corner uses all four. The later the
+throttle point, the more brake-turning a corner wants. Slower, tighter
+corners want more trail braking to rotate the car; faster, sweeping corners
+want less, sometimes maintenance throttle instead. Brake-turn release has two
+shapes: a steady bleed-off, and a constant light level held through a long
+or decreasing-radius entry.
+
+Brake procedure: find threshold pressure first by pressing harder each lap,
+then move the brake point later in small steps, and back up if the line or
+throttle point suffers. Arriving at the right speed matters more than
+braking hardest. For small speed cuts, lighter braking or a partial lift
+beats threshold braking. Earlier throttle bought with a slower entry usually
+does not repay the time lost.
+
+### Balance and recovery language
+
+- Understeer is front slip angle exceeding rear; oversteer is the reverse;
+  neutral is equal slip angles with yaw still present. Peak grip lives in a
+  narrow slip range; more slide is not more speed.
+- Snapping off the brake, pausing between brake and throttle, and lifting
+  the throttle all tend toward oversteer, in proportion to abruptness.
+  Gradual throttle tends toward understeer; abrupt throttle toward
+  oversteer. Fix exit understeer with less throttle, not more steering.
+- Slide recovery is correction toward where the rear is going, a pause while
+  the slide stops, then recovery by unwinding quickly before the car snaps
+  back. Match throttle to the cause, small changes only, never snap it shut.
+  Once spun, both feet in and stay stopped until rejoining is safe.
+- Vision is a no-signal fundamental under the rules above: eyes up, look
+  where you want to go, anticipation over reaction. It carries a self-check,
+  never a score or confidence value.
+- Judgment beats bravery: approach the limit in small steps in entry speed
+  and throttle timing. A spin is not required to find the limit.
+
+### Racecraft, when the data or the race raises it
+
+The overtaking driver carries primary responsibility. Passing with exit
+speed, leaving a gap before the corner to accelerate early, is preferred
+where possible. Look past the car ahead for your own references. Grade your
+own driving after a race, not only the finishing position. These are
+interpretation and race-management language; they never become measured
+claims about the driver without evidence.
