@@ -1,5 +1,18 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-24 (Retrospective period analysis design, issue #101 / A70).**
+
+- **What changed:** design doc `docs/RETROSPECTIVE-DESIGN.md` plus
+  slice 1 measurement only (`coaching/retrospective.py`: calendar
+  period aggregates, detector rates, metric medians, min-speed by
+  corner class, deltas with confounders surfaced — cohort mix shift,
+  config fingerprint change/unknown, pit-flagged counts; insufficient
+  evidence explicit, no invented threshold). No causation claims; no
+  DB read path, payload, ontology, scoring, or tendency change.
+  Follow-ups #121-#124 filed. Pinned by `tests/test_retrospective.py`,
+  red first.
+---
+
 **Snapshot date: 2026-12-24 (Tranche 2 line/geometry design, issue #100 / A69).**
 
 - **What changed:** design doc `docs/LINE-GEOMETRY-DESIGN.md` plus
