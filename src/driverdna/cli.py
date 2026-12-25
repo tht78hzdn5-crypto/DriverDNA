@@ -423,13 +423,20 @@ def sync(
                 "A cohort re-enters the window as soon as you drive it again."
             )
 
+        pitlane_excluded = sum(s.laps_pitlane_excluded for s in summaries)
+        if pitlane_excluded:
+            typer.echo(
+                f"\nnote: {pitlane_excluded} lap(s) proved pit involvement "
+                f"from their own trace and were stored but excluded from "
+                f"analysis (sync.exclude_pitlane_trace_laps)."
+            )
         pitlane = sum(s.laps_pitlane for s in summaries)
         if pitlane and not config.sync.skip_pitlane_laps:
             typer.echo(
-                f"\nnote: {pitlane} lap(s) flagged `pitlane` were imported "
-                f"anyway (sync.skip_pitlane_laps is off). A pit-lane start "
-                f"does not cover a full lap; set sync.skip_pitlane_laps = true "
-                f"to leave them out."
+                f"\nnote: {pitlane} lap(s) flagged `pitlane` by the API "
+                f"were fetched anyway (sync.skip_pitlane_laps is off; the "
+                f"boolean's meaning is unverified). Any whose trace proves "
+                f"pit involvement were excluded from analysis above."
             )
 
         evicted = db.enforce_retention(config.retention.raw_laps_per_cohort)
@@ -1221,8 +1228,24 @@ def verify_observations_cmd(
 
 @app.command("rebuild-map")
 def rebuild_map(
-    car: str = typer.Option(..., help="Car label of the cohort to rebuild."),
-    track: str = typer.Option(..., help="Track label of the cohort to rebuild."),
+    car: str | None = typer.Option(
+        None,
+        help="Car label of the cohort to rebuild. Required unless "
+        "--dry-run scans every cohort.",
+    ),
+    track: str | None = typer.Option(
+        None,
+        help="Track label of the cohort to rebuild. Required unless "
+        "--dry-run scans every cohort.",
+    ),
+    dry_run: bool = typer.Option(
+        False, "--dry-run",
+        help="Read-only detection (BUG-013b): recompute each corner's "
+        "centroid and windows from self laps only and report cohorts whose "
+        "frozen map self laps cannot reproduce (suspect reference-founded). "
+        "Writes nothing. Omit --car/--track to scan every cohort. Exits 1 "
+        "when any cohort is suspect.",
+    ),
     db_path: str = typer.Option(
         None, "--db",
         help="Store: a SQLite path, or a postgresql:// URL. "
@@ -1253,10 +1276,66 @@ def rebuild_map(
     """
     from driverdna.config import load_config
     from driverdna.db import Database
-    from driverdna.pipeline import RawTracesUnavailable, rebuild_cohort_map
+    from driverdna.pipeline import (
+        RawTracesUnavailable,
+        check_all_cohort_maps,
+        check_cohort_map,
+        rebuild_cohort_map,
+    )
+
+    if not dry_run and (car is None or track is None):
+        typer.echo(
+            "error: --car and --track are required to rebuild "
+            "(omit them only with --dry-run to scan every cohort)"
+        )
+        raise typer.Exit(code=2)
+    if dry_run and (car is None) != (track is None):
+        typer.echo("error: pass both --car and --track, or neither to scan all")
+        raise typer.Exit(code=2)
 
     db_path = _require_store(db_path)
     config = load_config()
+    if dry_run:
+        with Database.open(db_path) as db:
+            if car is not None and track is not None:
+                one = check_cohort_map(db, car=car, track=track, config=config)
+                if one is None:
+                    typer.echo(
+                        f"error: no corner map for {car} @ {track} — "
+                        "nothing to check"
+                    )
+                    raise typer.Exit(code=2)
+                results = [one]
+            else:
+                results = check_all_cohort_maps(db, config=config)
+        suspect = 0
+        for check in results:
+            typer.echo(
+                f"{check.verdict.upper()} {check.car} @ {check.track}"
+            )
+            for corner_check in check.corners:
+                if corner_check.verdict == "ok":
+                    continue
+                typer.echo(
+                    f"  {corner_check.corner_id}: {corner_check.verdict} "
+                    f"({corner_check.n_self_observations} self, "
+                    f"{corner_check.n_reference_observations} reference "
+                    "observation(s))"
+                )
+                for reason in corner_check.reasons:
+                    typer.echo(f"    - {reason}")
+            if check.verdict == "suspect":
+                suspect += 1
+        if suspect:
+            typer.echo(
+                f"{suspect} suspect cohort(s): frozen geometry self laps "
+                "cannot reproduce. Recovery is a real rebuild-map run on "
+                "each suspect cohort."
+            )
+            raise typer.Exit(code=1)
+        typer.echo("no suspect cohorts")
+        return
+    assert car is not None and track is not None  # guarded above
     try:
         with Database.open(db_path) as db:
             result = rebuild_cohort_map(

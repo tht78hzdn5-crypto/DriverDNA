@@ -258,6 +258,40 @@ model (M6), carry confidence + evidence count, and are rendered, never computed.
 Durable record of forks and their resolutions (per the Decision-discipline rule
 in `AGENTS.md`). Newest first.
 
+- **2026-11-06 — Coach-v7: no bare percentages (SPEC.md A64, BUG-054, PR pending).**
+  Two live coach-v6 runs for Navarra (gemini-3.6-flash) were rejected by
+  the grounding validator on the same tripwire: the model wrote "squeeze
+  to 100%" for full throttle, and 100.0 is not in the payload number
+  pool. Prompt-side fix only — the validator was right both times and is
+  untouched. Coach prompt v6 → v7, chat v5 → v6: pedal positions are
+  words, never numbers ("full throttle", never "100%"; "full brake",
+  never "100% brake"), and never write a percentage unless that number
+  appears in the payload/bundle. Payload 14, tendency v3, ontology v9,
+  scoring dm-v3 unchanged; deterministic output byte-identical by
+  construction (prompt-only change). Pinned by
+  tests/test_coaching_coachv7.py, including the exact live phrasing
+  still rejected against the fixture cohort (the synthetic payload's
+  beliefs score exactly 100.0, so "100%" passes against it — the test
+  documents that rather than hiding it).
+
+- **2026-10-30 — Coach-v6: history narration + mechanical repetition check (SPEC.md A63, PR pending).**
+  Bob's 2026-10-30 direct statement supersedes plan §9.3 ("shorter beats
+  more descriptive"): descriptive, detailed prose with concrete scenarios
+  and mental models is what he wants to read; length alone is not a
+  defect, repetition and generic filler are. Coach prompt v5 → v6, chat
+  v4 → v5: descriptive style instruction verbatim, history rule
+  rewritten (state each principle's history once, in full, where it
+  matters most; never restate), anti-repetition + anti-filler rules
+  added. Validator gains a mechanical repetition check over
+  model-authored fields only (why, explanation, statement, focus,
+  guess); engine expressions/actions and hypothesis basis excluded by
+  design; entertainment-flag sentence excluded; fragments under four
+  words ignored; no length cap anywhere. Payload 14, tendency v3,
+  ontology v9 (moved by A62), scoring dm-v3 unchanged; deterministic output
+  byte-identical on the owner corpus. Open at PR time: the plan §8
+  acceptance read transfers from v5 (never satisfied by a real model
+  run) — Bob reads one real coach-v6 output before v6 merges.
+
 - **2026-10-30 — Stage 3: narration + session dimension (SPEC.md A61, PR pending).**
   Coach prompt gains exactly one tendency-acknowledgment instruction class
   (coach-v4 → v5); chat prompt gains the same class (chat-v3 → v4);
@@ -280,6 +314,25 @@ in `AGENTS.md`). Newest first.
   are thin for CARRY); Driver Model byte-identical; driver payload
   +1.2%. Open at PR time: the plan §8 acceptance read (Bob reads one real
   coach output against the new prompt; mocked output is canned).
+
+- **2026-10-30 — Tranche 4 vehicle management + stat banding path (SPEC.md A62, PR pending).**
+  The ABS principle (`cp.abs_usage.stay_off_the_abs`, median ABS ratio
+  floor 0.25) could not file under the shipped taxonomy: stat gates
+  need a band phase, the invariant test requires that phase to be one
+  of the fundamental's phases, and `vehicle_management` has no phases —
+  while `band_phase=None` crashed the engine for stat gates (BUG-052).
+  The `phases=("entry",)` workaround filed cleanly but moved the
+  `vehicle_management` belief 66.15 → 77.1; Bob declined the scoring
+  change on 2026-10-30 ("keep scoring frozen"), so the tranche resumed
+  on an accepted design instead: stat banding via the None dispatch —
+  magnitude is the gate's own statistic, band from multiples of its
+  floor (1.5/2.0), `magnitude_kind="gate_statistic"`, no taxonomy or
+  scoring change, beliefs byte-identical. Presentation growth
+  (entry-banded 30 → stat-banded ~66 items) accepted, not tuned away;
+  bare SPA value. Car-control detector design concluded honest absence
+  (no vehicle model, no sample backfill, incident balance already
+  routed); tire utilization, weight transfer, and slip management stay
+  no_signal.
 
 - **2026-10-30 — Steering/throttle coaching tranche (SPEC.md A60, PR pending).**
   Three measured techniques gain principles on the A57 `MetricStatGate`

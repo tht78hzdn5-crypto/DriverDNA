@@ -1,0 +1,113 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriverDNA Pyodide spike (#107)</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; margin: 1rem; }
+  button { font-size: 1.2rem; padding: .8rem 1.4rem; }
+  pre { white-space: pre-wrap; word-break: break-all; background: #111;
+        color: #eee; padding: 1rem; border-radius: .5rem; }
+  .pass { color: #0a0; font-weight: bold; } .fail { color: #c00; font-weight: bold; }
+</style>
+<h1>DriverDNA Pyodide spike</h1>
+<p>Issue #107 measurement. Tap Run once, wait, screenshot or copy the result.</p>
+<button id="run">Run measurement</button>
+<pre id="out">idle</pre>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.29.0/full/pyodide.js"></script>
+<script>
+const EXPECTED = "1eea5e5dd3f3d84f3b9dc1ac809b378aaf49160fabb7a62917b3c3cd031a5b9d";
+const ENGINE = [
+  "driverdna/__init__.py", "driverdna/config.py", "driverdna/signals.py",
+  "driverdna/ingest/__init__.py", "driverdna/ingest/contract.py",
+  "driverdna/ingest/parser.py", "driverdna/corners/__init__.py",
+  "driverdna/corners/segmenter.py", "driverdna/metrics/__init__.py",
+  "driverdna/metrics/technique.py", "driverdna/metrics/detectors.py",
+];
+const FIXTURES = [
+  "Garage_61_59384F.csv","Garage_61_5HAH7B.csv","Garage_61_5ZBWTZ.csv",
+  "Garage_61_B3M5ZW.csv","Garage_61_HKWPXX.csv","Garage_61_K56YRV.csv",
+  "Garage_61_RH11X7.csv","Garage_61_VHC6M4.csv","Garage_61_W5JRZB.csv",
+  "Garage_61_WC6PRT.csv","Garage_61_WN30FK.csv","Garage_61_ZE3WQQ.csv",
+];
+const out = document.getElementById("out");
+const log = (s) => { out.textContent += "\n" + s; };
+const now = () => performance.now();
+
+document.getElementById("run").onclick = async () => {
+  out.textContent = "starting…";
+  try {
+    const t0 = now();
+    const pyodide = await loadPyodide();
+    log(`interpreter: ${((now()-t0)/1000).toFixed(2)}s`);
+    const t1 = now();
+    await pyodide.loadPackage(["numpy", "micropip"]);
+    log(`numpy+micropip load: ${((now()-t1)/1000).toFixed(2)}s`);
+
+    // Fetch engine + fixtures into the in-memory FS (paths relative to repo root).
+    const t2 = now();
+    for (const rel of ENGINE) {
+      const text = await (await fetch("../../src/" + rel)).text();
+      pyodide.FS.mkdirTree("/engine/" + rel.split("/").slice(0,-1).join("/"));
+      pyodide.FS.writeFile("/engine/" + rel, text);
+    }
+    pyodide.FS.mkdirTree("/fixtures");
+    for (const name of FIXTURES) {
+      const text = await (await fetch("../../tests/fixtures/" + name)).text();
+      pyodide.FS.writeFile("/fixtures/" + name, text);
+    }
+    for (const name of ["payload.py", "pydantic_stub.py"]) {
+      pyodide.FS.writeFile("/" + name, await (await fetch(name)).text());
+    }
+    log(`engine+fixtures fetch: ${((now()-t2)/1000).toFixed(2)}s`);
+
+    // Real pydantic first; stub fallback, reported either way.
+    const t3 = now();
+    let pydanticMode = "real (micropip)";
+    try {
+      const micropip = pyodide.pyimport("micropip");
+      await micropip.install("pydantic");
+    } catch (e) {
+      pydanticMode = "STUB (micropip failed: " + e + ")";
+      pyodide.runPython(`
+import sys
+sys.path.insert(0, "/")
+import pydantic_stub
+sys.modules["pydantic"] = pydantic_stub
+`);
+    }
+    log(`pydantic [${pydanticMode}]: ${((now()-t3)/1000).toFixed(2)}s`);
+
+    const t4 = now();
+    pyodide.runPython(`
+import sys
+sys.path.insert(0, "/engine")
+sys.path.insert(0, "/")
+import payload
+`);
+    log(`engine import: ${((now()-t4)/1000).toFixed(2)}s`);
+    const cold = (now() - t0) / 1000;
+    log(`COLD START TOTAL: ${cold.toFixed(2)}s  (kill > ~5s)`);
+
+    const t5 = now();
+    const result = pyodide.runPython(`
+import json, payload
+json.dumps(payload.run("/fixtures"))
+`);
+    const runS = (now() - t5) / 1000;
+    const r = JSON.parse(result);
+    log(`COHORT RUN (12 laps, ${r.corners} corners): ${runS.toFixed(2)}s  (kill > ~60s)`);
+    log(`checksum: ${r.checksum}`);
+    log(`expected: ${EXPECTED}`);
+    log(r.checksum === EXPECTED ? "CHECKSUM MATCH" : "CHECKSUM MISMATCH — kill criterion");
+    if (performance.memory) {
+      log(`JS heap used: ${(performance.memory.usedJSHeapSize/1048576).toFixed(1)} MB`);
+    } else {
+      log("JS heap: not exposed by this browser");
+    }
+    log(`userAgent: ${navigator.userAgent}`);
+    log("DONE — report all lines above.");
+  } catch (e) {
+    log("ERROR: " + e);
+  }
+};
+</script>
