@@ -100,7 +100,8 @@ def test_build_is_deterministic():
 
 @pytest.mark.parametrize(
     "filename,n_corners",
-    [("Garage_61_RH11X7.csv", 10), ("Garage_61_HKWPXX.csv", 14)],
+    # BUG-057 evidence gate: HKWPXX loses 2 flat-out kinks, 14 -> 12.
+    [("Garage_61_RH11X7.csv", 10), ("Garage_61_HKWPXX.csv", 12)],
 )
 def test_fixture_self_match_is_complete_and_ordered(filename, n_corners):
     lap = parse_lap(FIXTURES_DIR / filename)
@@ -125,7 +126,8 @@ def test_real_race_laps_match_the_frozen_map():
         spans = segment_lap(lap, CONFIG)
         ids = corner_map.match_lap(lap, spans, CONFIG.identity)
         matched = [i for i in ids if i is not None]
-        assert len(matched) >= 11, f"{filename}: only {len(matched)} matched"
+        # BUG-057: map lost 2 flat-out kinks (14 -> 12), pin moves with it.
+        assert len(matched) >= 9, f"{filename}: only {len(matched)} matched"
         assert len(matched) == len(set(matched)), (
             f"{filename}: an identity was assigned to two spans"
         )

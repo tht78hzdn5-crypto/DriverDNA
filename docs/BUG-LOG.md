@@ -49,7 +49,7 @@ Open entries first, then fixed and closed, newest first.
 |---|---|---|---|
 | BUG-062 | Store copy to Postgres generated SQLite scalar MAX(a, b) for composite-PK table | fixed | #99 |
 | BUG-061 | Pit-lane laps counted, not dropped; trace path fixed, API boolean open | fixed | #103 |
-| BUG-057 | Hockenheim corner map misses Südkurve, admits spurious Parabolika corner | open | #95 |
+| BUG-057 | Hockenheim corner map misses Südkurve, admits spurious Parabolika corner | fixed | #95 |
 | BUG-032 | Config is instance-wide, and any user can revert another's change | fixed | #99 |
 | BUG-013b | Cohorts founded by a reference lap keep stranger-built geometry | fixed | #98 |
 | BUG-060 | Google OAuth linked by email with no email_verified check and no google_sub | fixed | #102 |
@@ -116,7 +116,26 @@ Open entries first, then fixed and closed, newest first.
 ## Open
 
 ### BUG-057 — Hockenheim corner map misses Südkurve, admits spurious Parabolika corner
-- **Status**: open · **Severity**: silent-wrong · **Found**: 2026-12-14/15 · **Issue**: #95
+- **Status**: fixed 2026-12-25 (SPEC A71) · **Severity**: silent-wrong · **Found**: 2026-12-14/15 · **Issue**: #95
+- **Root causes** (live map had grown to 25 corners by 205 laps):
+  Mobil 1 -> Sachs -> Südkurve merged into one 21-31 s span, so
+  Südkurve was only a secondary apex inside Sachs' observation; the
+  flat-out Parabolika kink (no brake, ~1 m/s speed range) segmented as
+  a corner; alternate segmentations with apex wander beyond the 75 m
+  match radius were admitted as duplicate identities with no proximity
+  guard. Südkurve had eventually been admitted live (C08, 111 laps),
+  buried among duplicates.
+- **Fix**: speed-recovery span splitting, brake-or-speed-range corner
+  evidence gate, 150 m admission minimum separation — all config
+  thresholds (A71). Fresh import of the 10 scratch laps builds a
+  stable 8-corner map, Südkurve founded, no Parabolika corner.
+- **Recovery**: existing inflated maps keep duplicate identities;
+  rebuild-map refreezes geometry but never removes a corner. Live
+  Hockenheim map needs a reset/reimport or a future prune command
+  (filed separately). Dry-run check on a DB copy reports the cohort
+  suspect across most corners.
+- **Pin**: `tests/test_hockenheim_corner_map.py` (7 tests), red first,
+  red-checked by disabling each guard via config.
 - **Symptom**: corner mapping for Mercedes-AMG GT4 @ Hockenheimring
   Baden-Württemberg (Grand Prix) misses a real braking corner and admits a
   spurious one on a flat-out section. Found running 10 self laps plus 2

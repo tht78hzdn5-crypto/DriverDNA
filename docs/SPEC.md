@@ -4014,3 +4014,37 @@ Accepted at owner plan review; rationale recorded in the review:
   amendment. Pinned by `tests/test_retrospective.py` (synthetic rows:
   half-open assignment, pit exclusion counted, rates/medians/mix,
   confounder surfacing, below-gate insufficiency), red first.
+- **A71** (2026-12-25): **Corner evidence, complex splitting, and
+  admission separation (BUG-057, issue #95).** Diagnosis on the live
+  Hockenheim map (25 corners after 205 laps): (1) Mobil 1 -> Sachs ->
+  Südkurve merged into one 21-31 s activity span, so Südkurve existed
+  only as a secondary apex inside Sachs' observation and could never be
+  admitted; (2) the flat-out Parabolika kink (no brake, ~1 m/s speed
+  range, ~0.9 s steering) segmented as a corner; (3) alternate
+  segmentations of one complex whose apex wandered outside the 75 m
+  match radius accumulated and were admitted as duplicate identities,
+  with no proximity guard. Fixes, all thresholds in config: a merged
+  span splits between apexes whose intervening speed recovery reaches
+  `segmentation.split_speed_recovery_ms` (8 m/s, separation at least
+  `split_min_apex_separation_s` 3 s; Sachs -> Südkurve recovers
+  ~20 m/s, chicanes a few); a span needs braking evidence
+  (`corner_min_brake_peak` 0.10) or speed-range evidence
+  (`corner_min_speed_range_ms` 2.5 m/s) to count as a corner
+  (Parabolika ~1 m/s dropped, lift-only T7 ~4.7 m/s kept); admission
+  refuses a cluster within `identity.admission_min_separation_m`
+  (150 m) of an existing or same-call-admitted corner (Südkurve sits
+  ~250 m from Sachs and still admits; tradeoff: a real corner closer
+  than 150 m to a mapped one enters only by founding/rebuild).
+  Segmentation evidence changes move engine numbers for existing
+  corpora (fixture HKWPXX 14 -> 12 corners, two flat-out Spa kinks
+  dropped; artifacts regenerated and diff-inspected); no scoring
+  formula changes, so `SCORING_MODEL_VERSION` stands at dm-v3, as with
+  A66. Existing maps keep their duplicate identities: rebuild-map
+  refreezes geometry but never removes a corner, so recovery for an
+  inflated map is a reset/reimport or a future prune command (filed
+  separately). Pinned by `tests/test_hockenheim_corner_map.py`
+  (flat-out kink dropped, lift kink kept, braked flat span kept,
+  complex split, chicane unsplit, near-duplicate refused, genuine
+  corner admitted), red first and red-checked by disabling each guard
+  via config. Fresh import of the 10 scratch Hockenheim laps builds a
+  stable 8-corner map with Südkurve founded and no Parabolika corner.
