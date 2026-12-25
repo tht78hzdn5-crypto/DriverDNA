@@ -608,6 +608,17 @@ MIGRATIONS: tuple[str, ...] = (
     ALTER TABLE driver_tendencies
         ADD COLUMN session_states_json TEXT NOT NULL DEFAULT '{}';
     """,
+    # 021 - google_sub identity column (SPEC A53, issue #102). ACCOUNTS-SPEC
+    # specified a nullable google_sub for linked accounts; it was never
+    # built, so Google sign-in keyed accounts on email alone. Nullable:
+    # password-only and pre-021 accounts have no sub until first verified
+    # Google login backfills it. Partial unique index: one Google identity
+    # maps to at most one account, NULLs unconstrained (SQLite + Postgres).
+    """
+    ALTER TABLE users ADD COLUMN google_sub TEXT;
+    CREATE UNIQUE INDEX idx_users_google_sub
+        ON users(google_sub) WHERE google_sub IS NOT NULL;
+    """,
 )
 
 

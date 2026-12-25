@@ -650,12 +650,29 @@ def create_app(
                 return _google_error_redirect("no email in token")
             email = email.strip().lower()
 
+            # SPEC A53 / issue #102: never key an account on an unverified
+            # email (account takeover by registering the victim's address
+            # at Google without proving ownership), and key identity on
+            # the stable `sub`, not the mutable email. tokeninfo returns
+            # email_verified as the string "true"/"false"; accept a real
+            # boolean too.
+            verified = claims.get("email_verified")
+            if verified is not True and str(verified).lower() != "true":
+                return _google_error_redirect("Google email is not verified")
+            google_sub = claims.get("sub")
+            if not google_sub:
+                return _google_error_redirect("no subject in token")
+
             from datetime import datetime
             session_epoch = datetime.utcnow().isoformat()
 
             with open_db(request) as db:
-                row = db.conn.execute("SELECT user_pk FROM users WHERE email=?", (email,)).fetchone()
+                row = db.conn.execute(
+                    "SELECT user_pk FROM users WHERE google_sub=?", (google_sub,)
+                ).fetchone()
                 if row:
+                    # Known Google identity; the email may have changed at
+                    # Google since linking and is not re-keyed here.
                     user_pk = row["user_pk"]
                     with db.conn:
                         db.conn.execute(
@@ -663,13 +680,34 @@ def create_app(
                             (session_epoch, user_pk),
                         )
                 else:
-                    now = session_epoch
-                    with db.conn:
-                        user_pk = db.conn.execute(
-                            "INSERT INTO users (email, password_hash, session_epoch, created_at, updated_at) "
-                            "VALUES (?, ?, ?, ?, ?) RETURNING user_pk",
-                            (email, "", now, now, now),
-                        ).fetchone()["user_pk"]
+                    row = db.conn.execute(
+                        "SELECT user_pk, google_sub FROM users WHERE email=?",
+                        (email,),
+                    ).fetchone()
+                    if row and row["google_sub"]:
+                        # Email belongs to an account already linked to a
+                        # different Google identity.
+                        return _google_error_redirect(
+                            "email is linked to a different Google account"
+                        )
+                    if row:
+                        # First verified Google login for a pre-existing
+                        # (password or pre-021) account: backfill the sub.
+                        user_pk = row["user_pk"]
+                        with db.conn:
+                            db.conn.execute(
+                                "UPDATE users SET session_epoch=?, google_sub=? "
+                                "WHERE user_pk=?",
+                                (session_epoch, google_sub, user_pk),
+                            )
+                    else:
+                        now = session_epoch
+                        with db.conn:
+                            user_pk = db.conn.execute(
+                                "INSERT INTO users (email, password_hash, session_epoch, created_at, updated_at, google_sub) "
+                                "VALUES (?, ?, ?, ?, ?, ?) RETURNING user_pk",
+                                (email, "", now, now, now, google_sub),
+                            ).fetchone()["user_pk"]
 
             ttl = load_config(config_path).auth.session_ttl_hours * 3600
 
