@@ -47,6 +47,7 @@ Open entries first, then fixed and closed, newest first.
 
 | ID | Title | Status | Issue |
 |---|---|---|---|
+| BUG-062 | Store copy to Postgres generated SQLite scalar MAX(a, b) for composite-PK table | fixed | #99 |
 | BUG-061 | Pit-lane laps counted, not dropped; trace path fixed, API boolean open | fixed | #103 |
 | BUG-057 | Hockenheim corner map misses Südkurve, admits spurious Parabolika corner | open | #95 |
 | BUG-032 | Config is instance-wide, and any user can revert another's change | fixed | #99 |
@@ -183,6 +184,38 @@ Open entries first, then fixed and closed, newest first.
 ## Fixed and closed
 
 Newest first. The amendment named in each entry carries the full narrative.
+
+### BUG-062 — Store copy to Postgres generated SQLite scalar `MAX(a, b)` for a composite-PK table
+- **Status**: fixed 2026-12-24 · **Severity**: breaks · **Found**:
+  2026-12-24, PR #114 CI Postgres leg (3 tests) · **Issue**: #99
+- **Symptom**: `psycopg.errors.UndefinedFunction: function
+  max(integer, text) does not exist` in `_resync_sequences`, in SQL
+  containing `COALESCE((SELECT MAX(owner_user_pk, key) …`. Every store
+  copy to Postgres failed, even with zero override rows, because the
+  resync runs unconditionally per listed table.
+- **Cause**: A68 added `user_config_overrides` to the copy list and to
+  `IDENTITY_COLUMNS` with its composite PK `"owner_user_pk, key"`.
+  That dict means "auto-assigned surrogate with a sequence to resync";
+  a composite-PK table has no sequence. Interpolating the composite
+  into `MAX({pk})` produced SQLite's scalar max(), invalid on
+  Postgres. The other composite-PK tables (phase_times, metric_values,
+  detector_results, garage61_sync_state) were correctly only in
+  `_ORDER`; this one broke the pattern.
+- **Fixed in**: PR #114 follow-up commit. Entry removed from
+  `IDENTITY_COLUMNS`; table stays in `TABLES` and `_ORDER`, so rows
+  still copy in stable order. Whole copy path audited for other
+  SQLite-isms with composite keys (ordering, placeholders, column
+  list incl. unquoted `key`, checksum): none found.
+- **Pinned by**:
+  `test_store_copy.py::test_resync_sequences_only_touch_single_surrogate_keys`
+  (generated-SQL pin: no resync statement names the composite table,
+  every identity column is single; meaningful without local
+  Postgres), red first against the unfixed dict. `_populate` now
+  seeds an override row so the CI Postgres copy tests carry one.
+  CI Postgres leg is the executing receipt.
+- **How it was caught**: CI, exactly as designed — local SQLite cannot
+  see this class. Missed locally because the SQLite leg passes with
+  the composite entry present.
 
 ### BUG-013b — Cohorts founded by a reference lap keep stranger-built geometry
 - **Status**: fixed 2026-12-24 (A67) · **Issue**: #98 · **Severity**: silent-wrong · **Found**: 2026-08-03 (A34)

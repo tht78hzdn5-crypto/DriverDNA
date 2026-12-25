@@ -44,7 +44,11 @@ TABLES: tuple[str, ...] = (
 
 #: Tables whose primary key is an auto-assigned surrogate. After copying with
 #: explicit values the sequence must be moved past the highest one, or the
-#: next insert collides.
+#: next insert collides. Composite-PK tables (phase_times, metric_values,
+#: detector_results, garage61_sync_state, user_config_overrides) have no
+#: identity sequence and must never appear here: the resync SQL is
+#: `MAX(<pk>)`, and a composite entry generates SQLite's scalar
+#: `MAX(a, b)`, which Postgres rejects (BUG-062).
 IDENTITY_COLUMNS: dict[str, str] = {
     "laps": "lap_pk",
     "corner_maps": "map_pk",
@@ -57,7 +61,6 @@ IDENTITY_COLUMNS: dict[str, str] = {
     "driver_beliefs": "belief_pk",
     "incidents": "incident_pk",
     "garage61_tokens": "token_pk",
-    "user_config_overrides": "owner_user_pk, key",
 }
 
 #: A stable read order per table, so two stores serialize identically.

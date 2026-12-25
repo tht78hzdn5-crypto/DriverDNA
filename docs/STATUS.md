@@ -1,5 +1,16 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-24 (BUG-062 store-copy Postgres fix, PR #114).**
+
+- **What changed:** `user_config_overrides` (composite PK, no identity
+  sequence) removed from `migrate.IDENTITY_COLUMNS`; it stays in the
+  copy list and read order. The composite entry generated SQLite
+  scalar `MAX(owner_user_pk, key)` in the Postgres sequence resync,
+  failing every store copy to Postgres in CI. Pinned by a
+  generated-SQL test in `tests/test_store_copy.py`, red first; CI
+  Postgres leg is the executing receipt.
+
+---
 **Snapshot date: 2026-12-24 (per-user config, issue #99 / BUG-032b / A68).**
 
 - **What changed:** config is per-user on the served path. Instance
