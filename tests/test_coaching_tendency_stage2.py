@@ -120,14 +120,16 @@ def _fault_records(fired_eras, total, bands=None, clearing=None):
 # --- versions ------------------------------------------------------------
 
 
-def test_tendency_version_is_v3_and_ontology_is_v8_and_payload_is_v14():
+def test_tendency_version_is_v3_and_ontology_is_v9_and_payload_is_v15():
     # A60 moves the ontology pin v7 → v8. A61 moves tendency v2 → v3
     # (session dimension is state-changing) and payload v13 → v14
     # (tendencies rows gain session_states; coach payload and chat
     # bundle gain tendencies; coach payload drops focus_history).
+    # A62 moves the ontology pin v8 → v9; tendency and payload pins
+    # are unchanged by this tranche.
     assert TENDENCY_MODEL_VERSION == "tendency-v3"
-    assert ONTOLOGY_VERSION == "coach-onto-v8"
-    assert PAYLOAD_VERSION == 14
+    assert ONTOLOGY_VERSION == "coach-onto-v9"
+    assert PAYLOAD_VERSION == 15
 
 
 # --- migration 019 ---------------------------------------------------------
@@ -135,7 +137,7 @@ def test_tendency_version_is_v3_and_ontology_is_v8_and_payload_is_v14():
 
 def test_migration_019_creates_tendency_tables():
     db = Database.open(":memory:")
-    assert db.schema_version == len(MIGRATIONS) == 20
+    assert db.schema_version == len(MIGRATIONS) == 22  # 022: per-user config (A68)
     tables = {
         r["name"] for r in db.conn.execute(
             "SELECT name FROM sqlite_master WHERE type='table'"
@@ -166,7 +168,7 @@ def test_migration_from_018_applies_cleanly(tmp_path, monkeypatch):
             )
     monkeypatch.undo()
     with Database.open(db_path) as db:
-        assert db.schema_version == 20
+        assert db.schema_version == 22  # migration 022 (per-user config, A68)
         row = db.conn.execute(
             "SELECT fundamental FROM driver_beliefs WHERE driver='owner'"
         ).fetchone()
@@ -549,7 +551,7 @@ def test_driver_payload_tendencies_section():
     cfg = _config()
     set_era_size(db, "owner", 12)
     payload = build_driver_payload(db, cfg)
-    assert payload["payload_version"] == 14
+    assert payload["payload_version"] == 15
     section = payload["tendencies"]
     assert section["tendency_version"] == "tendency-v3"
     assert section["era_size_laps"] == 12

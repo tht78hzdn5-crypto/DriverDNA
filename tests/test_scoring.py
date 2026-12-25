@@ -619,3 +619,53 @@ def test_trend_is_deterministic(db):
     b1 = compute_belief(db, driver="owner", fundamental_id="braking", config=CONFIG)
     b2 = compute_belief(db, driver="owner", fundamental_id="braking", config=CONFIG)
     assert b1 == b2 and b1.trend == "improving"
+
+
+
+def test_trend_uses_prebuilt_caches(db, monkeypatch):
+    """BUG-056: compute_all_beliefs builds exactly three _CohortCaches
+    (full history + earlier/recent trend buckets) and shares them across
+    every fundamental, so the per-cohort detector/metric tables are fetched
+    once per cache — not once per fundamental per bucket, which was the
+    trend half of the census N² query explosion.
+
+    One cohort, ten dated laps: 3 cache builds, 3 detector-table fetches,
+    3 metric-table fetches, regardless of fundamental count.
+    """
+    _dated_brake_cohort(db, _VARIED_PEAKS + _FLAT_PEAKS)
+
+    build_calls = []
+    real_build = _CohortCache.build.__func__
+
+    def build_spy(cls, *args, **kwargs):
+        build_calls.append(kwargs.get("lap_pks"))
+        return real_build(cls, *args, **kwargs)
+
+    monkeypatch.setattr(_CohortCache, "build", classmethod(build_spy))
+
+    table_calls = {"detectors": 0, "metrics": 0}
+    real_detectors = db.self_detector_table
+    real_metrics = db.self_metric_table
+
+    def detectors_spy(*args, **kwargs):
+        table_calls["detectors"] += 1
+        return real_detectors(*args, **kwargs)
+
+    def metrics_spy(*args, **kwargs):
+        table_calls["metrics"] += 1
+        return real_metrics(*args, **kwargs)
+
+    monkeypatch.setattr(db, "self_detector_table", detectors_spy)
+    monkeypatch.setattr(db, "self_metric_table", metrics_spy)
+
+    beliefs = compute_all_beliefs(db, driver="owner", config=CONFIG)
+
+    assert beliefs["braking"].trend == "improving"
+    # Full history (lap_pks=None) plus the two trend buckets, built once.
+    assert len(build_calls) == 3
+    assert build_calls[0] is None
+    assert all(isinstance(pks, frozenset) for pks in build_calls[1:])
+    # Every table fetch happened inside a cache build: one per cohort per
+    # cache. A per-fundamental refetch would multiply these by the
+    # fundamental count.
+    assert table_calls == {"detectors": 3, "metrics": 3}

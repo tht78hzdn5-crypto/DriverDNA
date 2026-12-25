@@ -40,7 +40,7 @@ from driverdna.coaching.engine import (
     eligible_strengths,
 )
 from driverdna.coaching.ontology import PRINCIPLES, tendency_variant
-from driverdna.config import DriverDNAConfig
+from driverdna.config import DriverDNAConfig, config_fingerprint
 from driverdna.db import Database
 
 TENDENCY_MODEL_VERSION = "tendency-v3"
@@ -784,8 +784,9 @@ def refresh_tendencies(
                     " principle_id, side, state, eras_fired, eras_total,"
                     " first_seen_era, last_seen_era, clearing_streak,"
                     " band_before, current_band, per_era_json, evidence_json,"
-                    " session_states_json, tendency_version, computed_at)"
-                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                    " session_states_json, tendency_version, computed_at,"
+                    " config_fingerprint)"
+                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
                     " ON CONFLICT(owner_user_pk, driver, principle_id, side,"
                     " tendency_version) DO UPDATE SET state=excluded.state,"
                     " eras_fired=excluded.eras_fired,"
@@ -798,7 +799,8 @@ def refresh_tendencies(
                     " per_era_json=excluded.per_era_json,"
                     " evidence_json=excluded.evidence_json,"
                     " session_states_json=excluded.session_states_json,"
-                    " computed_at=excluded.computed_at",
+                    " computed_at=excluded.computed_at,"
+                    " config_fingerprint=excluded.config_fingerprint",
                     (db.user_pk, driver, principle_id, side, outcome.state,
                      outcome.eras_fired, outcome.eras_total, first_seen,
                      outcome.last_seen_era, outcome.clearing_streak,
@@ -806,7 +808,8 @@ def refresh_tendencies(
                      json.dumps(per_era, sort_keys=True),
                      json.dumps(evidence, sort_keys=True),
                      json.dumps(session_states, sort_keys=True),
-                     TENDENCY_MODEL_VERSION, computed_at),
+                     TENDENCY_MODEL_VERSION, computed_at,
+                     config_fingerprint(config)),
                 )
                 rows.append(row)
     return sorted(rows, key=lambda r: (r["principle_id"], r["side"]))

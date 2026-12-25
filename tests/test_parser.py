@@ -354,3 +354,38 @@ def test_hyphen_shape_requires_every_field_to_be_stated():
 def test_parse_lap_uses_hyphen_shape_for_lap_id(tmp_path):
     lap = parse_lap(write_csv(tmp_path / HYPHEN_SHAPE))
     assert lap.lap_id == "01KY31T54KGGQ351PDAGJDTZJM"
+
+
+def test_pit_lane_samples_flagged_with_location(tmp_path):
+    # PositionType 1 = in pit lane, 2 = pit stop (docs/garage61-api.md).
+    # A lap that starts in the pits must carry that evidence as a quality
+    # flag on every ingest path, so the API `pitlane` field's meaning can
+    # be settled against it (issue #103). Flagged, never dropped here.
+    def mutate(cols):
+        cols["PositionType"] = ["1"] * 10 + ["2"] * 5 + ["3"] * 105
+
+    lap = parse_lap(write_csv(tmp_path / "Garage_61_PITSTART.csv", mutate=mutate))
+    flag = lap.flag(FlagCode.PIT_LANE_SAMPLES)
+    assert flag is not None
+    assert flag.detail["pitlane_samples"] == 10
+    assert flag.detail["pitstop_samples"] == 5
+    assert flag.detail["first_lap_dist_pct"] < 0.2
+
+
+def test_pit_at_lap_end_flagged_at_lap_end(tmp_path):
+    # The rival reading of `pitlane`: pitted at the end, driving fine.
+    # Location in the flag is what distinguishes the two readings.
+    def mutate(cols):
+        cols["PositionType"] = ["3"] * 110 + ["1"] * 10
+
+    lap = parse_lap(write_csv(tmp_path / "Garage_61_PITEND.csv", mutate=mutate))
+    flag = lap.flag(FlagCode.PIT_LANE_SAMPLES)
+    assert flag is not None
+    assert flag.detail["pitlane_samples"] == 10
+    assert flag.detail["pitstop_samples"] == 0
+    assert flag.detail["first_lap_dist_pct"] > 0.8
+
+
+def test_clean_lap_has_no_pit_flag(tmp_path):
+    lap = parse_lap(write_csv(tmp_path / "Garage_61_CLEAN.csv"))
+    assert lap.flag(FlagCode.PIT_LANE_SAMPLES) is None
