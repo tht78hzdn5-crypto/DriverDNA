@@ -281,7 +281,12 @@ def _summary_sentences(payload: dict[str, Any]) -> list[str]:
     c = payload["cohort"]
     durations = c.get("lap_durations_s") or []
     incomplete = c.get("lap_incomplete") or [False] * len(durations)
-    complete = [d for d, inc in zip(durations, incomplete, strict=True) if not inc]
+    pitlane = c.get("lap_pitlane") or [False] * len(durations)
+    complete = [
+        d
+        for d, inc, pit in zip(durations, incomplete, pitlane, strict=True)
+        if not inc and not pit
+    ]
     if c.get("n_sessions"):
         scope = f"{c['n_laps']} laps across {c['n_sessions']} sessions"
     else:
@@ -507,8 +512,13 @@ def render_cohort_html(payload: dict[str, Any]) -> str:
             sorted(loss["by_class"].items()),
         ))
     chart_durations = [
-        d for d, inc in zip(c["lap_durations_s"], c.get("lap_incomplete", [False] * len(c["lap_durations_s"])), strict=True)
-        if not inc
+        d for d, inc, pit in zip(
+            c["lap_durations_s"],
+            c.get("lap_incomplete", [False] * len(c["lap_durations_s"])),
+            c.get("lap_pitlane", [False] * len(c["lap_durations_s"])),
+            strict=True,
+        )
+        if not inc and not pit
     ] or c["lap_durations_s"]
     parts.append(_line_chart(
         "Lap time trend (imported order)", chart_durations

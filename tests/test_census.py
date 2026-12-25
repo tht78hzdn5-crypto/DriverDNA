@@ -282,3 +282,69 @@ def test_census_cli_writes_the_artifact(tmp_path):
     assert result.exit_code == 0, result.output
     assert out.exists()
     assert "cars" in out.read_text()
+
+
+# --- BUG-056 pin: suppression must not recompute the driver model ---------
+
+
+def test_suppression_uses_precomputed_rollups(monkeypatch):
+    """BUG-056: census suppression reads findings per cohort, but must not
+    recompute the driver model per cohort (the N² explosion: ~17k queries
+    per cohort just to check suppression) and must not recurse into
+    build_driver_payload when rollups are handed in precomputed.
+
+    Pins all three backend halves of the fix: `_skip_driver_model=True` on
+    every cohort payload, exactly one `compute_all_beliefs` for the whole
+    census (its own), and zero `build_driver_payload` calls when
+    `cross_track_rollups` is supplied.
+    """
+    import driverdna.census as census_mod
+    import driverdna.report.payload as payload_mod
+
+    with Database.open(":memory:") as db:
+        for car, track in (("CarA", "TrackA"), ("CarB", "TrackB"),
+                           ("CarC", "TrackC")):
+            _one_cohort_db(4, car=car, track=track, db=db)
+
+        cohort_calls = []
+        real_cohort_payload = census_mod.build_cohort_payload
+
+        def cohort_spy(*args, **kwargs):
+            cohort_calls.append(kwargs)
+            return real_cohort_payload(*args, **kwargs)
+
+        monkeypatch.setattr(census_mod, "build_cohort_payload", cohort_spy)
+
+        belief_calls = []
+        real_beliefs = census_mod.compute_all_beliefs
+
+        def beliefs_spy(*args, **kwargs):
+            belief_calls.append(1)
+            return real_beliefs(*args, **kwargs)
+
+        # census's own call and the driver-model section's call resolve
+        # through different module namespaces; count both.
+        monkeypatch.setattr(census_mod, "compute_all_beliefs", beliefs_spy)
+        monkeypatch.setattr(payload_mod, "compute_all_beliefs", beliefs_spy)
+
+        driver_payload_calls = []
+
+        def driver_payload_spy(*args, **kwargs):
+            driver_payload_calls.append(1)
+            return {"cross_track_rollups": []}
+
+        monkeypatch.setattr(
+            payload_mod, "build_driver_payload", driver_payload_spy)
+
+        rollups = [{
+            "shown": False,
+            "gate_reason": "insufficient data: 1 track(s) < 3",
+        }]
+        census = build_census(db, CONFIG, cross_track_rollups=rollups)
+
+    assert len(cohort_calls) == 3
+    assert all(c.get("_skip_driver_model") is True for c in cohort_calls)
+    assert len(belief_calls) == 1
+    assert driver_payload_calls == []
+    # The precomputed rollup was consumed, not recomputed or ignored.
+    assert "insufficient data: 1 track(s) < 3" in census.suppressed_gate_reasons

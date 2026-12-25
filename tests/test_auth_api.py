@@ -367,10 +367,11 @@ def _google_oauth_client(db_path, tmp_path):
     )
 
 
-def _do_google_login(client):
+def _do_google_login(client, claims=None):
     """Drive the full Google OAuth flow (login → state cookie → mocked callback).
 
-    Returns the callback response with the session cookie set.
+    Returns the callback response with the session cookie set. `claims`
+    overrides the default tokeninfo claims (verified email, stable sub).
     """
     import json as _json
     from unittest.mock import MagicMock, patch
@@ -390,9 +391,14 @@ def _do_google_login(client):
         m = MagicMock()
         url = req.full_url
         if "tokeninfo" in url:
-            m.read.return_value = _json.dumps(
-                {"aud": "test-client-id", "email": "driver@driverdna.com"}
-            ).encode()
+            merged = {
+                "aud": "test-client-id",
+                "email": "driver@driverdna.com",
+                "sub": "google-sub-driver",
+                "email_verified": "true",
+            }
+            merged.update(claims or {})
+            m.read.return_value = _json.dumps(merged).encode()
         else:
             m.read.return_value = _json.dumps({"id_token": "fake-id-token"}).encode()
         m.__enter__ = lambda s: m
@@ -477,6 +483,121 @@ def test_google_enabled_reflects_configuration_not_the_secret(db_path, tmp_path)
     body = client.get("/api/auth/status").text
     assert client.get("/api/auth/status").json()["google_enabled"] is True
     assert "a-client-secret" not in body
+
+
+def _user_row(db_path, email):
+    from driverdna.db import Database
+
+    with Database.open(db_path) as db:
+        return db.conn.execute(
+            "SELECT user_pk, email, google_sub FROM users WHERE email=?", (email,)
+        ).fetchone()
+
+
+def test_google_unverified_email_creates_no_account(db_path, tmp_path):
+    """SPEC A53 / issue #102: an unverified Google email must not mint an
+    account keyed on that email."""
+    client = _google_oauth_client(db_path, tmp_path)
+    r = _do_google_login(client, {
+        "email": "unverified-new@example.com",
+        "sub": "google-sub-unverified-new",
+        "email_verified": "false",
+    })
+    assert r.status_code in (302, 307)
+    assert "auth_error" in r.headers.get("location", "")
+    assert auth.SESSION_COOKIE not in r.cookies
+    assert _user_row(db_path, "unverified-new@example.com") is None
+
+
+def test_google_unverified_email_does_not_link_existing_account(db_path, tmp_path):
+    """The takeover shape: unverified email matching an existing password
+    account must neither log in nor link a google_sub onto it."""
+    from driverdna.db import Database
+    from driverdna.ui.auth import hash_password
+
+    with Database.open(db_path) as db:
+        with db.conn:
+            db.conn.execute(
+                "INSERT INTO users (email, password_hash) VALUES (?, ?)",
+                ("victim@example.com", hash_password(TOKEN)),
+            )
+    client = _google_oauth_client(db_path, tmp_path)
+    r = _do_google_login(client, {
+        "email": "victim@example.com",
+        "sub": "google-sub-attacker",
+        "email_verified": False,
+    })
+    assert r.status_code in (302, 307)
+    assert auth.SESSION_COOKIE not in r.cookies
+    assert _user_row(db_path, "victim@example.com")["google_sub"] is None
+
+
+def test_google_verified_email_creates_account_with_sub(db_path, tmp_path):
+    client = _google_oauth_client(db_path, tmp_path)
+    r = _do_google_login(client, {
+        "email": "verified-new@example.com",
+        "sub": "google-sub-verified-new",
+        "email_verified": True,
+    })
+    assert r.status_code == 200
+    assert auth.SESSION_COOKIE in r.cookies
+    row = _user_row(db_path, "verified-new@example.com")
+    assert row["google_sub"] == "google-sub-verified-new"
+
+
+def test_google_first_login_backfills_sub_on_existing_account(db_path, tmp_path):
+    """Accounts predating the google_sub column link on first verified
+    Google login, idempotently."""
+    from driverdna.db import Database
+    from driverdna.ui.auth import hash_password
+
+    with Database.open(db_path) as db:
+        with db.conn:
+            db.conn.execute(
+                "INSERT INTO users (email, password_hash) VALUES (?, ?)",
+                ("legacy@example.com", hash_password(TOKEN)),
+            )
+    client = _google_oauth_client(db_path, tmp_path)
+    claims = {"email": "legacy@example.com", "sub": "google-sub-legacy"}
+    assert _do_google_login(client, claims).status_code == 200
+    assert _user_row(db_path, "legacy@example.com")["google_sub"] == "google-sub-legacy"
+    # Second login: same sub, still fine, still one account.
+    assert _do_google_login(client, claims).status_code == 200
+
+
+def test_google_sub_mismatch_on_linked_account_is_rejected(db_path, tmp_path):
+    """Email matches a linked account but the sub differs: a different
+    Google identity must not inherit the account by email alone."""
+    client = _google_oauth_client(db_path, tmp_path)
+    assert _do_google_login(client, {
+        "email": "linked@example.com", "sub": "google-sub-owner",
+    }).status_code == 200
+    client.cookies.clear()
+    r = _do_google_login(client, {
+        "email": "linked@example.com", "sub": "google-sub-stranger",
+    })
+    assert r.status_code in (302, 307)
+    assert auth.SESSION_COOKIE not in r.cookies
+    assert _user_row(db_path, "linked@example.com")["google_sub"] == "google-sub-owner"
+
+
+def test_google_email_change_same_sub_resolves_same_account(db_path, tmp_path):
+    """The sub is the identity: changing email at Google still lands on the
+    same account, and does not mint a second one."""
+    client = _google_oauth_client(db_path, tmp_path)
+    r1 = _do_google_login(client, {
+        "email": "before@example.com", "sub": "google-sub-mover",
+    })
+    assert r1.status_code == 200
+    pk_before = _user_row(db_path, "before@example.com")["user_pk"]
+    client.cookies.clear()
+    r2 = _do_google_login(client, {
+        "email": "after@example.com", "sub": "google-sub-mover",
+    })
+    assert r2.status_code == 200
+    assert auth.SESSION_COOKIE in r2.cookies
+    assert _user_row(db_path, "after@example.com") is None
+    assert _user_row(db_path, "before@example.com")["user_pk"] == pk_before
 
 
 # --- an unconfigured app is the app we had before -------------------------

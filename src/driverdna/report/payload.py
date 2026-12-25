@@ -35,7 +35,7 @@ from driverdna.model.scoring import (
 from driverdna.model.taxonomy import FUNDAMENTALS, TAXONOMY_VERSION
 from driverdna.pipeline import phase_windows_from_stored
 
-PAYLOAD_VERSION = 14  # +tendencies rows carry session_states; coach payload and chat bundle gain a top-level tendencies section; coach payload drops focus_history (A61); v13: +tendencies section (driver payload and per-cohort coaching payloads) (A59); v12: +coaching_rollup.patterns[].{eras_fired,eras_total,tendency_state} (A55); v11: +driver_model.beliefs[].trend_reason (A56) and beliefs[].speculative_guess with repaired incident speculative attach (BUG-046); v9: +driver_model.{reading,beliefs[].components,basis_reason} (A51)
+PAYLOAD_VERSION = 15  # v15: cohort gains lap_pitlane/n_pitlane_laps, pit laps excluded from best/delta (A66); v14: +tendencies rows carry session_states; coach payload and chat bundle gain a top-level tendencies section; coach payload drops focus_history (A61); v13: +tendencies section (driver payload and per-cohort coaching payloads) (A59); v12: +coaching_rollup.patterns[].{eras_fired,eras_total,tendency_state} (A55); v11: +driver_model.beliefs[].trend_reason (A56) and beliefs[].speculative_guess with repaired incident speculative attach (BUG-046); v9: +driver_model.{reading,beliefs[].components,basis_reason} (A51)
 
 UNAVAILABLE_FUNDAMENTALS = (
     "tire slip/utilization — no slip channel in the source; never inferred",
@@ -262,20 +262,30 @@ def build_cohort_payload(
         any(f["code"] == "incomplete_lap" for f in json.loads(r["quality_flags"]))
         for r in laps
     ]
+    # Trace-proven pit laps (A66): stored and counted, excluded from
+    # best-lap/delta math like incomplete laps, never silently vanished.
+    pitlane = [
+        any(f["code"] == "pit_lane_samples" for f in json.loads(r["quality_flags"]))
+        for r in laps
+    ]
     complete_durations = [
-        float(r["duration_s"]) for r, inc in zip(laps, incomplete, strict=True) if not inc
+        float(r["duration_s"])
+        for r, inc, pit in zip(laps, incomplete, pitlane, strict=True)
+        if not inc and not pit
     ]
     best_complete = min(complete_durations) if complete_durations else None
 
     cohort_dict = {
         "driver": driver, "car": car, "track": track,
         "n_laps": len(laps), "n_sessions": len(sessions),
+        "n_pitlane_laps": sum(pitlane),
         "lap_durations_s": [round(float(r["duration_s"]), 4) for r in laps],
         "lap_ids": [r["lap_id"] for r in laps],
         "lap_incomplete": incomplete,
+        "lap_pitlane": pitlane,
         "lap_delta_s": [
-            None if inc else round(float(r["duration_s"]) - best_complete, 4)
-            for r, inc in zip(laps, incomplete, strict=True)
+            None if inc or pit else round(float(r["duration_s"]) - best_complete, 4)
+            for r, inc, pit in zip(laps, incomplete, pitlane, strict=True)
         ] if laps and best_complete is not None else [],
     }
 

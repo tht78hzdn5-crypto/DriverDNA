@@ -39,6 +39,11 @@ class FlagCode(StrEnum):
     CLIPPED_PEDAL = "clipped_pedal"
     UNEXPECTED_WRAP_COUNT = "unexpected_wrap_count"  # 2+ wraps: a multi-lap file
     INCOMPLETE_LAP = "incomplete_lap"  # single lap, but covers < a full lap
+    PIT_LANE_SAMPLES = "pit_lane_samples"  # PositionType 1/2 samples, or
+    # stationary type-0 (pit box) samples, present: the lap touched the
+    # pits (issue #103, A66). Location in the detail distinguishes a pit
+    # start from a pit finish; the pipeline excludes flagged laps from
+    # analysis by default while keeping them stored and countable.
     METADATA_FAILURE = "metadata_failure"
     INFERRED_UNITS = "inferred_units"
     API_LAP_METADATA = "api_lap_metadata"  # sync only (M0b): Garage61's own
@@ -144,6 +149,18 @@ _WRAP_DROP = 0.5
 # A complete lap's unwrapped distance spans very nearly the whole [0, 1]. Less
 # coverage than this means a partial lap, flagged rather than silently used.
 _MIN_LAP_COVERAGE = 0.97
+
+# PositionType enum per the Garage61 spec (docs/garage61-api.md): 1 = in the
+# pit lane, 2 = making a pit stop, 3 = on track, 4 = off track. Unlike the
+# API listing's `pitlane` boolean, these meanings are documented, so the
+# parser can flag pit involvement from the trace itself on every ingest
+# path. Owner-supplied laps 2026-12-24 (A66) also showed type 0 stationary
+# at LapDistPct 0 during box time; type 0 alone is not evidence, because a
+# missing/malformed PositionType channel parses to 0 — stationary (speed 0)
+# is what distinguishes the box from a broken channel.
+_POSITION_PIT_LANE = 1
+_POSITION_PIT_STOP = 2
+_POSITION_STATIONARY = 0
 
 
 @dataclass
@@ -328,6 +345,31 @@ def _parse_rows(
     if coverage < _MIN_LAP_COVERAGE:
         flags.append(
             QualityFlag(FlagCode.INCOMPLETE_LAP, {"coverage": round(coverage, 4)})
+        )
+
+    stationary_mask = (position_type == _POSITION_STATIONARY) & (speed == 0)
+    pit_mask = (
+        (position_type == _POSITION_PIT_LANE)
+        | (position_type == _POSITION_PIT_STOP)
+        | stationary_mask
+    )
+    if bool(np.any(pit_mask)):
+        pit_idx = np.flatnonzero(pit_mask)
+        flags.append(
+            QualityFlag(
+                FlagCode.PIT_LANE_SAMPLES,
+                {
+                    "pitlane_samples": int(
+                        np.sum(position_type == _POSITION_PIT_LANE)
+                    ),
+                    "pitstop_samples": int(
+                        np.sum(position_type == _POSITION_PIT_STOP)
+                    ),
+                    "stationary_samples": int(np.sum(stationary_mask)),
+                    "first_lap_dist_pct": round(float(lap_dist_pct[pit_idx[0]]), 4),
+                    "last_lap_dist_pct": round(float(lap_dist_pct[pit_idx[-1]]), 4),
+                },
+            )
         )
 
     clip_counts = {
