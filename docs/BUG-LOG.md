@@ -47,6 +47,7 @@ Open entries first, then fixed and closed, newest first.
 
 | ID | Title | Status | Issue |
 |---|---|---|---|
+| BUG-061 | Pit-lane laps counted, not dropped; `pitlane` semantics unverified | open | #103 |
 | BUG-057 | Hockenheim corner map misses Südkurve, admits spurious Parabolika corner | open | #95 |
 | BUG-032 | Config is instance-wide, and any user can revert another's change | mitigated | #99 |
 | BUG-013b | Cohorts founded by a reference lap keep stranger-built geometry | mitigated | #98 |
@@ -112,6 +113,42 @@ Open entries first, then fixed and closed, newest first.
 ---
 
 ## Open
+
+### BUG-061 — Pit-lane laps counted, not dropped; `pitlane` semantics unverified
+- **Status**: open (mitigation landed 2026-12-24; fix blocked on observed
+  field semantics) · **Severity**: silent-wrong · **Found**: 2026-08-11
+  (A49), filed as issue #103 in the 2026-12-23 cleanup · **Issue**: #103
+- **Symptom**: `config.sync.skip_pitlane_laps` ships off, so laps the
+  Garage61 listing flags `pitlane` enter cohorts, corner maps, and
+  tendencies. A pit-start lap does not cover the full `LapDistPct` range
+  and is not the single lap the engine assumes; a lap that merely pitted
+  at the end is fully measurable. The spec names `pitlane`/`pitIn`/`pitOut`
+  and defines none of them, and public Garage61 docs checked 2026-12-24
+  still do not (the filtering doc says clean laps exclude pit stops and
+  pit laps arrive via in/out options, which is about lap types, not this
+  boolean). Flipping the default on a guess either keeps the pollution or
+  discards good laps.
+- **How it was caught**: A49 review, then the 2026-12-23 bug-log
+  verification found it recorded in STATUS with no entry here.
+- **Mitigation (2026-12-24)**: the trace itself now testifies. The parser
+  raises a `pit_lane_samples` quality flag whenever `PositionType` is 1
+  (pit lane) or 2 (pit stop) — documented enum values, unlike `pitlane` —
+  with sample counts and first/last `LapDistPct`, on every ingest path
+  (CSV import included, which previously had no pit signal at all). Sync
+  also records `pitIn`/`pitOut` beside `pitlane` in `api_lap_metadata`.
+  No lap is dropped and no number moves; the next real sync stores, per
+  lap, everything needed to settle the semantics: `pitlane` vs `pitIn` vs
+  `pitOut` vs pit-sample location vs `INCOMPLETE_LAP` coverage.
+- **What settles it**: one sync containing a known pit lap, or one known
+  pit-lap CSV export from the owner. If `pitlane` coincides with
+  pit samples at lap start / low coverage, flip the default on with a
+  SPEC amendment; if it marks pit finishes too, skip on the trace flag's
+  location instead and retire the guess.
+- **Pinned by**: `test_parser.py::test_pit_lane_samples_flagged_with_location`,
+  `::test_pit_at_lap_end_flagged_at_lap_end`, `::test_clean_lap_has_no_pit_flag`,
+  `test_garage61_sync.py::test_sync_records_pit_in_out_metadata_for_semantics_evidence`.
+  The eventual drop behavior is already pinned by the A49 tests
+  (`test_pitlane_laps_are_skipped_before_any_fetch_when_enabled`).
 
 ### BUG-057 — Hockenheim corner map misses Südkurve, admits spurious Parabolika corner
 - **Status**: open · **Severity**: silent-wrong · **Found**: 2026-12-14/15 · **Issue**: #95

@@ -579,6 +579,30 @@ def test_pitlane_laps_are_skipped_before_any_fetch_when_enabled(db):
     assert "L-pit" not in transport.csv_calls
 
 
+def test_sync_records_pit_in_out_metadata_for_semantics_evidence(db):
+    """`pitIn`/`pitOut` are stored beside `pitlane` in api_lap_metadata so
+    one real sync settles which field means what against the trace's own
+    pit_lane_samples flag (issue #103)."""
+    pit = _lap("L-pit")
+    pit.update({"pitlane": True, "pitIn": False, "pitOut": True})
+    transport = FakeTransport(
+        statistics=[{"car": 8, "track": 69, "lapsDriven": 1, "day": "2026-05-01"}],
+        cars=[CAR], tracks=[TRACK],
+        laps_by_track={69: [pit]},
+        csv_by_id={"L-pit": FIXTURE_CSV},
+    )
+    sync_driver(db, Garage61Client(transport=transport), driver="owner",
+                config=DriverDNAConfig())
+    row = db.conn.execute(
+        "SELECT quality_flags FROM laps WHERE lap_id = 'L-pit'"
+    ).fetchone()
+    flags = {f["code"]: f["detail"] for f in json.loads(row[0])}
+    meta = flags["api_lap_metadata"]
+    assert meta["pitlane"] is True
+    assert meta["pitIn"] is False
+    assert meta["pitOut"] is True
+
+
 def test_sync_driver_cleans_up_memory_between_cohorts(db, monkeypatch):
     """Memory guard (BUG-055): sync_driver triggers explicit garbage collection
     at the end of each cohort to prevent memory exhaustion on constrained hosts."""
