@@ -1,5 +1,21 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-24 (BUG-056 census pin tests written, issue #104).**
+
+- **What changed:** the two pin tests BUG-056's entry had claimed since
+  Aug 2026 now exist under their original names.
+  `test_suppression_uses_precomputed_rollups` (tests/test_census.py) pins
+  `_skip_driver_model=True` on every cohort payload, one
+  `compute_all_beliefs` per census, and no `build_driver_payload` recursion
+  when rollups are precomputed. `test_trend_uses_prebuilt_caches`
+  (tests/test_scoring.py) pins exactly three `_CohortCache` builds with
+  per-cohort tables fetched once per cache. Each was red-checked by
+  temporarily bypassing its half of the fix (skip flag off; caches not
+  threaded: detector fetches 3→12, metric fetches 3→19) and restored.
+  Tests and docs only: no engine, threshold, or fixture change.
+
+---
+
 **Snapshot date: 2026-12-24 (coaching fundamentals extended, chapters 13-16).**
 
 - **What changed:** `docs/COACHING.md` racing-school fundamentals section
