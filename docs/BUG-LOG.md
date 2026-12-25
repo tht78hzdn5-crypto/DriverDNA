@@ -130,10 +130,13 @@ Open entries first, then fixed and closed, newest first.
   thresholds (A71). Fresh import of the 10 scratch laps builds a
   stable 8-corner map, Südkurve founded, no Parabolika corner.
 - **Recovery**: existing inflated maps keep duplicate identities;
-  rebuild-map refreezes geometry but never removes a corner. Live
-  Hockenheim map needs a reset/reimport or a future prune command
-  (filed separately). Dry-run check on a DB copy reports the cohort
-  suspect across most corners.
+  rebuild-map refreezes geometry but never removes a corner. The
+  prune/consolidation path (`driverdna prune-map`, SPEC A72, issue
+  #135) is the recovery: dry-run plan, explicit apply, suspect maps
+  need `--force-suspect`. Dry-run on a live-DB copy: Hockenheim
+  25 -> 10 corners, Mercedes Spa 27 -> 15, Mustang Spa 29 -> 13,
+  Road America 32 -> 20; live DB not yet pruned. Pin:
+  `tests/test_map_prune.py`.
 - **Pin**: `tests/test_hockenheim_corner_map.py` (7 tests), red first,
   red-checked by disabling each guard via config.
 - **Symptom**: corner mapping for Mercedes-AMG GT4 @ Hockenheimring

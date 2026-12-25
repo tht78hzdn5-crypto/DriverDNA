@@ -4048,3 +4048,39 @@ Accepted at owner plan review; rationale recorded in the review:
   corner admitted), red first and red-checked by disabling each guard
   via config. Fresh import of the 10 scratch Hockenheim laps builds a
   stable 8-corner map with Südkurve founded and no Parabolika corner.
+- **A72** (2026-12-25): **Corner-map prune/consolidation (BUG-057
+  residue, issue #135).** A71 stops new duplicate identities but
+  existing inflated maps kept theirs (live Hockenheim 25 corners, Spa
+  27-29, Road America 32) and rebuild-map never removes a corner.
+  `driverdna prune-map --car --track` is the audited recovery: dry-run
+  by default, explicit `--apply` to write, backup guidance in the
+  output. The plan drops corners whose self observations fail A71's
+  evidence gate on medians (brake peak and speed range recomputed from
+  raw spans; too few self traces to judge is kept-insufficient, never
+  guessed) and merges identities within
+  `identity.admission_min_separation_m` into the stronger survivor
+  (more self observations, then corner_id; greedy, no chaining).
+  Apply is transactional and owner-scoped: merged observations
+  re-link to the survivor (a lap already holding a survivor
+  observation loses the duplicate's, count stated in the plan),
+  dropped corners lose observations and identity, survivor
+  centroid/windows refreeze from the combined self set with phase
+  times re-measured or clear-and-reported (A22 discipline), and the
+  driver's beliefs/tendencies/payload cache are invalidated rather
+  than left stale against a changed identity set. Reference
+  observations keep their role; observation config fingerprints (A68)
+  are untouched. A suspect map (A67) refuses apply without
+  `--force-suspect`. Passes iterate to a fixed point — refreezing a
+  survivor can move it within separation of another duplicate (live
+  Hockenheim 25 -> 11 -> 10) — so a second invocation plans empty.
+  Evidence IDs citing a merged corner resolve to the survivor after
+  apply; IDs citing a dropped corner or deleted same-lap duplicate
+  stop resolving, with counts in the plan before anything writes.
+  Identity-set change, no formula change: dm-v3 stands per A66/A71
+  precedent. Dry-run evidence on a live-DB copy (live untouched):
+  Hockenheim 25 -> 10, Mercedes Spa 27 -> 15, Mustang Spa 29 -> 13,
+  Road America 32 -> 20, replan empty after apply on the copy.
+  Pinned by `tests/test_map_prune.py` (plan writes nothing by
+  full-table dump, apply re-links and is idempotent, invalidation,
+  reference isolation, suspect refusal, tenancy, CLI), red first and
+  red-checked by disabling the guards via config.
