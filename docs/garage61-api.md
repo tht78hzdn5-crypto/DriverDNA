@@ -321,6 +321,14 @@ the `INCOMPLETE_LAP` quality flag the parser raises for sub-0.97 `LapDistPct`
 coverage. If they coincide, the first reading holds and the default flips. That
 same comparison is the measurement BUG-022 needs.
 
+**Evidence capture (2026-12-24, BUG-061 / issue #103).** Public docs still do
+not define `pitlane`/`pitIn`/`pitOut`. Two captures now make the confirming
+comparison mechanical instead of manual: the parser flags `pit_lane_samples`
+(counts + first/last `LapDistPct`) from the documented `PositionType` enum on
+every ingest path, and sync stores `pitIn`/`pitOut` beside `pitlane` in
+`api_lap_metadata`. One sync containing a known pit lap settles all three
+fields against the trace.
+
 Note the API's `lapTypes` default already excludes out and in laps (types 3
 and 4) server-side, so declared formation laps never reach the client at all —
 what `pitlane` catches is a *normal*-typed lap that nonetheless began in the

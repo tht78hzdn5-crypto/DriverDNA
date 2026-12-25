@@ -1,5 +1,21 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-24 (pit-lane evidence capture, issue #103 / BUG-061).**
+
+- **What changed:** the `pitlane` field's semantics remain unverified —
+  repo evidence and public Garage61 docs checked 2026-12-24 define
+  neither `pitlane` nor `pitIn`/`pitOut` — so `skip_pitlane_laps` stays
+  off and no lap is dropped on a guess. Instead the settling evidence is
+  now captured automatically: the parser raises `pit_lane_samples`
+  (PositionType 1/2 counts + first/last LapDistPct) on every ingest path,
+  CSV included, and sync records `pitIn`/`pitOut` in `api_lap_metadata`.
+  One real sync with a known pit lap settles the default. Number-neutral:
+  no fixture carries PositionType 1/2, no measurement moves. Receipt:
+  `pytest tests/test_parser.py tests/test_garage61_sync.py` 106 passed,
+  0 skipped; new tests red-checked before implementation.
+
+---
+
 **Snapshot date: 2026-12-24 (Google OAuth identity checks, issue #102).**
 
 - **What changed:** the A53-recorded Google OAuth defect (BUG-060) is

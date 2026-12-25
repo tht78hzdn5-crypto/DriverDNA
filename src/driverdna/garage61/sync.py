@@ -267,6 +267,13 @@ def sync_driver(
                         "offtrack": item.get("offtrack"),
                         "discontinuity": item.get("discontinuity"),
                         "pitlane": item.get("pitlane"),
+                        # Named in the spec beside `pitlane`, equally
+                        # undefined (docs/garage61-api.md). Recorded so a
+                        # real sync's stored metadata can settle which
+                        # field means what against the trace's own
+                        # pit_lane_samples flag (issue #103).
+                        "pitIn": item.get("pitIn"),
+                        "pitOut": item.get("pitOut"),
                     },
                 )
             )
