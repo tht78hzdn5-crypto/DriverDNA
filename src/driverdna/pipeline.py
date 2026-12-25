@@ -17,7 +17,7 @@ import numpy as np
 
 from driverdna.attribution.engine import PhaseWindows, derive_windows
 from driverdna.attribution.engine import phase_times as compute_phase_times
-from driverdna.config import DriverDNAConfig
+from driverdna.config import DriverDNAConfig, config_fingerprint
 from driverdna.corners.classify import (
     CornerClass,
     classify_with_hysteresis,
@@ -70,6 +70,7 @@ def import_lap_file(
     imported_at: str | None = None,
     lap_date: str | None = None,
     config: DriverDNAConfig,
+    canonical_config: DriverDNAConfig | None = None,
 ) -> ImportResult:
     """`lap_date` (optional) mirrors what `sync` writes from the API's
     startTime — set it (via `driverdna import --date`, or a manifest
@@ -79,7 +80,7 @@ def import_lap_file(
     return import_parsed_lap(
         db, lap, driver=driver, car=car, track=track, role=role,
         session_key=session_key, imported_at=imported_at, lap_date=lap_date,
-        config=config,
+        config=config, canonical_config=canonical_config,
     )
 
 
@@ -96,6 +97,7 @@ def import_parsed_lap(
     imported_at: str | None = None,
     lap_date: str | None = None,
     config: DriverDNAConfig,
+    canonical_config: DriverDNAConfig | None = None,
 ) -> ImportResult:
     """Store + measure an already-parsed lap.
 
@@ -117,6 +119,13 @@ def import_parsed_lap(
     no incident scan. It is the one lap shape that is not the single
     full lap the engine assumes, in-lap and out-lap alike.
     """
+    # A53/A68: reference laps are measured under the canonical
+    # (instance) config, never the importing user's overrides, so the
+    # same reference lap means the same thing in every cockpit. Self
+    # laps use the caller's effective config. CLI callers pass one
+    # config for both, which is the pre-A68 behaviour exactly.
+    if role != "self" and canonical_config is not None:
+        config = canonical_config
     pit_excluded = (
         config.sync.exclude_pitlane_trace_laps
         and lap.has_flag(FlagCode.PIT_LANE_SAMPLES)
@@ -184,6 +193,7 @@ def import_parsed_lap(
             corner_pk=db.corner_pk(map_pk, corner_id) if corner_id else None,
             metrics=metrics,
             detector_results=results,
+            config_fingerprint=config_fingerprint(config),
         )
         if corner_id and corner_id in stored_windows:
             times = compute_phase_times(

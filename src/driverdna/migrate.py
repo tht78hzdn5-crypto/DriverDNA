@@ -33,6 +33,7 @@ TABLES: tuple[str, ...] = (
     "detector_results",
     "incidents",
     "config_history",
+    "user_config_overrides",
     "coach_outputs",
     "finding_annotations",
     "chat_transcripts",
@@ -56,6 +57,7 @@ IDENTITY_COLUMNS: dict[str, str] = {
     "driver_beliefs": "belief_pk",
     "incidents": "incident_pk",
     "garage61_tokens": "token_pk",
+    "user_config_overrides": "owner_user_pk, key",
 }
 
 #: A stable read order per table, so two stores serialize identically.
@@ -66,6 +68,7 @@ _ORDER: dict[str, str] = {
     "detector_results": "obs_pk, detector",
     "garage61_sync_state": "driver, car, track",
     "garage61_tokens": "token_pk",
+    "user_config_overrides": "owner_user_pk, key",
 }
 
 

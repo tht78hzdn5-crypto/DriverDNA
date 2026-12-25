@@ -12,7 +12,10 @@ threshold; docs/SPEC.md, "CLI and configuration".
 
 from __future__ import annotations
 
+import hashlib
+import json
 import tomllib
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -1137,6 +1140,50 @@ def config_snapshot(config: DriverDNAConfig) -> dict[str, object]:
     return snapshot
 
 
+def config_fingerprint(config: DriverDNAConfig) -> str:
+    """Stable fingerprint of the effective config (SPEC A53/A68).
+
+    Stored beside every measurement so a number computed under one
+    user's thresholds stays reproducible and decomposable. Canonical
+    JSON of the flat snapshot (sorted keys); dict values sort too.
+    """
+    canonical = json.dumps(
+        config_snapshot(config), sort_keys=True, separators=(",", ":"),
+        default=str,
+    )
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+#: Sections that are instance operations, not driver thresholds: session
+#: policy and serving limits protect the instance, so one user must not
+#: retune them for themselves (a longer session or a bigger upload cap
+#: is exactly the abuse shape). They stay on the instance TOML, changed
+#: by the operator through the CLI ConfigStore path.
+INSTANCE_ONLY_SECTIONS = frozenset({"auth", "api"})
+
+_SECRET_MARKERS = ("api_key", "apikey", "token", "secret", "password",
+                   "credential", "private_key")
+
+
+def _reject_non_per_user_key(key: str) -> None:
+    """Per-user config never stores secrets and never retunes instance
+    operations (SPEC A68). Rejected loudly, before any lookup, so a
+    secret-shaped key cannot even probe the schema."""
+    lowered = key.lower()
+    if any(marker in lowered for marker in _SECRET_MARKERS):
+        raise ValueError(
+            f"config key {key!r} looks like a secret; secrets are "
+            "env-only and are never stored in per-user config"
+        )
+    section = key.partition(".")[0]
+    if section in INSTANCE_ONLY_SECTIONS:
+        raise ValueError(
+            f"config section {section!r} is instance-operational and "
+            "cannot be overridden per user; the operator changes it in "
+            "the instance config"
+        )
+
+
 def describe_key(key: str) -> str | None:
     """The documented description of a dotted config key, if it exists."""
     section, _, field_name = key.partition(".")
@@ -1169,16 +1216,46 @@ def _render_toml_value(value) -> str:
 
 class ConfigStore:
     """The single write path for parameter changes — CLI or a confirmed chat
-    proposal. Every change is validated against the typed schema, written to
-    the TOML file, and recorded in config_history: versioned and reversible.
-    Nothing retunes a threshold silently."""
+    proposal. Every change is validated against the typed schema and
+    recorded in config_history: versioned and reversible. Nothing retunes
+    a threshold silently.
 
-    def __init__(self, path: Path, db):
+    Two layers (SPEC A68, BUG-032b): the instance TOML at `path` is the
+    defaults layer, written only by the operator/CLI path
+    (`per_user=False`, the historical behaviour). With `per_user=True`
+    (the served API and its chat), `current()` layers the calling
+    user's `user_config_overrides` rows (keyed by `db.user_pk`) over
+    the instance defaults, and `apply()` writes an override row for
+    that user only — never the TOML, never another user's config. No
+    override rows means the instance config exactly, byte-identical.
+    """
+
+    def __init__(self, path: Path, db, *, per_user: bool = False):
         self.path = Path(path)
         self.db = db
+        self.per_user = per_user
 
     def current(self) -> DriverDNAConfig:
-        return load_config(self.path)
+        instance = load_config(self.path)
+        if not self.per_user:
+            return instance
+        rows = self.db.conn.execute(
+            "SELECT key, value_json FROM user_config_overrides "
+            "WHERE owner_user_pk=?",
+            (self.db.user_pk,),
+        ).fetchall()
+        if not rows:
+            return instance
+        data = instance.model_dump()
+        for row in rows:
+            section, _, field_name = row["key"].partition(".")
+            if section not in data or field_name not in data[section]:
+                raise ValueError(
+                    f"stored config override {row['key']!r} is not a "
+                    "known config key; refusing to guess"
+                )
+            data[section][field_name] = json.loads(row["value_json"])
+        return DriverDNAConfig.model_validate(data)
 
     def get(self, key: str):
         snapshot = config_snapshot(self.current())
@@ -1188,15 +1265,39 @@ class ConfigStore:
 
     def propose(self, key: str, new_value) -> dict:
         """Validate and stage a change WITHOUT applying it."""
+        if self.per_user:
+            _reject_non_per_user_key(key)
         old_value = self.get(key)  # raises on unknown key
         self._validated_data(key, new_value)  # raises on type-invalid value
         return {"key": key, "old_value": old_value, "new_value": new_value,
                 "description": describe_key(key)}
 
     def apply(self, proposal: dict, *, source: str, note: str | None = None) -> int:
-        """Write a staged proposal through: TOML + history row."""
-        data = self._validated_data(proposal["key"], proposal["new_value"])
-        self._write_toml(data)
+        """Write a staged proposal through, plus its history row.
+
+        Per-user: upsert this user's override row; the instance TOML
+        and every other user are untouched. Instance/CLI: rewrite the
+        TOML defaults, as before A68."""
+        if self.per_user:
+            _reject_non_per_user_key(proposal["key"])
+            self._validated_data(proposal["key"], proposal["new_value"])
+            with self.db.conn:
+                self.db.conn.execute(
+                    "INSERT INTO user_config_overrides "
+                    "(owner_user_pk, key, value_json, updated_at) "
+                    "VALUES (?, ?, ?, ?) "
+                    "ON CONFLICT (owner_user_pk, key) DO UPDATE SET "
+                    "value_json=excluded.value_json, "
+                    "updated_at=excluded.updated_at",
+                    (
+                        self.db.user_pk, proposal["key"],
+                        json.dumps(proposal["new_value"]),
+                        datetime.now(UTC).isoformat(),
+                    ),
+                )
+        else:
+            data = self._validated_data(proposal["key"], proposal["new_value"])
+            self._write_toml(data)
         return self.db.record_config_change(
             key=proposal["key"],
             old_value=str(proposal["old_value"]),

@@ -49,7 +49,7 @@ Open entries first, then fixed and closed, newest first.
 |---|---|---|---|
 | BUG-061 | Pit-lane laps counted, not dropped; trace path fixed, API boolean open | fixed | #103 |
 | BUG-057 | Hockenheim corner map misses Südkurve, admits spurious Parabolika corner | open | #95 |
-| BUG-032 | Config is instance-wide, and any user can revert another's change | mitigated | #99 |
+| BUG-032 | Config is instance-wide, and any user can revert another's change | fixed | #99 |
 | BUG-013b | Cohorts founded by a reference lap keep stranger-built geometry | fixed | #98 |
 | BUG-060 | Google OAuth linked by email with no email_verified check and no google_sub | fixed | #102 |
 | BUG-059 | Dependency advisories | fixed | — |
@@ -142,7 +142,7 @@ Open entries first, then fixed and closed, newest first.
   clear brake event and speed minimum.
 
 ### BUG-032 — Config is instance-wide, and any user can revert another's change
-- **Status**: mitigated 2026-08-18 (part a fixed; part b open) · **Issue**: #99 · **Severity**: security · **SPEC**: A53 (found)
+- **Status**: fixed 2026-12-24 (part a 2026-08-18; part b A68) · **Issue**: #99 · **Severity**: security · **SPEC**: A53 (found), A68 (part b)
 - **Symptom**: (a) any authenticated user posting `POST /api/config/revert/{change_pk}`
   with a small integer could revert *another* user's change and rewrite the
   instance's TOML; and (b) `GET /api/config/history` returned every user's
@@ -162,19 +162,21 @@ Open entries first, then fixed and closed, newest first.
   user's `change_pk` — same shape as an unknown pk, so the endpoint does not
   confirm the change exists (translated to HTTP 404 by the handler).
   `GET /api/config/history` filters on `owner_user_pk`.
-- **What remains open (part b — the design redesign)**: config is still
-  instance-wide. `ConfigStore` holds a single TOML path and `load_config`
-  reads one file — so one user's `apply()` still writes for the whole
-  instance. A53 adopted "config becomes fully per-user, every threshold"
-  with a mandatory config-fingerprint mitigation stored beside every
-  measurement; that is the separate bigger build ahead. Part a is a proper
-  fix of a distinct defect, not a placeholder for part b — even with
-  per-user config in place, the revert lookup would still need the
-  owner filter, and the history endpoint would still need to scope by user.
-- **Pinned by**: `test_config_tenancy.py::test_bob_cannot_revert_alices_config_change`
-  (the revert IDOR), `::test_bob_cannot_read_alices_config_history` (the
-  history endpoint), plus `::test_alice_can_revert_her_own_change_and_it_writes_the_toml_back`
-  (regression guard on the legitimate path).
+- **Part b fixed (A68, 2026-12-24)**: per-user overrides
+  (`user_config_overrides`, migration 022) layer over the instance TOML
+  defaults; served apply/revert writes only the caller's override row;
+  `/api/config` returns the caller's effective config and sits in
+  `TENANT_SCOPED_READS`. A53's mandatory mitigation shipped with it:
+  `config_fingerprint` beside every stored measurement (observations,
+  beliefs, tendencies; pre-A68 rows NULL = unknown), and reference laps
+  measure under the canonical instance config. Carve-outs: `auth.*` /
+  `api.*` stay instance-operational and reject per-user overrides;
+  secret-shaped keys reject, secrets stay env-only.
+- **Pinned by**: `test_config_tenancy.py` (revert IDOR, history scope,
+  legitimate revert, cross-user read/write isolation, fallback
+  identity, secret/instance rejection, fingerprint isolation,
+  canonical reference config) and `test_tenancy.py` (`/api/config` in
+  `TENANT_SCOPED_READS` against a seeded owner override).
 
 ---
 
