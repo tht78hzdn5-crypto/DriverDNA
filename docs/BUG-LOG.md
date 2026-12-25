@@ -50,7 +50,7 @@ Open entries first, then fixed and closed, newest first.
 | BUG-061 | Pit-lane laps counted, not dropped; trace path fixed, API boolean open | fixed | #103 |
 | BUG-057 | Hockenheim corner map misses Südkurve, admits spurious Parabolika corner | open | #95 |
 | BUG-032 | Config is instance-wide, and any user can revert another's change | mitigated | #99 |
-| BUG-013b | Cohorts founded by a reference lap keep stranger-built geometry | mitigated | #98 |
+| BUG-013b | Cohorts founded by a reference lap keep stranger-built geometry | fixed | #98 |
 | BUG-060 | Google OAuth linked by email with no email_verified check and no google_sub | fixed | #102 |
 | BUG-059 | Dependency advisories | fixed | — |
 | BUG-058 | Password reset allowed passwords shorter than the register minimum | fixed | — |
@@ -176,8 +176,14 @@ Open entries first, then fixed and closed, newest first.
   history endpoint), plus `::test_alice_can_revert_her_own_change_and_it_writes_the_toml_back`
   (regression guard on the legitimate path).
 
+---
+
+## Fixed and closed
+
+Newest first. The amendment named in each entry carries the full narrative.
+
 ### BUG-013b — Cohorts founded by a reference lap keep stranger-built geometry
-- **Status**: mitigated · **Issue**: #98 · **Severity**: silent-wrong · **Found**: 2026-08-03 (A34)
+- **Status**: fixed 2026-12-24 (A67) · **Issue**: #98 · **Severity**: silent-wrong · **Found**: 2026-08-03 (A34)
 - **Symptom**: residue of BUG-013. A34's refusal guards *new* imports; a cohort
   whose map was already founded or shifted by a reference lap keeps that
   geometry.
@@ -186,15 +192,22 @@ Open entries first, then fixed and closed, newest first.
   — but unknown in the owner's production store.
 - **Mitigation**: `driverdna rebuild-map` is the recovery path, and after A34
   its refreeze queries are self-only.
-- **Open part**: nothing *detects* an affected cohort, so nobody knows to run
-  the recovery. A check comparing a cohort's map provenance against its
-  role-filtered lap set would close it.
-
----
-
-## Fixed and closed
-
-Newest first. The amendment named in each entry carries the full narrative.
+- **Detection (the open part, closed 2026-12-24)**: provenance was never
+  recorded, so detection is a dry-run rebuild. `driverdna rebuild-map
+  --dry-run` (omit --car/--track to scan every cohort) recomputes each
+  corner's centroid and canonical windows from self observations only —
+  the exact inputs a real rebuild uses — and diffs them against the frozen
+  map. Verdicts per corner and cohort: `ok`, `suspect` (centroid or window
+  beyond the `identity.map_check_*` tolerances, or reference observations
+  with no self observation), `insufficient` (too few self observations to
+  judge). Read-only, owner-scoped, exits 1 on any suspect cohort. A suspect
+  verdict means self laps cannot reproduce the frozen geometry — reference
+  founding is the known cause, an unrepresentative founding self lap reads
+  the same, and `rebuild-map` is the recovery either way.
+- **Pinned by**: `tests/test_map_check.py` (reference-founded cohort
+  flagged, self-founded passes, too-few-self-laps insufficient,
+  reference-only corner suspect, check writes nothing, CLI dry-run exit
+  codes), red-checked by disabling the tolerance comparisons.
 
 ### BUG-061 — Pit-lane laps counted, not dropped; trace path fixed, API boolean open
 - **Status**: fixed for the trace path 2026-12-24 (A66); API-boolean

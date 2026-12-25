@@ -3910,3 +3910,25 @@ Accepted at owner plan review; rationale recorded in the review:
   `tests/test_pitlane_exclusion.py` (in-lap, out-lap, stop, stationary
   box, moving type-0, clean lap, config off, payload counts), red-checked
   by disabling the exclusion default.
+- **A67** (2026-12-24): **Reference-founded corner maps are detectable
+  (issue #98, BUG-013b closed).** A34 prevents new reference founding and
+  `rebuild-map` (A22) recovers, but provenance was never recorded, so a
+  pre-A34 cohort kept stranger-built geometry with no way to know.
+  Detection is a dry-run rebuild: `driverdna rebuild-map --dry-run`
+  (omit `--car`/`--track` to scan every cohort the owner has) recomputes
+  each corner's centroid and canonical windows from self observations
+  only — the exact inputs a real rebuild uses — and diffs them against
+  the frozen map. Verdicts: `ok`; `suspect` when the centroid or any
+  window position differs beyond the new `identity.map_check_*`
+  tolerances (defaults 20 m, 0.005 of a lap), or a corner carries
+  reference observations and no self observation; `insufficient` below
+  `identity.map_check_min_self_observations` (default 2) self
+  observations. Read-only and owner-scoped; exits 1 on any suspect
+  cohort. Suspect means self laps cannot reproduce the frozen geometry —
+  reference founding is the known cause, an unrepresentative founding
+  self lap reads the same, and `rebuild-map` is the recovery either
+  way. No provenance column: detection must work on maps that predate
+  any provenance, and prevention (A34) already stops new cases, so a
+  column would record only what the check can already prove. No engine
+  number, payload, or version moves. Pinned by `tests/test_map_check.py`,
+  red-checked by disabling the tolerance comparisons.
