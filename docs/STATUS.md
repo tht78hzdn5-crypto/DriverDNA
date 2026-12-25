@@ -1,5 +1,20 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-24 (Google OAuth identity checks, issue #102).**
+
+- **What changed:** the A53-recorded Google OAuth defect (BUG-060) is
+  fixed per SPEC A65. The callback rejects unverified emails and tokens
+  without a `sub` before any lookup; migration 021 adds nullable
+  `users.google_sub` with a partial unique index; identity resolves by
+  sub first, first verified login backfills pre-existing accounts, and an
+  email linked to a different sub is rejected. Six new pin tests in
+  `tests/test_auth_api.py`, written red first. Local receipt:
+  `pytest tests/test_auth_api.py tests/test_auth.py tests/test_tenancy.py`
+  74 passed, 0 skipped (SQLite); `tests/test_db.py tests/test_dialect.py`
+  29 passed, 7 skipped (no local Postgres — CI covers that leg).
+
+---
+
 **Snapshot date: 2026-12-24 (BUG-056 census pin tests written, issue #104).**
 
 - **What changed:** the two pin tests BUG-056's entry had claimed since

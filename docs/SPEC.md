@@ -3870,3 +3870,19 @@ Accepted at owner plan review; rationale recorded in the review:
   score exactly 100.0 and would let "100%" pass. Superseded tests are
   named in the PR description, per the amendment rule: the version
   pins (coach-v6 → v7, chat-v5 → v6) — all moved, not weakened.
+- **A65** (2026-12-24): **Google OAuth identity checks implemented (A53
+  defect closed, issue #102, BUG-060).** A53 recorded that Google sign-in
+  linked accounts by email with no `email_verified` check and no
+  `google_sub` column, though ACCOUNTS-SPEC specified the column. The
+  callback now rejects any token whose `email_verified` claim is not true
+  (tokeninfo's string `"true"` or a boolean) and any token without a
+  `sub`, before any account lookup. Identity resolves by `google_sub`
+  first (migration 021: nullable column, partial unique index), so an
+  email change at Google still lands on the same account and the stored
+  email is not re-keyed. An email match on an account with no stored sub
+  backfills it on first verified login; an email match on an account
+  linked to a different sub is rejected. No engine number, payload, or
+  version moves. Pinned by six tests in `tests/test_auth_api.py`
+  (unverified creates nothing, unverified links nothing, verified creates
+  with sub, first-login backfill, sub mismatch rejected, email change
+  same sub resolves same account).

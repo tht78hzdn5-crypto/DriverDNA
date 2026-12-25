@@ -137,7 +137,7 @@ def test_tendency_version_is_v3_and_ontology_is_v9_and_payload_is_v14():
 
 def test_migration_019_creates_tendency_tables():
     db = Database.open(":memory:")
-    assert db.schema_version == len(MIGRATIONS) == 20
+    assert db.schema_version == len(MIGRATIONS) == 21  # 021: google_sub (#102)
     tables = {
         r["name"] for r in db.conn.execute(
             "SELECT name FROM sqlite_master WHERE type='table'"
@@ -168,7 +168,7 @@ def test_migration_from_018_applies_cleanly(tmp_path, monkeypatch):
             )
     monkeypatch.undo()
     with Database.open(db_path) as db:
-        assert db.schema_version == 20
+        assert db.schema_version == 21  # migration 021 (google_sub, #102)
         row = db.conn.execute(
             "SELECT fundamental FROM driver_beliefs WHERE driver='owner'"
         ).fetchone()

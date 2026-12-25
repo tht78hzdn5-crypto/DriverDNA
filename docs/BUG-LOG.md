@@ -50,6 +50,7 @@ Open entries first, then fixed and closed, newest first.
 | BUG-057 | Hockenheim corner map misses Südkurve, admits spurious Parabolika corner | open | #95 |
 | BUG-032 | Config is instance-wide, and any user can revert another's change | mitigated | #99 |
 | BUG-013b | Cohorts founded by a reference lap keep stranger-built geometry | mitigated | #98 |
+| BUG-060 | Google OAuth linked by email with no email_verified check and no google_sub | fixed | #102 |
 | BUG-059 | Dependency advisories | fixed | — |
 | BUG-058 | Password reset allowed passwords shorter than the register minimum | fixed | — |
 | BUG-056 | Driver payload calculation | fixed | — |
@@ -193,6 +194,31 @@ Open entries first, then fixed and closed, newest first.
 ## Fixed and closed
 
 Newest first. The amendment named in each entry carries the full narrative.
+
+### BUG-060 — Google OAuth linked accounts by email with no `email_verified` check and no `google_sub`
+- **Status**: fixed 2026-12-24 · **Severity**: security · **Found**:
+  2026-08-18 (SPEC A53 audit; filed as issue #102 in the 2026-12-23
+  bug-log verification, which confirmed neither check existed in `src/`)
+- **Symptom**: the Google callback resolved accounts by the token's email
+  alone. An unverified Google email matching an existing account would
+  log straight into it, and an email change at Google would mint a second
+  account instead of resolving the first.
+- **Fixed in**: migration 021 (`users.google_sub`, nullable, partial
+  unique index) plus callback checks per SPEC A65: unverified email or
+  missing `sub` rejected before lookup; identity resolves by `google_sub`
+  first; first verified login backfills the sub on a pre-existing account;
+  email linked to a different sub is rejected.
+- **Pinned by**: six tests in `tests/test_auth_api.py`
+  (`test_google_unverified_email_creates_no_account`,
+  `test_google_unverified_email_does_not_link_existing_account`,
+  `test_google_verified_email_creates_account_with_sub`,
+  `test_google_first_login_backfills_sub_on_existing_account`,
+  `test_google_sub_mismatch_on_linked_account_is_rejected`,
+  `test_google_email_change_same_sub_resolves_same_account`), written red
+  first against the unfixed callback.
+- **How it was caught**: the A53 audit read the code against
+  ACCOUNTS-SPEC, which had specified `google_sub` from the start; the
+  2026-12-23 verification confirmed it was still unbuilt and filed #102.
 
 ### BUG-059 — Dependency advisories: critical vite/cross-spawn in the UI toolchain, opentelemetry-api in the Python lockfile
 - **Status**: fixed 2026-12-23 · **Severity**: security · **Found**: 2026-12-23
