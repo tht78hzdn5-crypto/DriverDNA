@@ -329,6 +329,15 @@ every ingest path, and sync stores `pitIn`/`pitOut` beside `pitlane` in
 `api_lap_metadata`. One sync containing a known pit lap settles all three
 fields against the trace.
 
+**Trace semantics settled (2026-12-24, A66).** Owner-supplied CSV exports
+(Okayama, Mercedes-AMG GT4) prove the trace side: an in-lap with a stop
+carries type 1 from LapDistPct 0.881 (1616 samples), type 2 from 0.977
+(17061), and type 0 stationary in the box (5791); an out-lap carries type 1
+from 0.00003 to 0.0515 (410). Trace-proven pit laps are now excluded from
+analysis by default (`sync.exclude_pitlane_trace_laps`), stored and
+countable. The API boolean boundary above is unchanged: `pitlane` itself
+is still undefined, so skip-before-fetch stays off.
+
 Note the API's `lapTypes` default already excludes out and in laps (types 3
 and 4) server-side, so declared formation laps never reach the client at all —
 what `pitlane` catches is a *normal*-typed lap that nonetheless began in the

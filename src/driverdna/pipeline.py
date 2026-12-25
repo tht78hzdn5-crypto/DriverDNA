@@ -26,7 +26,7 @@ from driverdna.corners.identity import _gps_ok, _meters, build_corner_map
 from driverdna.corners.segmenter import segment_lap
 from driverdna.db import Database, _content_hash, _lap_blob, landmark_positions
 from driverdna.incidents import scan_incidents
-from driverdna.ingest.parser import ParseError, TelemetryLap, parse_lap
+from driverdna.ingest.parser import FlagCode, ParseError, TelemetryLap, parse_lap
 from driverdna.metrics.detectors import run_detectors
 from driverdna.metrics.technique import compute_corner_metrics
 
@@ -48,6 +48,10 @@ class ImportResult:
     admitted: list[str] = field(default_factory=list)  # corners added to the map
     class_changes: list[tuple[str, str, str]] = field(default_factory=list)
     # ^ (corner_id, old_class, new_class) — surfaced, never silent
+    excluded_pitlane: bool = False
+    # ^ trace proved pit involvement (A66): lap stored and countable, but
+    # never segmented/measured, so it cannot found or pollute a corner
+    # map, cohort statistic, tendency, or score.
 
     @property
     def was_new(self) -> bool:
@@ -105,8 +109,23 @@ def import_parsed_lap(
     *builds* the corner map, and a map built from someone else's line becomes
     the coordinate system every one of the driver's own measurements is then
     taken in.
+
+    A lap whose trace proves pit involvement (`pit_lane_samples`, A66) is
+    stored and countable but excluded from every analysis input when
+    `config.sync.exclude_pitlane_trace_laps` is on (the default): no
+    segmentation, no corner-map founding or admission, no observations,
+    no incident scan. It is the one lap shape that is not the single
+    full lap the engine assumes, in-lap and out-lap alike.
     """
-    if role != "self" and db.load_corner_map(car=car, track=track) is None:
+    pit_excluded = (
+        config.sync.exclude_pitlane_trace_laps
+        and lap.has_flag(FlagCode.PIT_LANE_SAMPLES)
+    )
+    if (
+        role != "self"
+        and not pit_excluded
+        and db.load_corner_map(car=car, track=track) is None
+    ):
         raise ReferenceCannotFoundMap(car, track)
 
     lap_pk, status = db.import_lap(
@@ -116,6 +135,10 @@ def import_parsed_lap(
     )
     if status != "imported":
         return ImportResult(lap_pk=lap_pk, status=status)
+    if pit_excluded:
+        return ImportResult(
+            lap_pk=lap_pk, status="imported", excluded_pitlane=True
+        )
 
     spans = segment_lap(lap, config)
     loaded = db.load_corner_map(car=car, track=track)

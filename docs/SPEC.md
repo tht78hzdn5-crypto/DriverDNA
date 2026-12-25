@@ -3886,3 +3886,27 @@ Accepted at owner plan review; rationale recorded in the review:
   (unverified creates nothing, unverified links nothing, verified creates
   with sub, first-login backfill, sub mismatch rejected, email change
   same sub resolves same account).
+- **A66** (2026-12-24): **Trace-proven pit laps excluded from analysis
+  (issue #103, BUG-061).** The owner supplied two real pit laps (Okayama,
+  Mercedes-AMG GT4): an in-lap with a stop (PositionType counts 1:1616
+  from LapDistPct 0.881, 2:17061 from 0.977, 0:5791 stationary in the
+  box) and an out-lap (1:410 from 0.00003 to 0.0515). PositionType 1/2,
+  and stationary type 0, reliably mark pit involvement in the trace,
+  with location distinguishing in-lap from out-lap. The parser's
+  `pit_lane_samples` flag now also counts stationary type-0 samples
+  (moving type 0 is not evidence: a missing/malformed channel parses to
+  0). New config `sync.exclude_pitlane_trace_laps` defaults **on**: a
+  flagged lap is stored and countable (cohort payload `lap_pitlane` /
+  `n_pitlane_laps`, sync `laps_pitlane_excluded`, payload v15) but never
+  segmented or measured, so it cannot found or pollute a corner map,
+  cohort statistic, tendency, or score, and its duration never sets a
+  best lap or delta. Boundary: the API boolean `pitlane` remains
+  undefined, so `sync.skip_pitlane_laps` (skip before fetch) stays off
+  until a sync settles it against stored `pitIn`/`pitOut` and trace
+  flags; laps already measured before this amendment keep their
+  observations until a reprocess/purge path exists. No formula changes:
+  the evidence set changes, so scoring stays dm-v3 and tendency stays
+  v3; payload moves 14 → 15 for the new cohort fields. Pinned by
+  `tests/test_pitlane_exclusion.py` (in-lap, out-lap, stop, stationary
+  box, moving type-0, clean lap, config off, payload counts), red-checked
+  by disabling the exclusion default.

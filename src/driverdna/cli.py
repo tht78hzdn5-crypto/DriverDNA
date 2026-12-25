@@ -423,13 +423,20 @@ def sync(
                 "A cohort re-enters the window as soon as you drive it again."
             )
 
+        pitlane_excluded = sum(s.laps_pitlane_excluded for s in summaries)
+        if pitlane_excluded:
+            typer.echo(
+                f"\nnote: {pitlane_excluded} lap(s) proved pit involvement "
+                f"from their own trace and were stored but excluded from "
+                f"analysis (sync.exclude_pitlane_trace_laps)."
+            )
         pitlane = sum(s.laps_pitlane for s in summaries)
         if pitlane and not config.sync.skip_pitlane_laps:
             typer.echo(
-                f"\nnote: {pitlane} lap(s) flagged `pitlane` were imported "
-                f"anyway (sync.skip_pitlane_laps is off). A pit-lane start "
-                f"does not cover a full lap; set sync.skip_pitlane_laps = true "
-                f"to leave them out."
+                f"\nnote: {pitlane} lap(s) flagged `pitlane` by the API "
+                f"were fetched anyway (sync.skip_pitlane_laps is off; the "
+                f"boolean's meaning is unverified). Any whose trace proves "
+                f"pit involvement were excluded from analysis above."
             )
 
         evicted = db.enforce_retention(config.retention.raw_laps_per_cohort)

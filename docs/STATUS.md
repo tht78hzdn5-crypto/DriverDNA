@@ -1,5 +1,18 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-24 (trace-proven pit laps excluded, issue #103 / BUG-061 / A66).**
+
+- **What changed:** owner-supplied Okayama GT4 in/out laps settled the
+  trace semantics (PositionType 1/2, stationary 0 in the box). Flagged
+  laps are now stored and countable but excluded from corner maps,
+  observations, tendencies, scoring, and best-lap math by default
+  (`sync.exclude_pitlane_trace_laps`, payload v15). The API boolean
+  `pitlane` remains undefined, so skip-before-fetch stays off; laps
+  measured before A66 keep their observations pending a reprocess path.
+  Pinned by `tests/test_pitlane_exclusion.py`, red-checked.
+
+---
+
 **Snapshot date: 2026-12-24 (pit-lane evidence capture, issue #103 / BUG-061).**
 
 - **What changed:** the `pitlane` field's semantics remain unverified —
