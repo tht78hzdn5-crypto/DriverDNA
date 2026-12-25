@@ -1,5 +1,19 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-24 (coaching fundamentals extended, chapters 13-16).**
+
+- **What changed:** `docs/COACHING.md` racing-school fundamentals section
+  extended with owner-supplied paraphrase summaries of chapters 13-15
+  (tire load sensitivity and slip peaks, load-transfer totals versus
+  springs/bars/dampers, consistency before setup changes, fundamentals
+  carrying across cars) and the braking/throttle telemetry reference
+  (ten candidate indicators with reading rules, recorded as proposed and
+  unvalidated, not engine numbers). Chapter 16 career material and
+  appendix contacts skipped as not coaching language. Docs only: no
+  ontology, engine, config, or test change.
+
+---
+
 **Snapshot date: 2026-12-23 (bug-log consolidation; issues and project cleanup).**
 
 - **What changed:** `docs/BUG-LOG.md` consolidated and verified against

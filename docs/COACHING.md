@@ -712,10 +712,11 @@ measure different things (RMS steering acceleration vs correction count)
 with different drills, and `commit_early` vs the throttle pair is outcome vs
 input shape — so both voices speak at the same corner.
 
-## Racing-school fundamentals language (2026-12-23)
+## Racing-school fundamentals language (2026-12-23, extended 2026-12-24)
 
-Owner supplied paraphrase summaries of a racing-school text (chapters 1-12)
-on 2026-12-23 and directed that the learnings be recorded here. Per the prime
+Owner supplied paraphrase summaries of a racing-school text (chapters 1-12
+on 2026-12-23; chapters 13-16 and a braking/throttle telemetry reference on
+2026-12-24) and directed that the learnings be recorded here. Per the prime
 coaching rule above, this section records enduring concepts in our own words.
 Books lend language, not authority: no advice is justified by a source, only
 by this driver's evidence plus vehicle dynamics, and no coaching concept
@@ -790,6 +791,100 @@ does not repay the time lost.
   never a score or confidence value.
 - Judgment beats bravery: approach the limit in small steps in entry speed
   and throttle timing. A spin is not required to find the limit.
+
+### Tires, load, and where grip comes from
+
+- Grip does not grow in proportion to load. Doubling the vertical load on a
+  tire less than doubles its grip, so load transfer is a net loss at the
+  axle: the loaded outside tire gains less than the unloaded inside tire
+  gives up. Smooth inputs that limit transfer keep more total grip than
+  abrupt inputs that spike it. This is the physics under the balance
+  language above.
+- Every tire has a slip peak. Lateral grip peaks at a modest slip angle,
+  braking and drive grip at a modest percent slip; past the peak, more
+  slide produces less grip. The peak's location and the falloff past it
+  depend on the tire: slicks peak higher and narrower, street tires lower
+  and broader, and some tires drop sharply past the peak while others
+  decline gently. Coaching language stays qualitative here: the engine has
+  no tire channel, so slip is inferred from behavior, never stated as a
+  measured angle.
+- Pressure, camber, and temperature each have a grip optimum, and working
+  one end of the car harder than the other moves the balance as the tires
+  heat. In sim terms this is setup and stint language, not driver scoring:
+  it explains why the same inputs produce a different car late in a run.
+
+### Load transfer totals, balance tools, and setup discipline
+
+- Total load transfer is set by physics the driver cannot tune away: mass,
+  center-of-gravity height, wheelbase under braking and acceleration, track
+  width in cornering, and how hard the car is being accelerated. Springs,
+  bars, and dampers do not change that total. They change how the load is
+  distributed front to rear, how quickly it arrives, and how the body
+  moves while it transfers. Dampers mostly shape transitions; springs and
+  bars shape steady-state balance.
+- Balance tools, directionally: stiffening one end (spring or bar) moves
+  grip balance away from that end, so a stiffer front tends toward
+  understeer and a stiffer rear toward oversteer. Wing changes act the
+  same way at speed, with downforce and drag both rising steeply as speed
+  grows. Brake bias belongs to the same family: set warm, fronts reaching
+  their limit just before rears, rechecked while braking and turning.
+- Consistency comes before setup changes. A driver whose laps vary by more
+  than the change being tested cannot measure the change. Coaching never
+  recommends chasing setup to fix driver variance: when the traces show
+  input scatter, the cue is about the input, and setup talk waits until
+  repeatability makes it readable. Report what the car does and where,
+  then check the driving before the car.
+
+### Fundamentals across cars
+
+The technique carries across cars; the demands change. Line, exit speed,
+entry order, and balance language stay the same from a momentum car to a
+high-downforce car. What changes is timing and magnitude: how much input,
+how early, how much rotation the car tolerates, how grip varies with
+speed, and which limit arrives first (brakes, rear tires, downforce
+falling away under braking). A cue learned in one car is re-timed in the
+next, not relearned. When coaching compares across cars, it names the
+demand that changed rather than treating the driver as starting over.
+
+### Candidate braking and throttle indicators (proposed, unvalidated)
+
+The telemetry reference proposes ten braking/throttle indicators. They are
+recorded here as candidates, not metrics: none is an engine number, none
+carries a threshold, and each requires validation against this driver's
+own traces, ideally recurring across corners and tracks, before it can
+become a metric or principle under the prime rule.
+
+1. Brake onset distance to turn-in, relative to a reference lap.
+2. Brake application rise time, from first pressure to near peak.
+3. Pressure held during straight braking, as a ratio to peak, excluding
+   the initial rise and final release.
+4. Brake pressure dip around downshifts.
+5. Trail-off shape: steady bleed versus step-down-and-hold, and time from
+   turn-in to full release.
+6. Brake-to-throttle transition time, including release duration.
+7. Pause time with neither pedal meaningfully applied.
+8. Over-slowing: minimum-speed deficit and where it occurs.
+9. Exit scrub: countersteer amount and duration against speed gained.
+10. Upshift time off full throttle.
+
+Reading rules that travel with them:
+
+- Pair brake onset with minimum speed. Early braking alone is not the
+  diagnosis; holding hard braking too long and arriving slow is a
+  different fault with the same onset.
+- A pause is not automatically a fault. It can be deliberate rotation
+  control; read the steering before and after it.
+- More throttle is not automatically better. A slower car can accept more
+  throttle and still lose segment time.
+- Exit speed alone is not enough near the pace; minimum speed from
+  turn-in to apex separates drivers the exit speed does not.
+- Corner type sets expectations: shorter trail braking onto long
+  straights, longer at the end of straights and in linked corners.
+- Sim pedal data is percentage, not force. Indicators use ratios and
+  timing only, never converted book values, and short timings respect the
+  sample interval. ABS, sequential gearboxes, and auto-blip change what
+  the downshift and upshift indicators mean, so they are tagged by car.
+  Steering angle is a proxy for yaw, not yaw itself.
 
 ### Racecraft, when the data or the race raises it
 
