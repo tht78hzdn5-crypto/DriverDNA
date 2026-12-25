@@ -1,5 +1,18 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-25 (Pyodide spike harness, issue #107 step 2).**
+
+- **What changed:** `spike/pyodide/` measurement harness, isolated from
+  the package: shared `payload.py` (parse -> segment -> metrics ->
+  detectors over the 12 fixture laps, 168 corners, SHA-256 checksum),
+  browser page timing cold start and cohort run on Ben's iPhone,
+  desktop reference in `expected.json` (checksum `1eea5e5d…`, desktop
+  run 2.6 s). Only import blocker on the analysis path is pydantic via
+  `config.py`: harness tries real pydantic via micropip, falls back to
+  a listed minimal stub; both produce the identical desktop checksum.
+  Awaiting on-device measurement against #107 kill criteria (cold
+  start ~5 s, cohort ~60 s, any numeric difference).
+---
 **Snapshot date: 2026-12-25 (SciPy removal, issue #107 spike step 1).**
 
 - **What changed:** the engine's only two scipy uses — `savgol_filter`
