@@ -3991,3 +3991,26 @@ Accepted at owner plan review; rationale recorded in the review:
   entry/exit speeds); each activation needs its own amendment.
   Pinned by `tests/test_line_geometry.py` (synthetic shapes plus
   fixture-lap partition/fraction invariants), red first.
+
+- **A70** (2026-12-24): **Retrospective period analysis design + slice 1
+  measurement (issue #101).** Design in docs/RETROSPECTIVE-DESIGN.md:
+  period definitions (calendar half-open ranges implemented; era,
+  session-count, and user-marked-event boundaries designed), comparison
+  metrics from stored rows (detector rates, metric medians,
+  min-speed by corner class; beliefs/tendencies/loss-by-class deferred
+  to F3), confounders surfaced beside every delta (cohort mix shift as
+  total variation distance, config fingerprint change/unknown per A68,
+  pit-flagged exclusion counts per A66; model-version and suspect-map
+  surfacing designed for the read path), and no causation claims — a
+  delta is a fact about two samples. Slice 1 implements measurement
+  only in `coaching/retrospective.py`: pure period aggregates and
+  deltas over stored-row-shaped records, insufficient evidence as an
+  explicit insufficient result with a named reason, `min_laps` taken
+  from the caller so no threshold is invented. No DB read path, no
+  existing number, payload, ontology, scoring, or tendency version
+  moves. Follow-ups filed as issues #121-#124 (read path + period
+  definitions, config gates with corpus validation, belief/tendency/
+  loss views, driver-facing surface); each activation needs its own
+  amendment. Pinned by `tests/test_retrospective.py` (synthetic rows:
+  half-open assignment, pit exclusion counted, rates/medians/mix,
+  confounder surfacing, below-gate insufficiency), red first.
