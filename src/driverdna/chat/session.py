@@ -229,7 +229,12 @@ class GeminiChatProvider:
             )
         from google import genai
 
-        self._client = genai.Client(api_key=api_key)
+        # Pin v1beta: see coach/provider.py. google-genai 3.x defaults to v1;
+        # the move needs a live smoke test, not a bump side effect.
+        self._client = genai.Client(
+            api_key=api_key,
+            http_options=genai.types.HttpOptions(api_version="v1beta"),
+        )
         self._model = model
         self._max_tokens = max_tokens
 
