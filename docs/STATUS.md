@@ -1,5 +1,19 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-25 (SciPy removal, issue #107 spike step 1).**
+
+- **What changed:** the engine's only two scipy uses — `savgol_filter`
+  (signals.smooth) and `find_peaks` (corner apex detection) — are now
+  numpy implementations in `driverdna.signals`, matching scipy's
+  mode="interp" edges, plateau midpoints, distance-before-prominence
+  evaluation order, and equal-height tie order. scipy moved from runtime
+  dependencies to the dev extra as the equivalence-test oracle
+  (`tests/test_signal_equivalence.py`: synthetic + every fixture lap,
+  savgol atol 1e-9/rtol 1e-11, find_peaks indices exact). Artifact
+  freshness byte-identical; no engine numbers moved, no SPEC amendment.
+  Remaining #107 spike steps: Pyodide shell, on-device measurement.
+---
+
 **Snapshot date: 2026-12-24 (Retrospective period analysis design, issue #101 / A70).**
 
 - **What changed:** design doc `docs/RETROSPECTIVE-DESIGN.md` plus
