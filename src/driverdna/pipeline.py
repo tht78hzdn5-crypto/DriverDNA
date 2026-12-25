@@ -632,6 +632,423 @@ def check_all_cohort_maps(
     return results
 
 
+# --- map prune: consolidation for inflated maps (BUG-057 residue, #135) ---
+
+
+@dataclass
+class PruneMerge:
+    survivor_id: str
+    merged_id: str
+    separation_m: float | None  # centroid distance; None on GPS fallback
+    observations_reassigned: int
+    observations_deleted_same_lap: int  # lap already had a survivor obs
+
+
+@dataclass
+class PruneDrop:
+    corner_id: str
+    observations_deleted: int
+    median_brake_peak: float
+    median_speed_range_ms: float
+
+
+@dataclass
+class MapPrunePlan:
+    car: str
+    track: str
+    corners_before: int
+    merges: list[PruneMerge] = field(default_factory=list)
+    drops: list[PruneDrop] = field(default_factory=list)
+    kept_insufficient: list[str] = field(default_factory=list)
+    map_verdict: str = "ok"  # A67 check verdict, surfaced before any write
+
+    @property
+    def corners_after(self) -> int:
+        return self.corners_before - len(self.merges) - len(self.drops)
+
+
+@dataclass
+class PruneResult:
+    plan: MapPrunePlan
+    applied: bool
+    beliefs_invalidated: int = 0
+    tendencies_invalidated: int = 0
+    phase_times_cleared: int = 0
+
+
+class SuspectMapRefused(Exception):
+    """Refusing to prune a suspect (A67) map without an explicit force.
+
+    Prune decisions key off frozen geometry; on a map self laps cannot
+    reproduce, that geometry is exactly what is in question. The owner
+    confirms with --force-suspect after reading the dry-run plan.
+    """
+
+
+def _corner_evidence(
+    db: Database, corner_pk: int, arrays_cache: dict[int, dict | None]
+) -> tuple[int, int, float | None, float | None]:
+    """(n_self, n_self_with_arrays, median brake peak, median speed range)
+    over a corner's SELF observations, recomputed from raw spans with the
+    same evidence A71's segmenter gate reads. Reference observations never
+    decide whether a corner exists (A34)."""
+    rows = db.conn.execute(
+        """SELECT o.lap_pk, o.span_start, o.span_end
+           FROM corner_observations o
+           JOIN corners c ON c.corner_pk = o.corner_pk
+           JOIN corner_maps m ON m.map_pk = c.map_pk
+           JOIN laps l ON l.lap_pk = o.lap_pk
+           WHERE o.corner_pk=? AND m.owner_user_pk=? AND l.role='self'
+           ORDER BY o.obs_pk""",
+        (corner_pk, db.user_pk),
+    ).fetchall()
+    brake_peaks: list[float] = []
+    speed_ranges: list[float] = []
+    for r in rows:
+        lap_pk = int(r["lap_pk"])
+        if lap_pk not in arrays_cache:
+            arrays_cache[lap_pk] = db.load_lap_arrays(lap_pk)
+        arrays = arrays_cache[lap_pk]
+        if arrays is None or "brake" not in arrays or "speed" not in arrays:
+            continue
+        start, end = int(r["span_start"]), int(r["span_end"])
+        if end <= start or end > len(arrays["speed"]):
+            continue
+        brake_peaks.append(float(np.max(arrays["brake"][start:end])))
+        speed = arrays["speed"][start:end]
+        speed_ranges.append(float(np.max(speed) - np.min(speed)))
+    if not brake_peaks:
+        return len(rows), 0, None, None
+    return (
+        len(rows),
+        len(brake_peaks),
+        float(np.median(brake_peaks)),
+        float(np.median(speed_ranges)),
+    )
+
+
+def plan_map_prune(
+    db: Database, *, car: str, track: str, config: DriverDNAConfig
+) -> MapPrunePlan | None:
+    """Read-only prune plan for an inflated map (issue #135). Writes nothing.
+
+    Drops: corners whose self observations fail A71's evidence gate on
+    medians (brake peak and speed range both below the segmentation
+    thresholds) — flat-out kinks admitted before the gate existed. Too
+    few self observations with raw traces to judge is kept and reported
+    insufficient, never guessed.
+
+    Merges: among the rest, a corner within
+    `identity.admission_min_separation_m` of a stronger survivor (more
+    self observations, then corner_id) is a duplicate identity and
+    merges into it. Greedy by survivor strength, no chaining: a corner
+    140 m from a duplicate but 280 m from the survivor stays its own.
+    """
+    loaded = db.load_corner_map(car=car, track=track)
+    if loaded is None:
+        return None
+    map_pk, corner_map = loaded
+    check = check_cohort_map(db, car=car, track=track, config=config)
+    plan = MapPrunePlan(
+        car=car, track=track, corners_before=len(corner_map.corners),
+        map_verdict=check.verdict if check else "insufficient",
+    )
+    seg = config.segmentation
+    arrays_cache: dict[int, dict | None] = {}
+    info: dict[str, dict] = {}
+    for identity in corner_map.corners:
+        corner_pk = db.corner_pk(map_pk, identity.corner_id)
+        n_self, n_arrays, med_brake, med_range = _corner_evidence(
+            db, corner_pk, arrays_cache
+        )
+        n_total = db.conn.execute(
+            "SELECT COUNT(*) AS n FROM corner_observations WHERE corner_pk=?",
+            (corner_pk,),
+        ).fetchone()["n"]
+        info[identity.corner_id] = {
+            "identity": identity, "corner_pk": corner_pk, "n_self": n_self,
+            "n_total": int(n_total),
+        }
+        if n_arrays < config.identity.map_check_min_self_observations:
+            plan.kept_insufficient.append(identity.corner_id)
+        elif (
+            med_brake is not None and med_range is not None
+            and med_brake < seg.corner_min_brake_peak
+            and med_range < seg.corner_min_speed_range_ms
+        ):
+            plan.drops.append(PruneDrop(
+                corner_id=identity.corner_id,
+                observations_deleted=int(n_total),
+                median_brake_peak=med_brake,
+                median_speed_range_ms=med_range,
+            ))
+    dropped = {d.corner_id for d in plan.drops}
+    remaining = [i for i in corner_map.corners if i.corner_id not in dropped]
+    remaining.sort(
+        key=lambda i: (-info[i.corner_id]["n_self"], i.corner_id)
+    )
+    separation_pct = (
+        config.identity.dist_pct_fallback_radius
+        * config.identity.admission_min_separation_m
+        / config.identity.match_radius_m
+    )
+    claimed: set[str] = set()
+    for survivor in remaining:
+        if survivor.corner_id in claimed:
+            continue
+        claimed.add(survivor.corner_id)
+        survivor_laps = {
+            lap_pk for _obs, lap_pk in db.observations_of_corner(
+                info[survivor.corner_id]["corner_pk"]
+            )
+        }
+        for other in remaining:
+            if other.corner_id in claimed:
+                continue
+            if _gps_ok(survivor.lat, survivor.lon) and _gps_ok(
+                other.lat, other.lon
+            ):
+                sep_m = _meters(
+                    survivor.lat, survivor.lon, other.lat, other.lon
+                )
+                separation: float | None = sep_m
+                too_close = (
+                    sep_m < config.identity.admission_min_separation_m
+                )
+            else:
+                separation = None
+                d = abs(survivor.lap_dist - other.lap_dist)
+                too_close = min(d, 1.0 - d) < separation_pct
+            if not too_close:
+                continue
+            claimed.add(other.corner_id)
+            other_obs = db.observations_of_corner(
+                info[other.corner_id]["corner_pk"]
+            )
+            same_lap = sum(1 for _o, lap in other_obs if lap in survivor_laps)
+            plan.merges.append(PruneMerge(
+                survivor_id=survivor.corner_id,
+                merged_id=other.corner_id,
+                separation_m=separation,
+                observations_reassigned=len(other_obs) - same_lap,
+                observations_deleted_same_lap=same_lap,
+            ))
+            survivor_laps |= {lap for _o, lap in other_obs}
+    plan.merges.sort(key=lambda m: (m.survivor_id, m.merged_id))
+    plan.drops.sort(key=lambda d: d.corner_id)
+    merged_ids = {m.merged_id for m in plan.merges}
+    plan.kept_insufficient = [
+        c for c in plan.kept_insufficient
+        if c not in dropped and c not in merged_ids
+    ]
+    return plan
+
+
+def prune_cohort_map(
+    db: Database, *, driver: str, car: str, track: str,
+    config: DriverDNAConfig, force_suspect: bool = False,
+) -> PruneResult:
+    """Apply prune passes until the plan is empty (issue #135).
+
+    One pass is not a fixed point: refreezing a survivor's centroid from
+    the combined observation set can move it within separation of a
+    corner that was clear of both pre-merge centroids (live Hockenheim:
+    25 -> 11, then C15 sat 11 m from C05). Iterating to empty is what
+    makes apply idempotent — the second invocation plans nothing.
+    """
+    aggregate: PruneResult | None = None
+    while True:
+        result = _prune_cohort_map_once(
+            db, driver=driver, car=car, track=track, config=config,
+            force_suspect=force_suspect,
+        )
+        if aggregate is None:
+            aggregate = result
+            if not result.applied:
+                return aggregate
+            continue
+        if not result.applied:
+            return aggregate
+        aggregate.plan.merges.extend(result.plan.merges)
+        aggregate.plan.drops.extend(result.plan.drops)
+        aggregate.beliefs_invalidated += result.beliefs_invalidated
+        aggregate.tendencies_invalidated += result.tendencies_invalidated
+        aggregate.phase_times_cleared += result.phase_times_cleared
+
+
+def _prune_cohort_map_once(
+    db: Database, *, driver: str, car: str, track: str,
+    config: DriverDNAConfig, force_suspect: bool = False,
+) -> PruneResult:
+    """Apply the prune plan transactionally (issue #135).
+
+    Merged observations re-link to the survivor (a lap that already has a
+    survivor observation loses the duplicate's — one observation per lap
+    per corner, deleted count in the plan); dropped corners lose their
+    observations and identity. Survivor centroid/windows refreeze from
+    the combined self set and phase times re-measure where raw traces
+    survive, clear-and-report where they do not (A22 discipline).
+    Beliefs/tendencies for the driver are invalidated, never left stale
+    against a changed corner identity set. Reference observations keep
+    their role throughout; config fingerprints on observations are
+    untouched. Idempotent: a pruned map plans empty.
+    """
+    plan = plan_map_prune(db, car=car, track=track, config=config)
+    if plan is None:
+        raise KeyError(f"no corner map for {car} @ {track}")
+    if not plan.merges and not plan.drops:
+        return PruneResult(plan=plan, applied=False)
+    if plan.map_verdict == "suspect" and not force_suspect:
+        raise SuspectMapRefused(
+            f"{car} @ {track} is suspect under the A67 check: frozen "
+            "geometry self laps cannot reproduce. Read the dry-run plan, "
+            "then pass --force-suspect to prune anyway."
+        )
+    loaded = db.load_corner_map(car=car, track=track)
+    assert loaded is not None
+    map_pk, _corner_map = loaded
+    pk_of = {
+        cid: db.corner_pk(map_pk, cid)
+        for cid in {m.survivor_id for m in plan.merges}
+        | {m.merged_id for m in plan.merges}
+        | {d.corner_id for d in plan.drops}
+    }
+
+    # Precompute survivor refreeze + phase re-measurement before writing:
+    # combined self observations of survivor + everything merging into it.
+    survivors: dict[str, list[str]] = {}
+    for merge in plan.merges:
+        survivors.setdefault(merge.survivor_id, []).append(merge.merged_id)
+    refreeze: dict[str, dict] = {}
+    phase_cleared = 0
+    for survivor_id, merged_ids in survivors.items():
+        member_pks = [pk_of[survivor_id]] + [pk_of[m] for m in merged_ids]
+        apexes: list[tuple[float, float, float]] = []
+        positions: list[dict] = []
+        for member_pk in member_pks:
+            apexes.extend(db.corner_apex_positions(member_pk))
+            positions.extend(db.observation_positions(member_pk))
+        windows = derive_windows(positions)
+        phase_updates: list[tuple[int, dict | None]] = []
+        seen_laps: set[int] = set()
+        # Survivor's own observations first: same-lap duplicates from a
+        # merged identity are the ones deleted, deterministically.
+        for member_pk in member_pks:
+            for obs_pk, lap_pk in db.observations_of_corner(member_pk):
+                if lap_pk in seen_laps:
+                    continue
+                seen_laps.add(lap_pk)
+                if windows is None:
+                    continue
+                arrays = db.load_lap_arrays(lap_pk)
+                if arrays is None:
+                    phase_updates.append((obs_pk, None))
+                    phase_cleared += 1
+                    continue
+                times = compute_phase_times(
+                    arrays["lap_dist"], arrays["elapsed_s"], windows
+                )
+                phase_updates.append((obs_pk, times or None))
+                if not times:
+                    phase_cleared += 1
+        refreeze[survivor_id] = {
+            "apexes": apexes, "windows": windows,
+            "phase_updates": phase_updates,
+        }
+
+    with db.conn:
+        for drop in plan.drops:
+            db.conn.execute(
+                "DELETE FROM corner_observations WHERE corner_pk=?",
+                (pk_of[drop.corner_id],),
+            )
+            db.conn.execute(
+                "DELETE FROM corners WHERE corner_pk=?",
+                (pk_of[drop.corner_id],),
+            )
+        for survivor_id, merged_ids in survivors.items():
+            survivor_pk = pk_of[survivor_id]
+            survivor_laps = {
+                lap for _o, lap in db.observations_of_corner(survivor_pk)
+            }
+            for merged_id in merged_ids:
+                merged_pk = pk_of[merged_id]
+                for obs_pk, lap_pk in db.observations_of_corner(merged_pk):
+                    if lap_pk in survivor_laps:
+                        db.conn.execute(
+                            "DELETE FROM corner_observations WHERE obs_pk=?",
+                            (obs_pk,),
+                        )
+                    else:
+                        db.conn.execute(
+                            "UPDATE corner_observations SET corner_pk=?"
+                            " WHERE obs_pk=?",
+                            (survivor_pk, obs_pk),
+                        )
+                        survivor_laps.add(lap_pk)
+                db.conn.execute(
+                    "DELETE FROM corners WHERE corner_pk=?", (merged_pk,)
+                )
+            frozen = refreeze[survivor_id]
+            if frozen["apexes"]:
+                db.conn.execute(
+                    "UPDATE corners SET lat=?, lon=?, lap_dist=?"
+                    " WHERE corner_pk=?",
+                    (
+                        float(np.nanmedian([a[0] for a in frozen["apexes"]])),
+                        float(np.nanmedian([a[1] for a in frozen["apexes"]])),
+                        float(np.median([a[2] for a in frozen["apexes"]])),
+                        survivor_pk,
+                    ),
+                )
+            windows = frozen["windows"]
+            if windows is not None:
+                db.conn.execute(
+                    """INSERT INTO corner_windows
+                       (corner_pk, entry_start, turn_in, apex, exit_end)
+                       VALUES (?, ?, ?, ?, ?)
+                       ON CONFLICT (corner_pk) DO UPDATE SET
+                           entry_start = excluded.entry_start,
+                           turn_in = excluded.turn_in,
+                           apex = excluded.apex,
+                           exit_end = excluded.exit_end""",
+                    (survivor_pk, windows.entry_start, windows.turn_in,
+                     windows.apex, windows.exit_end),
+                )
+                for obs_pk, times in frozen["phase_updates"]:
+                    db.conn.execute(
+                        "DELETE FROM phase_times WHERE obs_pk=?", (obs_pk,)
+                    )
+                    if times:
+                        db.conn.executemany(
+                            "INSERT INTO phase_times (obs_pk, phase, time_s)"
+                            " VALUES (?, ?, ?)",
+                            [(obs_pk, phase, t)
+                             for phase, t in sorted(times.items())],
+                        )
+        beliefs = db.conn.execute(
+            "DELETE FROM driver_beliefs"
+            " WHERE owner_user_pk=? AND driver=?",
+            (db.user_pk, driver),
+        ).rowcount
+        tendencies = db.conn.execute(
+            "DELETE FROM driver_tendencies"
+            " WHERE owner_user_pk=? AND driver=?",
+            (db.user_pk, driver),
+        ).rowcount
+        db.conn.execute(
+            "DELETE FROM driver_payload_cache WHERE owner_user_pk=?",
+            (db.user_pk,),
+        )
+    _reclassify(db, driver=driver, car=car, track=track, config=config)
+    return PruneResult(
+        plan=plan, applied=True,
+        beliefs_invalidated=max(beliefs, 0),
+        tendencies_invalidated=max(tendencies, 0),
+        phase_times_cleared=phase_cleared,
+    )
+
+
 @dataclass
 class BackfillResult:
     """Outcome of `backfill_blobs`, all lap-pk / path lists deterministic."""

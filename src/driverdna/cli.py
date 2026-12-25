@@ -1390,6 +1390,133 @@ def rebuild_map(
         )
 
 
+@app.command("prune-map")
+def prune_map(
+    car: str = typer.Option(..., help="Car label of the cohort to prune."),
+    track: str = typer.Option(..., help="Track label of the cohort to prune."),
+    dry_run: bool = typer.Option(
+        False, "--dry-run",
+        help="Print the prune plan and write nothing. This is also the "
+        "default when neither --dry-run nor --apply is passed.",
+    ),
+    apply: bool = typer.Option(
+        False, "--apply",
+        help="Apply the plan: merge duplicate identities into survivors, "
+        "drop no-evidence corners, re-link observations, refreeze "
+        "survivor geometry, invalidate beliefs/tendencies. Explicit "
+        "owner confirmation — nothing prunes without it.",
+    ),
+    force_suspect: bool = typer.Option(
+        False, "--force-suspect",
+        help="Prune even when the A67 check calls the map suspect "
+        "(frozen geometry self laps cannot reproduce). Read the "
+        "dry-run plan first.",
+    ),
+    db_path: str = typer.Option(
+        None, "--db",
+        help="Store: a SQLite path, or a postgresql:// URL. "
+             "Defaults to $DRIVERDNA_DATABASE_URL, else driverdna.db.",
+    ),
+    driver: str = typer.Option(
+        "owner", help="Driver whose beliefs/tendencies are invalidated."
+    ),
+) -> None:
+    """Prune/consolidate an inflated corner map (BUG-057 residue, #135).
+
+    A71 stops new duplicate identities; maps inflated before it keep
+    theirs, and rebuild-map never removes a corner. This is the audited
+    recovery: dry-run first (the default), explicit --apply to write.
+    Duplicates within admission separation merge into the stronger
+    survivor with observations re-linked; corners failing the A71
+    evidence gate on their own observations drop with theirs. Evidence
+    IDs citing a merged corner_id resolve to the survivor after apply;
+    IDs citing a dropped corner or a deleted same-lap duplicate
+    observation stop resolving — the plan states those counts before
+    anything writes. Back up the database before --apply.
+    """
+    from driverdna.config import load_config
+    from driverdna.db import Database
+    from driverdna.pipeline import (
+        SuspectMapRefused,
+        plan_map_prune,
+        prune_cohort_map,
+    )
+
+    if dry_run and apply:
+        typer.echo("error: pass --dry-run or --apply, not both")
+        raise typer.Exit(code=2)
+    db_path = _require_store(db_path)
+    config = load_config()
+    with Database.open(db_path) as db:
+        plan = plan_map_prune(db, car=car, track=track, config=config)
+        if plan is None:
+            typer.echo(
+                f"error: no corner map for {car} @ {track} — nothing to prune"
+            )
+            raise typer.Exit(code=2)
+        typer.echo(
+            f"{car} @ {track}: {plan.corners_before} corners -> "
+            f"{plan.corners_after} (map check: {plan.map_verdict})"
+        )
+        for merge in plan.merges:
+            sep = (
+                "GPS-degraded"
+                if merge.separation_m is None
+                else f"{merge.separation_m:.0f} m"
+            )
+            typer.echo(
+                f"  MERGE {merge.merged_id} -> {merge.survivor_id} "
+                f"({sep} apart, {merge.observations_reassigned} "
+                "observation(s) re-linked"
+                + (
+                    f", {merge.observations_deleted_same_lap} same-lap "
+                    "duplicate(s) deleted"
+                    if merge.observations_deleted_same_lap else ""
+                )
+                + ")"
+            )
+        for drop in plan.drops:
+            typer.echo(
+                f"  DROP {drop.corner_id} (no corner evidence: median "
+                f"brake peak {drop.median_brake_peak:.3f}, median speed "
+                f"range {drop.median_speed_range_ms:.2f} m/s; "
+                f"{drop.observations_deleted} observation(s) deleted)"
+            )
+        if plan.kept_insufficient:
+            typer.echo(
+                "  kept, insufficient evidence to judge: "
+                + ", ".join(plan.kept_insufficient)
+            )
+        if not plan.merges and not plan.drops:
+            typer.echo("nothing to prune")
+            return
+        if not apply:
+            typer.echo(
+                "dry run: nothing written. Take a backup of the database, then "
+                "re-run with --apply to prune."
+            )
+            return
+        try:
+            result = prune_cohort_map(
+                db, driver=driver, car=car, track=track, config=config,
+                force_suspect=force_suspect,
+            )
+        except SuspectMapRefused as e:
+            typer.echo(f"error: {e}")
+            raise typer.Exit(code=2) from None
+    typer.echo(
+        f"pruned {car} @ {track}: {plan.corners_before} -> "
+        f"{plan.corners_after} corners; "
+        f"{result.beliefs_invalidated} belief(s) and "
+        f"{result.tendencies_invalidated} tendency row(s) invalidated"
+        + (
+            f"; {result.phase_times_cleared} phase-time record(s) cleared "
+            "(raw trace unavailable)"
+            if result.phase_times_cleared else ""
+        )
+    )
+
+
 @app.command("exclude-reference")
 def exclude_reference_cmd(
     lap_pk: int = typer.Argument(

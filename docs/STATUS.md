@@ -1,5 +1,16 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-25 (map prune/consolidation, BUG-057 residue / issue #135 / A72).**
+
+- **What changed:** `driverdna prune-map` consolidates inflated
+  corner maps: dry-run plan by default, explicit `--apply`,
+  no-evidence corners drop, duplicates within admission separation
+  merge into survivors with observations re-linked, beliefs and
+  tendencies invalidated, suspect (A67) maps refuse without
+  `--force-suspect`, passes iterate to a fixed point. Dry-run on a
+  live-DB copy (live untouched): Hockenheim 25 -> 10, Mercedes Spa
+  27 -> 15, Mustang Spa 29 -> 13, Road America 32 -> 20.
+---
 **Snapshot date: 2026-12-25 (Hockenheim corner map, BUG-057 / issue #95 / A71).**
 
 - **What changed:** segmentation splits merged spans at large speed
