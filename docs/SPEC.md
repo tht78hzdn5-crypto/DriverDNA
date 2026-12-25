@@ -2445,8 +2445,8 @@ Accepted at owner plan review; rationale recorded in the review:
     `GARAGE61_TOKEN`/`ANTHROPIC_API_KEY`/`GEMINI_API_KEY`/
     `DRIVERDNA_DATABASE_URL` are env-only and never persisted — previously
     enforced by review alone.
-  - **mypy**, advisory, scoped to `src/driverdna` (93.6% already
-    return-annotated). 59 findings, spot-checked across every distinct
+  - **mypy**, required since 2026-10-27 (PR #68), scoped to `src/driverdna`
+    (93.6% already return-annotated). 58 findings, spot-checked across every distinct
     error class and none were real bugs (dynamic `_pool`/`_pool_raw`
     attributes on a `Database` instance built via `object.__new__`
     bypassing `__init__`; an exception-named `for e in ids:` loop variable
@@ -2456,14 +2456,14 @@ Accepted at owner plan review; rationale recorded in the review:
     `ci/mypy-baseline.txt` as a **ratchet**, not `continue-on-error: true`
     — that flag is exactly what hid defect (1) above, so repeating it here
     immediately after fixing it there would be self-defeating. The job can
-    fail for real and stay visibly red; it simply isn't in the
-    required-checks list, so it can't block a merge. Fails only when the
-    count exceeds the pinned baseline, never demands the existing 59 be
+    fail for real and stay visibly red; it is in the
+    required-checks list since 2026-10-27 (PR #68), so it blocks a merge. Fails only when the
+    count exceeds the pinned baseline, never demands the existing 58 be
     fixed.
   - **Branch protection on `main`** (owner-executed via GitHub's UI — no
     tool in this session can write repo rulesets): require the PR + status
     checks (`pytest (3.11)`, `pytest (3.12)`, `lint`, `browser-tests`,
-    `secrets` — not `mypy`), owner on the bypass list for direct hotfix
+    `secrets`, `mypy`), owner on the bypass list for direct hotfix
     pushes. Lands last, after every other check is proven green in a real
     run.
 
@@ -2501,7 +2501,9 @@ Accepted at owner plan review; rationale recorded in the review:
   binding by convention, not backed by a ruleset, and is written more
   emphatically for exactly that reason — an agent reading it should treat
   it as absolute regardless of whether GitHub would actually stop a
-  violation.
+  violation. Update 2026-10-27: this paragraph's premise is superseded —
+  ruleset "main protection" is active (verified via the GitHub API), and
+  mypy joined its required checks with PR #68.
 
 - **A48** (2026-08-10): **Fundamentals read as landmarks, and the feedback
   section reads as coaching** (owner-directed: the fundamental names should
@@ -3143,3 +3145,872 @@ Accepted at owner plan review; rationale recorded in the review:
   on the corpus are byte-identical (determinism). On the fixture corpus the
   committed artifacts regenerate with only the ontology version, a
   `get_to_peak` strength group on the GR86 cohort, and ordering moving.
+
+- **A58** (2026-10-29): **The BUG-044 coaching migration: both CV gates move
+  onto dm-v3's absolute-robust statistic; `MetricCVGate` is removed.**
+  A56 fixed the scoring layer and deliberately deferred the coaching layer,
+  which pooled the same dm-v2 normalized CVs through the same reference
+  table — so the pathology (a near-origin landmark reading ~110×, a
+  wrap-around sample ~95×) still reached coaching gates. This amendment
+  closes that deferral. `ONTOLOGY_VERSION` `coach-onto-v5` →
+  `coach-onto-v6`. `PAYLOAD_VERSION` unchanged (no field added or removed —
+  a candidate is a candidate; `magnitude_kind` takes a new string value,
+  not a new field). `SCORING_MODEL_VERSION` unchanged: no scoring code or
+  threshold moves, and the coaching layer only *reads* the A56 anchor
+  table. `TENDENCY_MODEL_VERSION` unchanged.
+
+  **The statistic.** Per-metric scaled MAD — 1.4826 × median absolute
+  deviation from the sample median, with the resolution floor for
+  majority-tied samples — divided by that metric's own measured reference
+  dispersion, pooled two levels (mean within each unit, then mean across
+  units) so no unit dominates by metric count. It is dm-v3's statistic,
+  not a second implementation: the engine imports
+  `model.scoring._scaled_mad` directly. Skip rules mirror scoring exactly:
+  fewer than 2 values, an all-zero sample (the measured event never
+  occurred), and a metric with no anchor (reference ≤ 0) carry no
+  dispersion evidence. The driver's data is untouched: the statistic
+  changed, nothing was filtered or winsorized. On BUG-044's three measured
+  shapes, at gate level: Brands Hatch C10 brake points
+  [0.24, 0.24, 0.30, 0.76, 1.27] read ~0.215 (old pooled CV ~110×);
+  Silverstone C18 apex [99.0, 98.4, 0.013, 93.9] reads ~8.55 (old ~95× —
+  loose, truly, not manufactured); Brands Hatch C01 bimodal brake points
+  [0.81, 9.27, 1.13, 1.52, 10.92] read ~2.54 (old ~143×). The pooling
+  structure is pinned separately: five constant '% lap' metrics plus
+  `steering_corrections` [0.148, 3.852]×4 pool to ~0.617, where a flat mean
+  would give ~0.206.
+
+  **The anchors: reused, not re-measured — verified, not assumed.** The
+  plan left this open by design. Reuse won on measured evidence: on the
+  owner's current 851-lap corpus (2026-10-29), per-metric current medians
+  run 0.84×–1.27× the A56 282-lap anchors (worst: `yaw_peak_rate` 1.27,
+  `steering_corrections` 1.17, `brake_peak` 1.16; `brake_point_dist_pct`
+  0.43451 vs 0.41386 anchor, ratio 1.05). The pooled dispersion
+  distribution over 321 corners is sane on the reused scale: median 1.207,
+  p75 1.636, ≥1.15 at 54.5%, ≥1.50 at 31.2%, ≥2.00 at 17.1%; brake-point
+  dispersion over 290 corners: median 1.050, ≥1.15 at 44.8%. Re-measuring
+  would also have forked the one anchor table both layers read; a
+  coaching-specific table is a decision for a later amendment, not
+  something this migration smuggles in. The threshold descriptions
+  restate these anchors the way A52/A57 demand.
+
+  **The gates.** `MetricCVGate` is deleted, not kept alongside:
+  `MetricDispersionGate(metric, floor_key)` replaces it, `floor_key`
+  still naming a `CoachingConfig` field so each threshold keeps one home
+  in ConfigStore. `cp.repeatability.same_lap_twice` takes
+  `MetricDispersionGate(metric="*", floor_key=
+  "consistency_dispersion_floor")`, keeps `band_phase=None` (bands on its
+  own value), and its `magnitude_kind` becomes `normalized_dispersion`,
+  rendered "× typical" in the report and the SPA (seconds stay "s").
+  `cp.entry_commitment.trust_the_proxy` takes
+  `MetricDispersionGate(metric="brake_point_dist_pct", floor_key=
+  "commitment_dispersion_floor")`, keeps `band_phase="entry"` (bands on
+  entry seconds, kind stays `seconds_lost`): the statistic is the trigger,
+  the seconds are the tone, exactly the A57 shape. Measured-over-proxy
+  presentation precedence (`same_marker` suppresses the proxy) is
+  unchanged — it lives in presentation, never in eligibility. The old
+  fields (`consistency_cv_floor`, `commitment_cv_floor`,
+  `cv_band_moderate/notable/major`) stay in `CoachingConfig` for
+  stored-config compatibility (`extra="forbid"` refuses stored TOML files
+  naming fields the model no longer knows); no gate reads them, and their
+  descriptions say so.
+
+  **The thresholds** (all `config.coaching`, each documented in its field
+  description with its anchor): `consistency_dispersion_floor` 1.15,
+  `dispersion_band_moderate` 1.15, `dispersion_band_notable` 1.50,
+  `dispersion_band_major` 2.00, `commitment_dispersion_floor` 1.15. The
+  values carry A52's stated intents onto the new scale — moderate at 15%
+  above reference-typical, major at twice typical — but the major band's
+  old equality with `consistency_cv_ceiling` is gone, deliberately: dm-v3
+  re-based scoring on a 3.0 dispersion ceiling (A56), and 2.00 is now a
+  coaching tone choice, not a cross-layer agreement. (It numerically
+  equals the old dm-v2 ceiling; that is coincidence across two different
+  scales, not continuity.)
+
+  **Effect on the owner's real corpus** (851 self laps, 20 cohorts,
+  regenerated 2026-10-29, default config). The Driver Model report is
+  byte-identical — every belief (score and confidence) unchanged, as it
+  must be: nothing here touches a measurement. Every non-migrated
+  principle's candidates and strengths are identical (0 mismatches).
+  `same_lap_twice` candidates go 292 → 175 (major 168 → 55, notable
+  68 → 45, moderate 56 → 75): 120 lost, 3 gained, 100 band-changed, 72
+  same-band with a new value. The 3 gained corners are the reverse
+  direction of the fix — genuinely dispersed corners the CV understated
+  because their landmark sits at a large mean. Strengths mirror exactly:
+  29 → 146 (+120 from lost candidates, −3 to gained ones).
+  `trust_the_proxy` candidates go 24 → 75: gained 54 (45 from strengths,
+  9 thin-evidence corners at n < 8 that previously had neither a
+  candidate nor a strength), lost 3, 0 band changes — bands ride
+  unchanged entry seconds. Strengths go 178 → 115: lost 66 (45 to
+  candidates, 21 to nothing where the gate now fires but the corner has
+  no entry loss to band on — e.g. Charlotte C06, dispersion 3.28, mid+exit
+  loss only — so neither a candidate nor a strength exists there),
+  gained 3. All 20 cohort headlines change; before, every one was
+  `same_lap_twice` on a CV of 2.37–17.22; after, 9 stay `same_lap_twice`
+  (on dispersions 1.56–8.66) and 11 go to seconds principles. The cause is
+  the ranking key, not a ranking change: severity is magnitude over the
+  kind's own major floor, and inflated CV severities (up to 8.6×) seized
+  every headline before. Two full report generations are byte-identical
+  before and after (determinism). Superseded tests are named in the PR
+  description, per the amendment rule: the old CV calibration file, the
+  CV pooling test, the CV banding test, and the CV kind assertions in
+  the headline tests — replaced, not edited to pass.
+
+- **A59** (2026-10-30): **Stage 2 — the tendency layer's persistence:
+  fixed eras, frozen summaries, and the `driver_tendencies` projection.**
+  Stage 1 (A55) annotated rollup patterns with era states computed from
+  A36's re-cut date buckets and persisted nothing. Stage 2 replaces the
+  buckets with fixed eras and persists the projection, with one
+  deliberate departure from `driver_beliefs`: the table stores the
+  projection AND `first_seen`. Beliefs upsert away history; tendencies
+  must not — an upsert preserves the existing `first_seen_era`.
+
+  **Fixed eras.** An era is a lap block of a per-driver size: the config
+  default `coaching.tendency_era_size_laps` (500, the owner's own size),
+  overridable per driver in `driver_tendency_settings`. Dated laps are
+  assigned in (`lap_date`, `lap_pk`) order, append-only. The open era is
+  created lazily on the first lap that needs it, so no empty era ever
+  exists. When the open era reaches its size it closes: a frozen summary
+  is computed once, from that era's laps alone, and stored in
+  `tendency_eras.summary_json`. Tendency computation reads summaries for
+  closed eras and computes only the open era live — it never reprocesses
+  old laps. Era size changes apply at the next era boundary: closed eras
+  keep the size they were built with, and the open era keeps its
+  creation size, so eras are never re-cut. Backdated laps (dated before
+  closed eras) cannot join a frozen era; they land in the open era.
+  Undated laps are in no era, as in Stage 1.
+
+  **Frozen summary shape.** Per principle: fired, loudest band in the
+  principle's own `magnitude_kind`, strength side, fault/strength
+  cohorts and corners, and the full per-observation evidence ID lists.
+  `evaluated` is era-level: any cohort with at least
+  `gates.min_phase_samples` laps — the same floor the eligibility
+  machinery needs before a finding can be shown. This is an
+  approximation, stated not hidden: a cohort large enough for some gates
+  may lack the specific data one principle's gate needs (e.g. vs-self
+  findings needing sessions), which would mark that principle evaluated
+  when its gate could not run. It errs toward clearing only in that
+  narrow case, and the K-consecutive requirement below bounds the
+  over-claim. A principle in an era with no adequate cohort is thin, not
+  clearing.
+
+  **State partition v2** (`coaching/eras.py`, exclusive, in precedence
+  order). Trailing thin eras (not fired, not clearing) are stripped
+  first — they carry no signal — while `eras_total` still counts every
+  era. A *clearing* era is one where the principle did not fire and
+  either showed as a strength or was evaluated below its gate. A
+  trailing run of clearing eras gives `resolved` at or above K
+  (`coaching.tendency_resolved_min_eras`) or `dormant` below it. A fired
+  latest era with three consecutive fired eras gives `improving` (band
+  down a full rank from two eras ago, held for both following eras) or
+  `regression` (the mirror: band up a full rank, held). Otherwise `new`
+  (fired only in the latest era), `persistent` (share at or above
+  `tendency_persistent_min_share`), or `recurring`. The strength
+  partition shares the share rule with `lapsed` in place of
+  dormant/resolved: cleared before, not in the most recent substantive
+  era. Strengths gain era annotation on the same machinery — Stage 1
+  annotated faults only.
+
+  **K anchoring.** K = 2. The corpus at build holds 851 self laps, 833
+  dated, which at the 500-lap size make exactly 2 eras (era 0 closed at
+  500 laps, 2026-06-10 – 2026-08-27; era 1 open at 333 laps,
+  2026-08-27 – 2026-10-26). K = 2 is the smallest "larger K" past Stage
+  1's single-era resolved: it yields a resolved state within one more
+  era cycle, while K = 3 would need 4 eras (~2000 laps) before any fix
+  could be claimed. On the corpus no principle is dormant or resolved
+  yet — all 10 fault patterns and all 11 strength patterns read
+  persistent 2/2 — which is the correct reading: nothing has cleared
+  for two eras. A principle that stopped firing in era 1 would read
+  dormant today and resolve when era 2 closes with continued absence.
+
+  **Ontology and voice.** `ONTOLOGY_VERSION` coach-onto-v6 → v7.
+  `TENDENCY_STATE_LINES` gains improving/dormant/regression templates
+  and the resolved template is rewritten to clearing-streak semantics;
+  `STRENGTH_TENDENCY_STATE_LINES` is added for the strength side.
+  `CoachingPrinciple` gains `tendency_variants` (persistent framing
+  naming the habit, not the corner; resolved framing acknowledging the
+  fix and citing the era it stopped after) for all 11 measured/proxy
+  principles, and `drill_followup` (the escalated second assignment,
+  rendered only when persistent). The no_signal principle
+  (`eye_line.look_further`) has neither: it never forms a pattern. All
+  new words match the plain-English summary voice (PR #66) and cite era
+  facts only this driver's history has, so the interchangeability test
+  holds. The driver report renders the generic tendency line (unchanged
+  from Stage 1), plus the variant and followup lines when present, plus
+  strength tendency lines in the strengths section.
+
+  **Payload.** `PAYLOAD_VERSION` 12 → 13, additive: a `tendencies`
+  section in the driver payload (era list + principle rows) and in
+  per-cohort coaching payloads (the same rows filtered to principles
+  with candidates or strengths in that cohort). The section carries
+  per-era REFERENCES — corners, cohorts, evidence count inside
+  `per_era` — not raw evidence IDs. Measurement, on the owner corpus:
+  full per-era evidence IDs run 44,668 IDs / 546KB, 35% of the whole
+  payload and a 2.1× total growth (746,774 → 1,574,731 bytes
+  normalized). With references the section is 49KB and the total grows
+  11% (605,683 → 664,493 bytes compact JSON). The full ID lists stay in
+  the `driver_tendencies` rows and frozen summaries for inspection.
+  Freshness semantics: the driver payload refreshes the projection via
+  the rollup (refresh-on-read), so it is always fresh; cohort payloads
+  read the last rollup refresh without recomputing.
+
+  **Versions.** `TENDENCY_MODEL_VERSION` tendency-v1 → v2,
+  `ONTOLOGY_VERSION` coach-onto-v6 → v7, `PAYLOAD_VERSION` 12 → 13.
+  `SCORING_MODEL_VERSION` is unchanged (dm-v3): belief scores are
+  byte-identical on the corpus (all 7 fundamentals, same scores,
+  confidences, evidence counts), as are cohorts, cross-track rollups,
+  census, and every non-annotation pattern/strength field.
+
+  **Conversion restatement, once.** A36's 6 equal-count buckets become
+  2 fixed eras; every fault pattern stays persistent (6/6 → 2/2). The
+  qualitative story is unchanged — every fault is a persistent habit —
+  only the era counts are restated. Two full report generations on
+  corpus copies are byte-identical (determinism).
+
+  **Left open.** The raw-lap retention tier is still undecided (tier 1
+  keep is the recommendation; archival is a separate later decision) —
+  no raw lap is deleted by this change. There is no CLI or UI surface
+  for setting a driver's era size yet (settings table + API only). The
+  driver report does not list dormant/resolved tendencies outside
+  current patterns (the payload section is the surface for those).
+  Cohort payload tendencies reflect the last rollup refresh, not a
+  live recomputation.
+
+  **Superseded tests, named per the amendment rule.** Stage 1's pure
+  partition tests and A36 bucket tests are replaced by the Stage 2
+  partition and fixed-era tests (not edited to pass); the one-era
+  resolved integration test becomes the dormant test, with resolved-at-K
+  pinned in the Stage 2 file; the resolved tendency-line assertion is
+  rewritten to clearing-streak semantics; the annotation set in the
+  additivity test is extended (strengths are now annotated, fault
+  patterns carry first/last seen, streak, band history, variant,
+  followup). Version pins track the bump in the established pattern:
+  payload 12 → 13, tendency-v1 → v2, coach-onto-v6 → v7, and the
+  allowed-state set gains improving/dormant/regression.
+
+- **A60** (2026-10-30): **The steering/throttle coaching tranche: three measured
+  techniques gain principles; measured-over-detector presentation
+  precedence.** The coaching fundamentals review
+  (`docs/COACHING-FUNDAMENTALS-REVIEW.md` §3) found seven measured techniques
+  with metrics, scores, and no principle — the ontology could never speak
+  them. Tranche 1 (A57) covered the three entry-phase braking techniques.
+  This tranche covers the remaining rotation and corner-exit techniques
+  that already have metrics and scores:
+  `cp.steering_smoothness.smooth_hands` (technique `steering_smoothness`),
+  `cp.throttle_modulation.one_squeeze` (`throttle_modulation`), and
+  `cp.exit_acceleration.commit_early` (`exit_acceleration`).
+  `ONTOLOGY_VERSION` `coach-onto-v7` → `coach-onto-v8`. `PAYLOAD_VERSION`
+  unchanged (no field added or removed — a candidate is a candidate).
+  `SCORING_MODEL_VERSION` unchanged by this tranche, and structurally cannot
+  change: the scoring model reads `config.model.*` only; every new threshold is
+  `config.coaching.*`. `TENDENCY_MODEL_VERSION` unchanged. Built on a6f7df2
+  and rebased onto 1fcf332 (Stage 2) before review; the amendment number and
+  ontology version moved A59 → A60 / v7 → v8 in the rebase because Stage 2
+  took both.
+
+  **The gate.** `MetricStatGate`, reused from A57 — no new gate type, no new
+  metric. Levels are not variabilities, and a CV is the wrong statistic here
+  for the same reason as A57: for counts and accelerations the fault is a
+  level, and a CV divides by a mean that can approach zero. All three gates
+  state a per-corner MEDIAN crossing a config floor: steering roughness is a
+  level of RMS steering acceleration (median, direction above); throttle
+  modulation is a level of stab-and-lift count (median, direction above);
+  exit weakness is a level of exit acceleration (median, direction below).
+  All three band on their phase's cumulative loss — steering on mid, the two
+  exit principles on exit — the statistic is the trigger, the seconds are the
+  tone, the `trust_the_proxy` shape. No guards: steering exists at every
+  corner, and the throttle metrics exist only where a pickup window exists,
+  so absence already silences the gate.
+
+  **The thresholds** (all `config.coaching`, each documented in its field
+  description with its anchor): `steering_smoothness_floor_dps2` 500 (median
+  RMS steering acceleration, turn-in to apex; ~75th percentile of per-corner
+  medians across the 267 corners with ≥ 2 laps on the owner's 851-lap
+  corpus: p25 298, p50 385, p75 484, p90 592; fires on 62/267);
+  `throttle_modulation_floor_count` 1.0 (median count; the median is 0 at p75
+  and 1 at p90 across 286 corners, 225/286 exactly 0; fires on 46/286);
+  `exit_accel_floor_ms2` 1.25 (median mean longitudinal acceleration, apex to
+  full throttle; ~25th percentile across 314 corners: p25 1.286, p50 1.874,
+  p75 2.391; fires on 76/314). Anchors are the owner's 851-lap corpus of
+  2026-10-29 (the pre-resume snapshot — the Garage61 sync resume had not
+  completed when this tranche was built); moving a threshold means restating
+  its anchor, the A52 rule.
+
+  **Deliberately not gated: `full_throttle_dist_pct`.** It is a lap-position
+  metric, not a corner-level technique level: per-corner medians on the Brands
+  Hatch cohort run 10.2 → 93.8 across C01→C09, rising with lap position and
+  resetting at the start/finish line. Leveling it across corners would fault
+  late corners for being late — the same BUG-044-family reasoning that keeps
+  position metrics out of dispersion gates. It stays technique evidence for
+  scoring, and the exit words say "get to full throttle earlier"
+  qualitatively, never as a leveled number. The corner-type confound of
+  `exit_accel_ms2` itself (fast corners read lower regardless of driver) is
+  handled the way the band always handles it: the tone comes from exit
+  cumulative_loss seconds, so a weak-accel trigger only surfaces where real
+  exit loss exists.
+
+  **Interaction, decided explicitly.** `one_squeeze` and
+  `cp.throttle_pickup.roll_it_on` read the same evidence (stab-and-lift
+  between pickup and full throttle) with different statistics and different
+  conviction: the detector flags any lap with a modulation (max_modulations
+  0) at trigger rate ≥ 0.5; the measured principle fires when the MEDIAN lap
+  modulates. Left alone they would double-speak. The rule, A57's shape one
+  pair over: **where the measured principle has any verdict at a corner —
+  candidate or strength — the detector is not presented for that corner**, in
+  both presentation paths (`select_coaching`, the driver rollup). One voice
+  per piece of evidence; the measured voice wins; the detector remains the
+  fallback where a detector belongs — corners where the measured statistic
+  cannot be stated (fewer than 2 laps with the metric) or has not cleared
+  its evidence bar (median below the floor at n < 8, where a strength is
+  withheld). The rule lives in presentation, **not** eligibility:
+  `eligible_principles` still returns both, pinned by test. A consequence
+  worth stating plainly: the detector's strength voice is fully subsumed —
+  trigger rate < 0.5 implies a median of 0, so wherever the detector would
+  be a strength, the measured principle is a strength too and speaks
+  instead. The detector survives as a candidate voice exactly in the
+  thin-evidence zone. The other interactions needed no rule:
+  `smooth_hands` vs `cp.turn_in.one_commitment` are the same corner read off
+  different metrics (RMS steering acceleration vs correction count) with
+  different drills (smooth the rate vs commit to one input) and reinforce —
+  53 corners in the owner corpus fire both; `commit_early` vs
+  `one_squeeze`/`roll_it_on` are input shape vs outcome (a stabbing throttle
+  and a weak exit are different faults with different drills) and reinforce —
+  10 corners fire both.
+
+  **Effect on the owner's real corpus** (851 self laps, 20 cohorts,
+  regenerated 2026-10-29, default config). The Driver Model report is
+  byte-identical — every belief (score and confidence) unchanged, as it must
+  be: nothing here touches a measurement. Every non-new principle's
+  candidates and strengths are identical (0 mismatches) — including
+  `roll_it_on`'s eligibility, which is untouched by design. New candidates:
+  `smooth_hands` 54, `one_squeeze` 41, `commit_early` 38 corner-instances.
+  New strengths: 160 / 178 / 194. In the driver rollup the three new
+  patterns carry those instance counts, and `roll_it_on`'s fault instances go
+  53 → 8 — the 8 survivors are corners where the measured principle is
+  silent, the fallback working; its strength instances go 173 → 0, the full
+  subsumption above. 16 of 20 cohort headlines are unchanged; the 4 that
+  change are all suppression-driven: Charlotte C03 and Summit Point C11 swap
+  `roll_it_on` for `one_squeeze` at the same corner, band, and magnitude (the
+  measured voice replacing the detector voice); Tsukuba C05 swaps
+  `roll_it_on` for `commit_early` at the same corner and magnitude (1.6066 s)
+  because a `one_squeeze` strength verdict there (median 0.5) suppresses the
+  detector candidate and the exit voice is the loudest remaining one;
+  Indianapolis swaps `roll_it_on` C18 (0.5724 s) for `commit_early` C04
+  (0.8998 s) because a `one_squeeze` candidate at C18 suppresses the detector
+  voice and C04 outranks C18 on severity. Two full report generations on the
+  corpus are byte-identical (determinism). Superseded tests are named in the
+  PR description, per the amendment rule: the ontology count pin (12 → 15),
+  the entry-phase version pin (v7 → v8, payload pin tracks merged main at
+  v13), the Stage 2 tendency version pin (v7 → v8), and the
+  rotation-fundamental set pin (gains `smooth_hands`) — all moved, not
+  weakened. An early draft named the new principles after their fundamentals
+  (`cp.rotation.*`, `cp.corner_exit.*`); the ontology test pins
+  `cp.<technique>.*` namespacing, so the ids were corrected before review.
+
+- **A61** (2026-10-30): **Stage 3 — narration + session dimension.** Two
+  changes, one version bump each, no ontology or scoring change.
+
+  **Narration: exactly one new instruction class.** The coach prompt
+  (coach-v4 → v5) and the chat prompt (chat-v3 → v4) each gain one bullet:
+  when `payload.tendencies.principles` / `bundle.tendencies.principles`
+  marks a cited principle recurring or persistent, acknowledge the history
+  in one short clause using tendency fields only; when resolved,
+  acknowledge the fix in one short clause; never claim a tendency,
+  recurrence, or progress not present in that section. The validator is
+  unchanged: ineligible principles and out-of-pool numbers were already
+  mechanical rejections, and tendency states arrive as payload data. The
+  rule is constitutional by construction — the engine states the history
+  (state, eras_fired, first_seen_era, session_states); the AI only
+  narrates engine-stated history, and the section it narrates from is
+  exactly the persisted projection (pinned by test: the coach section's
+  (principle, side) set equals the projection's, and some ontology
+  principle is absent, so absence is representable). The instruction is
+  73 words on each prompt; the output schema is unchanged (no new
+  fields), so output length is structurally unchanged — the clause
+  constraint bounds added output rather than inviting lecture. The
+  mocked provider's output is canned and cannot measure real length, so
+  the plan §8 acceptance read — Bob reading one real coach output
+  against the new prompt — is still owed before merge.
+
+  **`focus_history` removed from the coach payload.** A59's review found
+  the field functionally inert: the coach prompt never mentioned it, so
+  nothing instructed the model to use it. All downstream consumers were
+  checked before removal: the coach payload builder (the only producer),
+  the coach tests (the only payload readers), and chat/CLI — which read
+  the `coach_history` table directly, not the payload field. No consumer
+  broke; accepted outputs stay observable via `db.coach_history` (the
+  coach test now observes through the table instead of the payload).
+  The coach payload gains the driver-level `tendencies` section in its
+  place, and the chat bundle gains the same section. Both are read-only
+  from the last rollup refresh — the coach/chat paths deliberately do
+  not refresh, so a coach run or chat open never writes era state; the
+  driver payload is the refresh point, as it was for the per-cohort
+  `coaching.tendencies` rows.
+
+  **The session dimension: a second partition, state-changing.** Eras
+  partition laps by time (fixed blocks); sessions partition them by
+  outing, and tendency states are now computed over both — a state can
+  change on the session dimension alone, which is why the tendency
+  version bumps (v2 → v3) even though no partition function changed.
+  Definition: a session is a dated self lap's `session_key` group; a
+  session's date is its earliest lap date; sessions order by (date, min
+  lap_pk). Position splits each session's laps, ordered by (lap_date,
+  lap_pk), at ceil(n/2): early is the first half, late the rest. Visit
+  splits sessions at a track by first session date: a session starting
+  on the track's first session date is first_visit, later sessions are
+  return_visit. A session never splits across visit classes — its date
+  is its first lap date, so a midnight-crossing session keeps one class,
+  and a same-day later session is still first-visit: no gap threshold
+  exists in the data to group sessions into occasions, and the calendar
+  date is the threshold-free occasion boundary. Excluded from the
+  dimension, by design: undated laps (in no era, so in no slice), laps
+  with no session_key, and laps in undated sessions (a session with no
+  dated lap has no date to order by). Slice summaries freeze at era
+  close as a `slices` key in summary_json, with evidence lists stripped
+  to counts (slice states need fired/band/strength/evaluated only; full
+  ID lists stay in the era summary). Pre-Stage-3 closed summaries gain
+  exactly that key on first v3 refresh — every other field byte-identical
+  (pinned by test) — and the open era's slices compute live. Per-row
+  slice states live in `driver_tendencies.session_states_json`
+  (migration 020); a slice with no signal stores state null explicitly,
+  not omitted, so consumers distinguish "no signal" from "missing".
+  `first_seen_era` recomputes from era membership on the first v3
+  refresh (era assignment is unchanged by this stage, so values carry);
+  v2 rows remain in the table but are never read (the version filter).
+
+  **Versions.** `TENDENCY_MODEL_VERSION` v2 → v3 (state semantics
+  change, per the Stage 2 decision rule). `PAYLOAD_VERSION` 13 → 14
+  (payload-shape change: tendencies rows gain `session_states`, the
+  coach payload and chat bundle gain top-level `tendencies`, the coach
+  payload drops `focus_history`). `ONTOLOGY_VERSION` unchanged
+  (coach-onto-v8 — prompt instructions are not ontology words, and the
+  session dimension adds no ontology variants). `SCORING_MODEL_VERSION`
+  unchanged (dm-v3).
+
+  **Effect on the owner's real corpus** (885 self laps, 867 dated, 856
+  in the session dimension, regenerated 2026-10-30, default config).
+  Full-era states are unchanged from v2: 27 rows, all persistent — the
+  dimension adds information without moving a full-era state. Two rows
+  diverge on a slice, both `carry_the_middle` (fault and strength):
+  full persistent, first_visit null (0/2 eras) — first-visit slices are
+  thin for CARRY, which needs a fast/slow baseline inside one cohort
+  and first sessions rarely supply one; the dimension correctly reports
+  no signal rather than inventing one. Early, late, and return_visit
+  slices read persistent for all 27 rows. The Driver Model section is
+  byte-identical between v2 and v3 payloads, and the full driver payload
+  diff is exactly the version pins plus the per-row `session_states`
+  additions — no other field moves. Driver payload 948,025 → 959,727
+  bytes (+1.2%). Two full payload generations (driver and coach) are
+  byte-identical. Superseded/renamed tests are named in the PR
+  description, per the amendment rule: the version pins (coach-v5,
+  chat-v4, tendency-v3, payload v14, migration count 19 → 20), the
+  `focus_history` payload assertion (replaced by a tendencies-section
+  assertion), and the accepted-output test (renamed to observe via
+  `db.coach_history`) — all moved, not weakened.
+
+- **A62** (2026-10-30): **Tranche 4 vehicle management + the stat
+  banding path.** The coaching fundamentals review
+  (`docs/COACHING-FUNDAMENTALS-REVIEW.md` §3) found one measured
+  vehicle-management technique with a metric, a score, and no
+  principle: `abs_usage`. This tranche gives it one principle,
+  `cp.abs_usage.stay_off_the_abs` (`MetricStatGate` on the per-corner
+  MEDIAN `abs_active_ratio`, direction above, floor
+  `abs_active_ratio_floor = 0.25`), and nothing else: tire
+  utilization, weight transfer, and slip management stay no_signal
+  (no channel in the Garage61 CSV contract), and
+  `vehicle_management` remains proxy-scored (ABS only) until a real
+  channel exists — the tranche adds voice, not signal, and the
+  principle's words say so ("ABS is the only part of car control
+  this instrument measures").
+
+  **Anchor.** Owner's 885-lap corpus (2026-10-30): per-corner median
+  ABS ratio across the 295 corners with >= 2 laps runs p25 0.000,
+  p50 0.000, p75 0.223, p90 0.407, max 0.795; 0.25 sits just above the
+  75th percentile and fires on 66/295 corners. No guard: the metric
+  exists only where a braking event exists, so absence already
+  silences the gate. Per-car shares of braking samples with ABS
+  active are uneven (Ray FF1600 0.000, MX-5 Cup 0.914) — a channel
+  property of the cars, not adjusted for. No suppression rule vs any
+  braking principle: ABS ratio (threshold crossing under braking)
+  and brake application/release (how peak is reached, how the pedal
+  comes off) are different measurements with different drills, so
+  both speak (reinforce, not precedence).
+
+  **The contradiction (BUG-052).** The principle could not file
+  under the shipped taxonomy, three links: (1) a stat-gate principle
+  needs a band phase, because with `band_phase=None` the engine's
+  banding block fell into an else branch reading `dispersion`, a
+  variable assigned only in the `MetricDispersionGate` branch — an
+  unbound name, a crash at report time for any stat gate with None;
+  (2) the invariant test requires a set `band_phase` to be in
+  `FUNDAMENTALS[fundamental].phases`, and `vehicle_management` has
+  no phases (`Fundamental` defaults `phases=()`); (3) giving the
+  fundamental phases (the `("entry",)` workaround) filed cleanly but
+  moved the `vehicle_management` belief 66.15 → 77.1 on the corpus
+  copy, because the phase mapping feeds the opportunity component
+  (absent None → 0.849 included, renormalized). The owner declined
+  that scoring change on 2026-10-30 ("keep scoring frozen"), so the
+  tranche resumed on an accepted design instead of the workaround.
+
+  **The banding path (the design, accepted 2026-10-30).** The field
+  comment already named the missing mode ("None = band by CV", stale
+  since A58 replaced CV with dispersion): None was always meant to
+  mean "band by the gate's own statistic, not by seconds." The
+  engine now dispatches on gate type when `band_phase is None`:
+  dispersion gate keeps dispersion banding (unchanged,
+  `magnitude_kind="normalized_dispersion"`); stat gate gets new stat
+  banding (magnitude is the gate's own statistic,
+  `magnitude_kind="gate_statistic"`, band from §scale below); any
+  other gate with None raises a loud `ValueError` naming the
+  principle, replacing the latent crash. No shipped principle
+  occupies the error state (the only None-banded shipped principle
+  is `same_lap_twice`, a dispersion gate; no_signal principles never
+  reach the candidate loop).
+
+  **The scale.** Bands use the standard vocabulary, so headline
+  eligibility (notable/major), secondary listing, silent counting,
+  `_BAND_RANK`, and the tendency layer's "loudest band in the
+  principle's own magnitude_kind" all work unchanged. The scale is
+  multiples of the gate floor (`stat_band_notable_multiple` 1.5,
+  `stat_band_major_multiple` 2.0, both `config.coaching.*`),
+  mirroring the dispersion scale's structure with the floor as the
+  1.0x point: direction above reads stat/floor, direction below
+  reads floor/stat, a non-positive statistic under a below-direction
+  gate is the maximal fault (major directly, no division), and a
+  floor at or below zero falls back to moderate (documented, never
+  a crash or an invented scale; shipped stat-banded principles are
+  pinned to nonzero floors by test). A firing stat-banded candidate
+  is never negligible — firing implies the statistic crossed its
+  floor, so the ratio is >= 1.0 — where seconds banding can produce
+  negligible candidates (gate fires, seconds loss tiny), because the
+  statistic is both trigger and tone. Worked ABS example (floor
+  0.25): moderate 0.25–0.375, notable 0.375–0.5, major >= 0.5.
+
+  **Rendering and severity.** The coaching report and the SPA
+  `magnitudeText` gain explicit `gate_statistic` branches rendering
+  the statistic as a bare formatted value; the principle's words
+  carry the unit (a generic kind cannot know any future metric's
+  unit, so metric-aware rendering is rejected complexity). Live-click
+  verification of the SPA branch is owed and flagged in the PR per
+  the PR #66/#76 precedent. `_severity` is unchanged: its else branch
+  already covers non-seconds kinds, dividing by the dispersion major
+  floor — so a statistic in [0, 1] scores severity <= 0.5 while any
+  seconds-major or dispersion-major scores >= 1.0, and within one
+  band a seconds or dispersion candidate outranks a stat-banded one.
+  In practice the ABS principle headlines only in cohorts where no
+  seconds/dispersion major exists; measured on the corpus, it
+  headlines in 0 of 20 cohorts, and no cohort headline changes at
+  all under stat banding. That matches its status (one technique's
+  fault inside a proxy fundamental) and is stated here, not
+  discovered later.
+
+  **The surfacing change, with actuals.** Seconds banding surfaced
+  only firing corners that also had entry loss at moderate or above:
+  30 ABS items on the 885-lap corpus copy (25 moderate, 5 notable,
+  magnitudes 0.051–0.346 s). Stat banding surfaces every firing
+  corner (all >= moderate by construction): 66 items (30 moderate,
+  18 notable, 18 major, magnitudes 0.251–0.795). The 36 newly
+  presented split into 14 previously silent-negligible and 22
+  previously invisible (no entry loss to band on). The growth is
+  accepted, not tuned away: the fault is the ABS reliance itself,
+  not the seconds it cost, and re-anchoring the floor to cut
+  presentation would tune the instrument to the report. The floor
+  stays corpus-anchored.
+
+  **Versions.** `ONTOLOGY_VERSION` `coach-onto-v8` → `coach-onto-v9`
+  (the new principle, same as any tranche). `PAYLOAD_VERSION`
+  unchanged: `magnitude_kind` is an existing string field carried as
+  data by the payload, the rollup, and the tendency summaries, none
+  of which validates it against an enum — a third possible value is
+  data, not schema (the A57 "candidates are candidates" reasoning).
+  `SCORING_MODEL_VERSION` unchanged (dm-v3), structurally as well as
+  by measurement: the taxonomy is untouched (`vehicle_management`
+  keeps `phases=()`), so the opportunity component still returns
+  None for it, and every new threshold is `config.coaching.*` while
+  scoring reads `config.model.*` only (the A60 precedent).
+  `TENDENCY_MODEL_VERSION` unchanged: the rollup annotates fault
+  patterns regardless of kind, and eras carry the kind as data.
+  **Scoring-frozen proof** (a checked claim, not an assumption): the
+  Driver Model report is byte-identical before/after against both
+  baselines (pristine main and the entry-banded WIP), with
+  `vehicle_management` pinned in all three (prior measurement 66.15,
+  66.2 as displayed); two stat-banded coaching generations are
+  byte-identical (determinism). Any belief movement would have been
+  a stop-and-report failure, not a number to explain away.
+
+  **Honest absence, held.** The car-control detector design
+  concluded honest absence with evidence, adopted here, not
+  re-litigated: no vehicle model in any channel (wheelbase, tire
+  stiffness, aero absent), so expected yaw for given steering +
+  speed is uncomputable; no capability reference (reference laps are
+  role-isolated, never enter self trends); per-sample re-analysis is
+  impossible (`lap_samples_legacy` holds 0 rows; API `source_file`
+  values are IDs, not CSVs, so a new sample-level metric cannot be
+  backfilled on 885 laps); incident-level balance is already
+  classified (understeer_off 40, power_on_oversteer 23,
+  trail_brake_oversteer 11, lift_off_oversteer 3; max per-cohort
+  recurrence 6, at Mercedes Charlotte C05) and routed to existing
+  principles (understeer_off → one_commitment, power_on/lift_off →
+  roll_it_on, trail_brake → brake_release) — a principle duplicating
+  it would double-speak on <= 6 events; `yaw_peak_rate` alone is
+  "rotation achieved", not balance, without a model. Weight transfer
+  as teaching survives only as prose inside other principles where
+  the physics genuinely is the overlap of forces: `pedal_overlap`
+  already says it "confuses the weight transfer the car needs to
+  plant one axle at a time" and `brake_release` already says it
+  "unloads the front axle" — confirmed, not duplicated, and no
+  weight-transfer principle is added.
+
+  **Restated tests, named (unmerged WIP, not shipped tests).** The
+  WIP tests in `test_coaching_vehicle.py` were written for the
+  seconds-banded shape and are restated to the new contract —
+  revision of unmerged work to a new intended behavior, not editing
+  a test to pass: the shape test (`band_phase` "entry" → None); the
+  heavy-braking test (`seconds_lost` → `gate_statistic`, magnitude
+  1.0, band major, entry-loss warp dropped — surfacing no longer
+  needs entry loss); the middling-ratio test (kind
+  `gate_statistic`, warp dropped); the rollup test (warp dropped);
+  the reinforce helper (the ABS fabricated candidate wears
+  `gate_statistic`, the kind the engine actually produces).
+  New: `test_coaching_stat_banding.py` (band scale both directions
+  with boundary values, zero-statistic major, degenerate-floor
+  moderate, firing-never-negligible, the dispatch ValueError, the
+  nonzero-floor pin, severity flow-through). The invariant test
+  passes unchanged — no amendment to it is needed or legitimate,
+  since it constrains only non-None values.
+- **A63** (2026-10-30): **Coach-v6 — history narration rewritten,
+  repetition rejected mechanically.** Bob's direct statement on
+  2026-10-30 supersedes the build plan §9.3 premise ("shorter beats more
+  descriptive," an inference from older feedback that the descriptive
+  style lands as a lecture): after reading a simulated coach-v5 output,
+  he said the descriptive, detailed prose with concrete scenarios and
+  mental models is the kind of thing he wants to read. Length alone is
+  not a defect for him; repetition and generic filler are. Two
+  consequences follow. First, the plan §8 acceptance read transfers: it
+  was never satisfied by a real coach-v5 model run (the 2026-10-30 read
+  was a hand-written simulation from the real v5 payload, not a model
+  run), so Bob should read one real coach-v6 output before v6 merges —
+  mocked-provider output is canned and cannot serve as that read.
+  Second, the "lecture-length" check the plan §9.3 called for is
+  reframed, not built: no length bound, word cap, or lecture-length
+  check exists anywhere in v6, by design.
+
+  **Prompt (coach-v5 → v6, chat-v4 → v5).** The descriptive style
+  instruction ("encouraging, engaging, and highly descriptive...
+  concrete scenarios and detailed mental models") already exists on
+  both prompts and stays verbatim; v6 adds no descriptive instruction
+  on top. What changes is the history rule: the "one short clause"
+  bound is replaced by "state each principle's history once, in full,
+  where it matters most, and never restate it" (per entry on coach,
+  per turn on chat). Two new rules join it on both prompts:
+  anti-repetition (no sentence, explanation, or history restated; each
+  entry/turn must add something the others did not) and anti-filler (no
+  generic motivational content, no named-driver anecdotes, no aphorisms;
+  every sentence tied to payload/bundle data). The chat prompt carries
+  the same three rules in adapted form, so it bumps to chat-v5; the
+  chat validator is unchanged (the mechanical check below covers coach
+  output, where the JSON schema makes repetition checkable).
+
+  **Validator: a mechanical repetition check, not a length check.**
+  `coach/validate.py` now rejects an output in which the same sentence
+  appears more than once across model-authored prose (why, explanation,
+  statement, focus, guess). Scoping is the point and is pinned by test:
+  engine text is excluded — coaching expressions and plan actions
+  routinely quote identical engine wording across corners, and rejecting
+  that would punish the engine, not the model. Hypothesis basis is
+  excluded for the same reason (it routinely restates finding
+  language). The required entertainment-flag sentence is boilerplate,
+  not repetition, and fragments under four words are too short to be a
+  repeated claim. Grounding, eligibility, and no_signal rules are
+  untouched; the check adds rejections only.
+
+  **No other version moves.** Payload stays 14, tendency stays v3,
+  ontology is coach-onto-v9 (moved by A62, not by this amendment), scoring stays dm-v3. Prompt changes
+  cannot move deterministic output, and corpus verification on the
+  owner corpus confirms it (firing counts, headlines, and beliefs
+  identical before/after; driver and cohort payloads byte-identical).
+  Superseded tests are named in the PR description, per the amendment
+  rule: the version pins (coach-v5 → v6, chat-v4 → v5) — all moved, not
+  weakened.
+
+- **A64** (2026-11-06): **Coach-v7 — no bare percentages.** Two live
+  coach-v6 runs for Navarra (gemini-3.6-flash, 2026-11-06, on a DB copy)
+  were rejected by the mechanical grounding validator, both on the same
+  tripwire: the model wrote "a single, uninterrupted squeeze to 100%"
+  for full throttle. "100%" is ordinary coaching language, not a
+  measurement — but the validator treats any number+unit as a
+  measurement claim (`coach/grounding.py`: the claim regex catches
+  "100 %", and `number_pool` is every numeric value in the payload),
+  and 100.0 is not in the Navarra payload's number pool, so the whole
+  plan is rejected. The first attempt also invented "27.26% of braking
+  time", a number that is not in the data at all — a genuine catch by
+  the same rule, and proof the validator was right both times.
+
+  **Prompt (coach-v6 → v7, chat-v5 → v6).** Prompt-side fix only; the
+  validator is untouched, never loosened. Both prompts gain one rule,
+  placed directly after the existing never-invent-a-measurement rule:
+  "Pedal positions are words, never numbers: write 'full throttle',
+  never '100%', '100% throttle', or any other percentage for a pedal
+  position, and 'full brake', never '100% brake'. A percentage is a
+  number with a unit: never write one unless that number appears in the
+  payload" (chat: "...unless that number comes from the bundle or a
+  tool result in this turn"). The chat prompt carries the same defect
+  — its `_validate` applies the same `unsupported_claims` check to
+  free-text replies — so it gets the same rule in adapted form and
+  bumps to chat-v6. The descriptive style instruction stays verbatim;
+  all other v6 rules are untouched.
+
+  **No other version moves.** Payload stays 14, tendency stays v3,
+  ontology stays coach-onto-v9, scoring stays dm-v3. Prompt changes
+  cannot move deterministic output. Pinned by test
+  (`tests/test_coaching_coachv7.py`): the rule's wording appears once
+  in each prompt, a plan action saying "squeeze to full throttle"
+  validates, and the exact live "squeeze to 100%" phrasing is still
+  rejected against a payload whose number pool holds no 100.0 — the
+  fixture cohort (GR86/Spa), since the synthetic payload's beliefs
+  score exactly 100.0 and would let "100%" pass. Superseded tests are
+  named in the PR description, per the amendment rule: the version
+  pins (coach-v6 → v7, chat-v5 → v6) — all moved, not weakened.
+- **A65** (2026-12-24): **Google OAuth identity checks implemented (A53
+  defect closed, issue #102, BUG-060).** A53 recorded that Google sign-in
+  linked accounts by email with no `email_verified` check and no
+  `google_sub` column, though ACCOUNTS-SPEC specified the column. The
+  callback now rejects any token whose `email_verified` claim is not true
+  (tokeninfo's string `"true"` or a boolean) and any token without a
+  `sub`, before any account lookup. Identity resolves by `google_sub`
+  first (migration 021: nullable column, partial unique index), so an
+  email change at Google still lands on the same account and the stored
+  email is not re-keyed. An email match on an account with no stored sub
+  backfills it on first verified login; an email match on an account
+  linked to a different sub is rejected. No engine number, payload, or
+  version moves. Pinned by six tests in `tests/test_auth_api.py`
+  (unverified creates nothing, unverified links nothing, verified creates
+  with sub, first-login backfill, sub mismatch rejected, email change
+  same sub resolves same account).
+- **A66** (2026-12-24): **Trace-proven pit laps excluded from analysis
+  (issue #103, BUG-061).** The owner supplied two real pit laps (Okayama,
+  Mercedes-AMG GT4): an in-lap with a stop (PositionType counts 1:1616
+  from LapDistPct 0.881, 2:17061 from 0.977, 0:5791 stationary in the
+  box) and an out-lap (1:410 from 0.00003 to 0.0515). PositionType 1/2,
+  and stationary type 0, reliably mark pit involvement in the trace,
+  with location distinguishing in-lap from out-lap. The parser's
+  `pit_lane_samples` flag now also counts stationary type-0 samples
+  (moving type 0 is not evidence: a missing/malformed channel parses to
+  0). New config `sync.exclude_pitlane_trace_laps` defaults **on**: a
+  flagged lap is stored and countable (cohort payload `lap_pitlane` /
+  `n_pitlane_laps`, sync `laps_pitlane_excluded`, payload v15) but never
+  segmented or measured, so it cannot found or pollute a corner map,
+  cohort statistic, tendency, or score, and its duration never sets a
+  best lap or delta. Boundary: the API boolean `pitlane` remains
+  undefined, so `sync.skip_pitlane_laps` (skip before fetch) stays off
+  until a sync settles it against stored `pitIn`/`pitOut` and trace
+  flags; laps already measured before this amendment keep their
+  observations until a reprocess/purge path exists. No formula changes:
+  the evidence set changes, so scoring stays dm-v3 and tendency stays
+  v3; payload moves 14 → 15 for the new cohort fields. Pinned by
+  `tests/test_pitlane_exclusion.py` (in-lap, out-lap, stop, stationary
+  box, moving type-0, clean lap, config off, payload counts), red-checked
+  by disabling the exclusion default.
+- **A67** (2026-12-24): **Reference-founded corner maps are detectable
+  (issue #98, BUG-013b closed).** A34 prevents new reference founding and
+  `rebuild-map` (A22) recovers, but provenance was never recorded, so a
+  pre-A34 cohort kept stranger-built geometry with no way to know.
+  Detection is a dry-run rebuild: `driverdna rebuild-map --dry-run`
+  (omit `--car`/`--track` to scan every cohort the owner has) recomputes
+  each corner's centroid and canonical windows from self observations
+  only — the exact inputs a real rebuild uses — and diffs them against
+  the frozen map. Verdicts: `ok`; `suspect` when the centroid or any
+  window position differs beyond the new `identity.map_check_*`
+  tolerances (defaults 20 m, 0.005 of a lap), or a corner carries
+  reference observations and no self observation; `insufficient` below
+  `identity.map_check_min_self_observations` (default 2) self
+  observations. Read-only and owner-scoped; exits 1 on any suspect
+  cohort. Suspect means self laps cannot reproduce the frozen geometry —
+  reference founding is the known cause, an unrepresentative founding
+  self lap reads the same, and `rebuild-map` is the recovery either
+  way. No provenance column: detection must work on maps that predate
+  any provenance, and prevention (A34) already stops new cases, so a
+  column would record only what the check can already prove. No engine
+  number, payload, or version moves. Pinned by `tests/test_map_check.py`,
+  red-checked by disabling the tolerance comparisons.
+- **A68** (2026-12-24): **Per-user config (issue #99, BUG-032b closed;
+  the A53 design built).** Two layers: the instance TOML is the
+  defaults layer, written only by the operator/CLI ConfigStore path
+  (unchanged); the served API and its chat use a per-user store whose
+  `current()` layers the caller's `user_config_overrides` rows
+  (migration 022, keyed `(owner_user_pk, key)`, JSON values) over the
+  instance defaults, and whose `apply()`/`revert()` write only that
+  user's override row plus the existing owner-scoped `config_history`
+  audit row. No override rows means the instance config exactly —
+  single-user behaviour is byte-identical, pinned. `GET /api/config`
+  returns the caller's effective config and moves from
+  `INSTANCE_WIDE_TODAY` to `TENANT_SCOPED_READS` in the tenancy gate;
+  a config apply/revert invalidates only the caller's driver-payload
+  cache. Every served engine/coach/sync/chat read resolves the
+  caller's effective config; bare instance loads remain only for
+  instance operations (auth TTL, API limits, startup) and the
+  canonical reference config. **Carve-outs, stated plainly:**
+  `auth.*` and `api.*` are instance-operational (session policy,
+  serving limits) and reject per-user overrides — one user must not
+  lengthen their own session or raise their own upload cap; secret-
+  shaped keys (`api_key`, `token`, `secret`, `password`, …) reject
+  before lookup, secrets stay env-only. Unknown keys and
+  out-of-range values reject through the typed schema, as before.
+  **A53's mandatory mitigation ships with it:** every stored
+  measurement records `config_fingerprint` (SHA-256 of the canonical
+  effective-config snapshot) — on `corner_observations` (the root;
+  phase/metric/detector rows inherit via `obs_pk`), `driver_beliefs`,
+  and `driver_tendencies`. Pre-A68 rows carry NULL: unknown, never
+  guessed. **Reference carve-out per A53:** reference laps are
+  measured under the canonical instance config, never the importing
+  user's overrides, and their fingerprint is the canonical one; CLI
+  callers pass one config for both, which is pre-A68 behaviour
+  exactly. Rebuild-map re-derives windows/phase times only and does
+  not re-fingerprint observations. No formula, threshold default,
+  payload, or model version moves: numbers change only for a user who
+  changes their own config, and the fingerprint beside the number
+  says under what. Pinned by `tests/test_config_tenancy.py`
+  (cross-user read/write isolation, fallback identity, secret/
+  instance rejection, fingerprint isolation, canonical reference)
+  and the tenancy gate; red-checked by removing the owner filter.
+
+- **A69** (2026-12-24): **Tranche 2 line/geometry design + slice 1
+  measurement (issue #100).** Design in docs/LINE-GEOMETRY-DESIGN.md:
+  five candidates (corner context, apex phase fraction, landmark
+  placement vs comparison lap, entry/exit tradeoff, lateral offset
+  gated on a GPS noise study), three draft principles in ontology
+  shape, none activated. Lat/Lon exists in the trace, but no track
+  edges, centerline, or validated GPS precision, so track-out usage
+  and line-shape judgements are recorded as not measurable from
+  current data. Slice 1 implements measurement only in
+  `coaching/geometry.py` (`corner_contexts`, `apex_phase_fraction`,
+  `landmark_offset_pct`): pure functions, insufficient data as None,
+  no thresholds, nothing driver-facing reads them. No existing
+  number, payload, ontology, scoring, or tendency version moves.
+  Follow-ups filed as issues #115-#119 (windows/context gaps, stored
+  metrics with corpus validation, context-scoped gates, GPS study,
+  entry/exit speeds); each activation needs its own amendment.
+  Pinned by `tests/test_line_geometry.py` (synthetic shapes plus
+  fixture-lap partition/fraction invariants), red first.
+
+- **A70** (2026-12-24): **Retrospective period analysis design + slice 1
+  measurement (issue #101).** Design in docs/RETROSPECTIVE-DESIGN.md:
+  period definitions (calendar half-open ranges implemented; era,
+  session-count, and user-marked-event boundaries designed), comparison
+  metrics from stored rows (detector rates, metric medians,
+  min-speed by corner class; beliefs/tendencies/loss-by-class deferred
+  to F3), confounders surfaced beside every delta (cohort mix shift as
+  total variation distance, config fingerprint change/unknown per A68,
+  pit-flagged exclusion counts per A66; model-version and suspect-map
+  surfacing designed for the read path), and no causation claims — a
+  delta is a fact about two samples. Slice 1 implements measurement
+  only in `coaching/retrospective.py`: pure period aggregates and
+  deltas over stored-row-shaped records, insufficient evidence as an
+  explicit insufficient result with a named reason, `min_laps` taken
+  from the caller so no threshold is invented. No DB read path, no
+  existing number, payload, ontology, scoring, or tendency version
+  moves. Follow-ups filed as issues #121-#124 (read path + period
+  definitions, config gates with corpus validation, belief/tendency/
+  loss views, driver-facing surface); each activation needs its own
+  amendment. Pinned by `tests/test_retrospective.py` (synthetic rows:
+  half-open assignment, pit exclusion counted, rates/medians/mix,
+  confounder surfacing, below-gate insufficiency), red first.

@@ -132,10 +132,11 @@ def test_sync_cli_is_silent_about_the_cap_when_nothing_was_capped(tmp_path, monk
 
 
 def test_sync_cli_reports_imported_pitlane_laps(tmp_path, monkeypatch):
-    """skip_pitlane_laps defaults off, so the driver is told the laps came in
-    and how to change that — the count is the evidence for the decision."""
+    """skip_pitlane_laps defaults off, so the driver is told the API-flagged
+    laps were fetched anyway and that trace-proven pit laps are excluded
+    from analysis (A66) — the count is evidence for the boolean's meaning."""
     _mock_sync(monkeypatch, DriverDNAConfig())
     result = CliRunner().invoke(app, ["sync", "--db", str(tmp_path / "s.db")])
 
-    assert "1 lap(s) flagged `pitlane` were imported anyway" in result.output
-    assert "sync.skip_pitlane_laps = true" in result.output
+    assert "1 lap(s) flagged `pitlane` by the API were fetched anyway" in result.output
+    assert "excluded from analysis" in result.output

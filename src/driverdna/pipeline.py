@@ -17,7 +17,7 @@ import numpy as np
 
 from driverdna.attribution.engine import PhaseWindows, derive_windows
 from driverdna.attribution.engine import phase_times as compute_phase_times
-from driverdna.config import DriverDNAConfig
+from driverdna.config import DriverDNAConfig, config_fingerprint
 from driverdna.corners.classify import (
     CornerClass,
     classify_with_hysteresis,
@@ -26,7 +26,7 @@ from driverdna.corners.identity import _gps_ok, _meters, build_corner_map
 from driverdna.corners.segmenter import segment_lap
 from driverdna.db import Database, _content_hash, _lap_blob, landmark_positions
 from driverdna.incidents import scan_incidents
-from driverdna.ingest.parser import ParseError, TelemetryLap, parse_lap
+from driverdna.ingest.parser import FlagCode, ParseError, TelemetryLap, parse_lap
 from driverdna.metrics.detectors import run_detectors
 from driverdna.metrics.technique import compute_corner_metrics
 
@@ -48,6 +48,10 @@ class ImportResult:
     admitted: list[str] = field(default_factory=list)  # corners added to the map
     class_changes: list[tuple[str, str, str]] = field(default_factory=list)
     # ^ (corner_id, old_class, new_class) — surfaced, never silent
+    excluded_pitlane: bool = False
+    # ^ trace proved pit involvement (A66): lap stored and countable, but
+    # never segmented/measured, so it cannot found or pollute a corner
+    # map, cohort statistic, tendency, or score.
 
     @property
     def was_new(self) -> bool:
@@ -66,6 +70,7 @@ def import_lap_file(
     imported_at: str | None = None,
     lap_date: str | None = None,
     config: DriverDNAConfig,
+    canonical_config: DriverDNAConfig | None = None,
 ) -> ImportResult:
     """`lap_date` (optional) mirrors what `sync` writes from the API's
     startTime — set it (via `driverdna import --date`, or a manifest
@@ -75,7 +80,7 @@ def import_lap_file(
     return import_parsed_lap(
         db, lap, driver=driver, car=car, track=track, role=role,
         session_key=session_key, imported_at=imported_at, lap_date=lap_date,
-        config=config,
+        config=config, canonical_config=canonical_config,
     )
 
 
@@ -92,6 +97,7 @@ def import_parsed_lap(
     imported_at: str | None = None,
     lap_date: str | None = None,
     config: DriverDNAConfig,
+    canonical_config: DriverDNAConfig | None = None,
 ) -> ImportResult:
     """Store + measure an already-parsed lap.
 
@@ -105,8 +111,30 @@ def import_parsed_lap(
     *builds* the corner map, and a map built from someone else's line becomes
     the coordinate system every one of the driver's own measurements is then
     taken in.
+
+    A lap whose trace proves pit involvement (`pit_lane_samples`, A66) is
+    stored and countable but excluded from every analysis input when
+    `config.sync.exclude_pitlane_trace_laps` is on (the default): no
+    segmentation, no corner-map founding or admission, no observations,
+    no incident scan. It is the one lap shape that is not the single
+    full lap the engine assumes, in-lap and out-lap alike.
     """
-    if role != "self" and db.load_corner_map(car=car, track=track) is None:
+    # A53/A68: reference laps are measured under the canonical
+    # (instance) config, never the importing user's overrides, so the
+    # same reference lap means the same thing in every cockpit. Self
+    # laps use the caller's effective config. CLI callers pass one
+    # config for both, which is the pre-A68 behaviour exactly.
+    if role != "self" and canonical_config is not None:
+        config = canonical_config
+    pit_excluded = (
+        config.sync.exclude_pitlane_trace_laps
+        and lap.has_flag(FlagCode.PIT_LANE_SAMPLES)
+    )
+    if (
+        role != "self"
+        and not pit_excluded
+        and db.load_corner_map(car=car, track=track) is None
+    ):
         raise ReferenceCannotFoundMap(car, track)
 
     lap_pk, status = db.import_lap(
@@ -116,6 +144,10 @@ def import_parsed_lap(
     )
     if status != "imported":
         return ImportResult(lap_pk=lap_pk, status=status)
+    if pit_excluded:
+        return ImportResult(
+            lap_pk=lap_pk, status="imported", excluded_pitlane=True
+        )
 
     spans = segment_lap(lap, config)
     loaded = db.load_corner_map(car=car, track=track)
@@ -161,6 +193,7 @@ def import_parsed_lap(
             corner_pk=db.corner_pk(map_pk, corner_id) if corner_id else None,
             metrics=metrics,
             detector_results=results,
+            config_fingerprint=config_fingerprint(config),
         )
         if corner_id and corner_id in stored_windows:
             times = compute_phase_times(
@@ -453,6 +486,150 @@ def rebuild_cohort_map(
         car=car, track=track, existed=True, corners=corner_results,
         admitted=admitted, class_changes=class_changes,
     )
+
+
+# --- map check: detect a reference-founded map (BUG-013b, issue #98) ------
+
+
+@dataclass
+class CornerMapCheck:
+    corner_id: str
+    verdict: str  # "ok" | "suspect" | "insufficient"
+    n_self_observations: int
+    n_reference_observations: int
+    centroid_shift_m: float | None  # stored vs self-only median apex
+    window_shift: float | None  # max circular window-position difference
+    reasons: list[str] = field(default_factory=list)
+
+
+@dataclass
+class CohortMapCheck:
+    car: str
+    track: str
+    verdict: str  # worst corner verdict: suspect > insufficient > ok
+    corners: list[CornerMapCheck] = field(default_factory=list)
+
+
+def _circular_diff(a: float, b: float) -> float:
+    d = abs(a - b) % 1.0
+    return min(d, 1.0 - d)
+
+
+def check_cohort_map(
+    db: Database, *, car: str, track: str, config: DriverDNAConfig
+) -> CohortMapCheck | None:
+    """Read-only detection of a reference-founded corner map (BUG-013b).
+
+    Provenance was never recorded, so detection is a dry-run rebuild: each
+    corner's centroid and canonical windows are recomputed from SELF
+    observations only — the exact inputs `rebuild_cohort_map` would use —
+    and diffed against the frozen map. A corner self laps cannot reproduce
+    beyond the configured tolerances is `suspect` (founded or shifted by a
+    reference lap before A34, or founded on an unrepresentative self lap;
+    either way `rebuild-map` is the recovery). A corner with reference
+    observations and no self observations is suspect outright. Too few self
+    observations to judge is `insufficient`, never a guess.
+
+    Writes nothing. Returns None when the cohort has no map.
+    """
+    loaded = db.load_corner_map(car=car, track=track)
+    if loaded is None:
+        return None
+    map_pk, corner_map = loaded
+    stored_windows = db.load_corner_windows(map_pk)
+    cfg = config.identity
+    corners: list[CornerMapCheck] = []
+    for identity in corner_map.corners:
+        corner_pk = db.corner_pk(map_pk, identity.corner_id)
+        n_self, n_ref = db.corner_observation_role_counts(corner_pk)
+        reasons: list[str] = []
+        centroid_shift: float | None = None
+        window_shift: float | None = None
+
+        if n_self == 0 and n_ref > 0:
+            verdict = "suspect"
+            reasons.append(
+                f"{n_ref} reference observation(s), no self observation: "
+                "geometry the driver never produced"
+            )
+        elif n_self < cfg.map_check_min_self_observations:
+            verdict = "insufficient"
+            reasons.append(
+                f"{n_self} self observation(s), below the "
+                f"{cfg.map_check_min_self_observations} needed to judge"
+            )
+        else:
+            verdict = "ok"
+            apexes = db.corner_apex_positions(corner_pk)
+            if apexes:
+                new_lat = float(np.nanmedian([a[0] for a in apexes]))
+                new_lon = float(np.nanmedian([a[1] for a in apexes]))
+                if _gps_ok(identity.lat, identity.lon) and _gps_ok(
+                    new_lat, new_lon
+                ):
+                    centroid_shift = _meters(
+                        identity.lat, identity.lon, new_lat, new_lon
+                    )
+                    if centroid_shift > cfg.map_check_centroid_tolerance_m:
+                        verdict = "suspect"
+                        reasons.append(
+                            f"centroid {centroid_shift:.1f} m from the median "
+                            f"self apex (tolerance "
+                            f"{cfg.map_check_centroid_tolerance_m:.1f} m)"
+                        )
+            new_windows = derive_windows(db.observation_positions(corner_pk))
+            old = stored_windows.get(identity.corner_id, {})
+            if new_windows is not None and old:
+                diffs = []
+                for key in ("entry_start", "turn_in", "apex", "exit_end"):
+                    old_pos = old.get(key)
+                    new_pos = getattr(new_windows, key)
+                    if old_pos is not None and new_pos is not None:
+                        diffs.append(_circular_diff(old_pos, new_pos))
+                if diffs:
+                    window_shift = max(diffs)
+                    if window_shift > cfg.map_check_window_tolerance:
+                        verdict = "suspect"
+                        reasons.append(
+                            f"phase window {window_shift:.4f} of a lap from "
+                            f"the self-only recomputation (tolerance "
+                            f"{cfg.map_check_window_tolerance:.4f})"
+                        )
+        corners.append(
+            CornerMapCheck(
+                corner_id=identity.corner_id,
+                verdict=verdict,
+                n_self_observations=n_self,
+                n_reference_observations=n_ref,
+                centroid_shift_m=centroid_shift,
+                window_shift=window_shift,
+                reasons=reasons,
+            )
+        )
+    verdicts = {c.verdict for c in corners}
+    cohort_verdict = (
+        "suspect"
+        if "suspect" in verdicts
+        else "insufficient"
+        if "insufficient" in verdicts or not corners
+        else "ok"
+    )
+    return CohortMapCheck(
+        car=car, track=track, verdict=cohort_verdict, corners=corners
+    )
+
+
+def check_all_cohort_maps(
+    db: Database, *, config: DriverDNAConfig
+) -> list[CohortMapCheck]:
+    """`check_cohort_map` over every cohort the owner has a map for,
+    sorted by (car, track). Read-only."""
+    results = []
+    for car, track in db.corner_map_cohorts():
+        result = check_cohort_map(db, car=car, track=track, config=config)
+        if result is not None:
+            results.append(result)
+    return results
 
 
 @dataclass

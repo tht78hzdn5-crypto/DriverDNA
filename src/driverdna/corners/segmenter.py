@@ -36,7 +36,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.signal import find_peaks
 
 from driverdna.config import DriverDNAConfig
 from driverdna.ingest.contract import SAMPLE_RATE_HZ
@@ -44,6 +43,7 @@ from driverdna.ingest.parser import TelemetryLap
 from driverdna.signals import (
     close_gaps,
     drop_short_runs,
+    find_peaks,
     first_sustained_run,
     runs_of,
     smooth,
@@ -89,7 +89,7 @@ def _find_apexes(
     speed_smooth: np.ndarray, start: int, end: int, cfg, fs: int
 ) -> tuple[int, ...]:
     segment = speed_smooth[start:end]
-    minima, _ = find_peaks(
+    minima = find_peaks(
         -segment,
         distance=max(1, int(cfg.apex_min_separation_s * fs)),
         prominence=cfg.apex_prominence_ms,

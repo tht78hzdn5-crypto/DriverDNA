@@ -1,0 +1,1 @@
+{"checksum":"1eea5e5dd3f3d84f3b9dc1ac809b378aaf49160fabb7a62917b3c3cd031a5b9d","corners":168,"laps":12,"note":"Desktop CPython reference, real pydantic and stub both produce this checksum (verified 2026-12-25). Regenerate with run_desktop.py if engine numbers legitimately change."}

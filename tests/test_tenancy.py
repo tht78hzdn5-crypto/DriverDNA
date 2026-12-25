@@ -21,10 +21,10 @@ future endpoint has to be classified before it can ship.
 - `WRITES_INDIRECTLY_TESTED` — write endpoints whose cross-tenant
   behaviour is already pinned by focused tests. Named here (with the
   test files) so the enumeration knows they are covered.
-- `INSTANCE_WIDE_TODAY` — endpoints whose current design is not tenant-
-  scoped (e.g. `/api/config` under the BUG-032b design gap). Same
-  response for A and B is not a leak: it is the specified behaviour.
-  When BUG-032b lands, these move to `TENANT_SCOPED_READS`.
+- `INSTANCE_WIDE_TODAY` — endpoints whose design is not tenant-scoped
+  (static methodology text). Same response for A and B is not a leak:
+  it is the specified behaviour. (`/api/config` lived here under
+  BUG-032b; A68 moved it to `TENANT_SCOPED_READS`.)
 
 Anything auth-related is already excluded via `PUBLIC_API_PATHS` in
 `ui/api.py` — this file honours that set.
@@ -130,6 +130,11 @@ TENANT_SCOPED_READS: dict[tuple[str, str], dict[str, Any]] = {
     # the enumeration so it stays green through future refactors.
     ("GET", "/api/config/history"): {"assert": "empty_list"},
 
+    # /api/config — BUG-032b/A68: owner (user 1) carries a seeded
+    # override (sync.max_cohorts=7); beta must read the instance
+    # default (40), never the owner's value.
+    ("GET", "/api/config"): {"assert": "instance_default_config"},
+
     # /api/settings/ai-key — Bob has never set a key; reports so.
     ("GET", "/api/settings/ai-key"): {
         "assert": "not_configured", "query": "?provider=gemini",
@@ -173,19 +178,16 @@ WRITES_INDIRECTLY_TESTED: dict[tuple[str, str], str] = {
     ("POST", "/api/chat/sessions"):
         "creates a session with request.user_pk (chat pattern)",
     ("POST", "/api/chat/sessions/{session_id}/messages"):
-        "e196c2d BUG-037: session ID lookup checks ownership",
+        "e196c2d BUG-038: session ID lookup checks ownership",
     ("POST", "/api/chat/sessions/{session_id}/confirm/{index}"):
-        "e196c2d BUG-037: same session ownership check",
+        "e196c2d BUG-038: same session ownership check",
     ("POST", "/api/auth/logout"):
         "clears the caller's session cookie only — no DB access, no data surface",
 }
 
-#: Endpoints whose current design is deliberately not tenant-scoped —
-#: same response to every user, and that IS the specification today.
-#: When BUG-032b lands, `/api/config` moves out of this bucket.
+#: Endpoints whose design is deliberately not tenant-scoped — same
+#: response to every user, and that IS the specification.
 INSTANCE_WIDE_TODAY: dict[tuple[str, str], str] = {
-    ("GET", "/api/config"):
-        "instance-wide config (BUG-032b tracks the per-user redesign)",
     ("GET", "/api/explain"):
         "static methodology text — user-independent by design",
 }
@@ -221,6 +223,13 @@ def owner_seeded_db(tmp_path_factory):
             db.conn.execute(
                 "INSERT INTO users (email, password_hash) VALUES (?, ?)",
                 (BETA_EMAIL, hash_password(BETA_PASSWORD)),
+            )
+            # Owner carries a per-user config override (A68) so the
+            # /api/config gate can prove beta does not read it.
+            db.conn.execute(
+                "INSERT INTO user_config_overrides "
+                "(owner_user_pk, key, value_json, updated_at) "
+                "VALUES (1, 'sync.max_cohorts', '7', '2026-12-24T00:00:00+00:00')"
             )
     return {"db_path": db_path, "root": root}
 
@@ -385,6 +394,13 @@ def test_beta_user_sees_none_of_owners_data(beta_client, route):
         body = r.json()
         assert body.get("configured") is False, (
             f"beta shows an AI key as configured: {body!r}"
+        )
+    elif kind == "instance_default_config":
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body["sync.max_cohorts"]["value"] == 40, (
+            "beta read the owner's config override: "
+            f"{body['sync.max_cohorts']!r}"
         )
     elif kind == "not_connected":
         assert r.status_code == 200, r.text
