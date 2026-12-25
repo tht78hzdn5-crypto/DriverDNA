@@ -211,7 +211,7 @@ def test_sync_effects_identical_to_cli_sync(tmp_path, monkeypatch):
     complete = _sse_complete(r)
     assert complete["results"] == [{
         "car": "GR86", "track": "Spa-Francorchamps",
-        "laps_seen": 1, "laps_new": 1, "laps_pitlane": 0, "laps_skipped": [],
+        "laps_seen": 1, "laps_new": 1, "laps_pitlane": 0, "laps_pitlane_excluded": 0, "laps_skipped": [],
         "results": [{"lap_pk": 1, "status": "imported", "admitted": [], "class_changes": []}],
     }]
 
@@ -254,7 +254,7 @@ def test_sync_never_refetches_a_lap_already_synced(tmp_path, monkeypatch):
 
     assert second["results"][0] == {
         "car": "GR86", "track": "Spa-Francorchamps",
-        "laps_seen": 1, "laps_new": 0, "laps_pitlane": 0,
+        "laps_seen": 1, "laps_new": 0, "laps_pitlane": 0, "laps_pitlane_excluded": 0,
         "laps_skipped": [], "results": [],
     }
     assert transport.csv_calls == ["L1"]  # never re-fetched

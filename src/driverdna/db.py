@@ -551,6 +551,94 @@ MIGRATIONS: tuple[str, ...] = (
         PRIMARY KEY (owner_user_pk)
     );
     """,
+    # 019 - tendency persistence (A59 Stage 2): fixed eras, frozen era
+    # summaries, and the driver_tendencies projection. Create-only: no
+    # prior tendency rows exist (Stage 1 never persisted), so no
+    # backfill rule is needed. driver_tendencies deliberately stores the
+    # projection AND first_seen, unlike driver_beliefs' upsert-amnesia.
+    """
+    CREATE TABLE driver_tendency_settings (
+        owner_user_pk INTEGER NOT NULL,
+        driver TEXT NOT NULL,
+        era_size_laps INTEGER NOT NULL,
+        PRIMARY KEY (owner_user_pk, driver)
+    );
+    CREATE TABLE tendency_eras (
+        owner_user_pk INTEGER NOT NULL,
+        driver TEXT NOT NULL,
+        era_index INTEGER NOT NULL,
+        era_size_laps INTEGER NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('open', 'closed')),
+        summary_json TEXT,
+        PRIMARY KEY (owner_user_pk, driver, era_index)
+    );
+    CREATE TABLE tendency_era_laps (
+        owner_user_pk INTEGER NOT NULL,
+        driver TEXT NOT NULL,
+        era_index INTEGER NOT NULL,
+        lap_pk INTEGER NOT NULL,
+        PRIMARY KEY (owner_user_pk, driver, era_index, lap_pk)
+    );
+    CREATE TABLE driver_tendencies (
+        owner_user_pk INTEGER NOT NULL,
+        driver TEXT NOT NULL,
+        principle_id TEXT NOT NULL,
+        side TEXT NOT NULL CHECK (side IN ('fault', 'strength')),
+        state TEXT NOT NULL,
+        eras_fired INTEGER NOT NULL,
+        eras_total INTEGER NOT NULL,
+        first_seen_era INTEGER,
+        last_seen_era INTEGER,
+        clearing_streak INTEGER NOT NULL,
+        band_before TEXT,
+        current_band TEXT,
+        per_era_json TEXT NOT NULL,
+        evidence_json TEXT NOT NULL,
+        tendency_version TEXT NOT NULL,
+        computed_at TEXT,
+        PRIMARY KEY (owner_user_pk, driver, principle_id, side,
+                     tendency_version)
+    );
+    """,
+    # 020 - tendency session dimension (A61 Stage 3): per-slice tendency
+    # states on driver_tendencies rows. v2 rows are never read again
+    # (read_tendencies filters by tendency_version), so the default only
+    # guards rows written before this migration runs.
+    """
+    ALTER TABLE driver_tendencies
+        ADD COLUMN session_states_json TEXT NOT NULL DEFAULT '{}';
+    """,
+    # 021 - google_sub identity column (SPEC A53, issue #102). ACCOUNTS-SPEC
+    # specified a nullable google_sub for linked accounts; it was never
+    # built, so Google sign-in keyed accounts on email alone. Nullable:
+    # password-only and pre-021 accounts have no sub until first verified
+    # Google login backfills it. Partial unique index: one Google identity
+    # maps to at most one account, NULLs unconstrained (SQLite + Postgres).
+    """
+    ALTER TABLE users ADD COLUMN google_sub TEXT;
+    CREATE UNIQUE INDEX idx_users_google_sub
+        ON users(google_sub) WHERE google_sub IS NOT NULL;
+    """,
+    # 022 - per-user config overrides + config fingerprints (SPEC A68,
+    # issue #99 / BUG-032b). Overrides layer over the instance TOML
+    # defaults, keyed (owner_user_pk, key); no row means instance
+    # behaviour, byte-identical. Fingerprint columns are nullable:
+    # rows measured before A68 honestly record unknown (NULL), never a
+    # guessed fingerprint. corner_observations is the root measurement
+    # (phase/metric/detector rows inherit via obs_pk); beliefs and
+    # tendencies are stored aggregates computed under a config.
+    """
+    CREATE TABLE user_config_overrides (
+        owner_user_pk INTEGER NOT NULL,
+        key TEXT NOT NULL,
+        value_json TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (owner_user_pk, key)
+    );
+    ALTER TABLE corner_observations ADD COLUMN config_fingerprint TEXT;
+    ALTER TABLE driver_beliefs ADD COLUMN config_fingerprint TEXT;
+    ALTER TABLE driver_tendencies ADD COLUMN config_fingerprint TEXT;
+    """,
 )
 
 
@@ -1316,6 +1404,38 @@ class Database:
                 (lat, lon, lap_dist, corner_pk),
             )
 
+    def corner_observation_role_counts(
+        self, corner_pk: int
+    ) -> tuple[int, int]:
+        """(self, reference) observation counts for one corner, owner-scoped
+        through the map. Detection input for BUG-013b: a corner with
+        reference observations and no self observations is geometry the
+        driver never produced."""
+        row = self.conn.execute(
+            """SELECT
+                 SUM(CASE WHEN l.role='self' THEN 1 ELSE 0 END) AS n_self,
+                 SUM(CASE WHEN l.role='reference' THEN 1 ELSE 0 END) AS n_ref
+               FROM corner_observations o
+               JOIN corners c ON c.corner_pk = o.corner_pk
+               JOIN corner_maps m ON m.map_pk = c.map_pk
+               JOIN laps l ON l.lap_pk = o.lap_pk
+               WHERE o.corner_pk=? AND m.owner_user_pk=?""",
+            (corner_pk, self.user_pk),
+        ).fetchone()
+        return int(row["n_self"] or 0), int(row["n_ref"] or 0)
+
+    def corner_map_cohorts(self) -> list[tuple[str, str]]:
+        """Every (car, track) cohort with a frozen map for this owner,
+        sorted — the scan list for reference-founded-map detection."""
+        return [
+            (r["car"], r["track"])
+            for r in self.conn.execute(
+                """SELECT car, track FROM corner_maps
+                   WHERE owner_user_pk=? ORDER BY car, track""",
+                (self.user_pk,),
+            )
+        ]
+
     def observations_of_corner(self, corner_pk: int) -> list[tuple[int, int]]:
         """(obs_pk, lap_pk) for every observation assigned to this corner."""
         rows = self.conn.execute(
@@ -1342,6 +1462,7 @@ class Database:
         corner_pk: int | None,
         metrics: dict[str, float | None],
         detector_results: list[Any],
+        config_fingerprint: str | None = None,
     ) -> int:
         apex = span.landmarks.apex
         with self.conn:
@@ -1349,14 +1470,15 @@ class Database:
                 """INSERT INTO corner_observations
                    (lap_pk, corner_pk, span_start, span_end, landmarks,
                     landmark_positions, apex_lat, apex_lon, apex_lap_dist,
-                    min_speed_ms)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    min_speed_ms, config_fingerprint)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     lap_pk, corner_pk, span.start, span.end,
                     _landmarks_json(span.landmarks),
                     json.dumps(landmark_positions(lap, span.landmarks), sort_keys=True),
                     float(lap.lat[apex]), float(lap.lon[apex]),
                     float(lap.lap_dist[apex]) % 1.0, span.min_speed(lap),
+                    config_fingerprint,
                 ),
                 "obs_pk",
             )
@@ -2066,6 +2188,7 @@ class Database:
         score: float | None, confidence: float, evidence_count: int, trend: str,
         insufficient_reason: str | None, scoring_model_version: str,
         taxonomy_version: str, computed_at: str | None = None,
+        config_fingerprint: str | None = None,
     ) -> int:
         """Upsert the current belief for (driver, fundamental, model version).
 
@@ -2079,8 +2202,8 @@ class Database:
                 """INSERT INTO driver_beliefs
                    (driver, owner_user_pk, fundamental, signal_status, score, confidence,
                     evidence_count, trend, insufficient_reason,
-                    scoring_model_version, taxonomy_version, computed_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    scoring_model_version, taxonomy_version, computed_at, config_fingerprint)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                    ON CONFLICT (owner_user_pk, driver, fundamental, scoring_model_version)
                    DO UPDATE SET
                        signal_status=excluded.signal_status,
@@ -2090,10 +2213,11 @@ class Database:
                        trend=excluded.trend,
                        insufficient_reason=excluded.insufficient_reason,
                        taxonomy_version=excluded.taxonomy_version,
-                       computed_at=excluded.computed_at""",
+                       computed_at=excluded.computed_at,
+                       config_fingerprint=excluded.config_fingerprint""",
                 (driver, self.user_pk, fundamental, signal_status, score, confidence,
                  evidence_count, trend, insufficient_reason,
-                 scoring_model_version, taxonomy_version, computed_at),
+                 scoring_model_version, taxonomy_version, computed_at, config_fingerprint),
             )
         row = self.conn.execute(
             """SELECT belief_pk FROM driver_beliefs

@@ -12,7 +12,10 @@ threshold; docs/SPEC.md, "CLI and configuration".
 
 from __future__ import annotations
 
+import hashlib
+import json
 import tomllib
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -130,6 +133,26 @@ class IdentityConfig(_Section):
         description="A consistently unmatched corner must appear on at least "
         "this many laps before it is admitted to the frozen map (admission "
         "is explicit and surfaced, never silent).",
+    )
+    map_check_min_self_observations: int = Field(
+        default=2,
+        description="Reference-founded-map detection (BUG-013b): a corner "
+        "needs at least this many self observations before its frozen "
+        "geometry can be judged against self-only recomputation; below it "
+        "the verdict is insufficient data, never a guess.",
+    )
+    map_check_centroid_tolerance_m: float = Field(
+        default=20.0,
+        description="Reference-founded-map detection (BUG-013b): a corner is "
+        "suspect when the median self apex sits more than this many meters "
+        "from the frozen centroid — geometry self laps cannot reproduce.",
+    )
+    map_check_window_tolerance: float = Field(
+        default=0.005,
+        description="Reference-founded-map detection (BUG-013b): a corner is "
+        "suspect when any canonical phase-window position differs from the "
+        "self-only recomputation by more than this fraction of a lap "
+        "(circular).",
     )
 
 
@@ -278,18 +301,22 @@ class CoachConfig(_Section):
         "coach.provider is 'claude'.",
     )
     gemini_model: str = Field(
-        default="gemini-3.5-flash",
+        default="gemini-3.6-flash",
         description="Gemini model used for coach and chat runs when "
         "coach.provider is 'gemini'. Pinned to a free-tier Flash-class model "
-        "(read from ai.google.dev/gemini-api/docs/pricing, verified "
-        "2026-08-02, per DEPLOY-SPEC's standing rule against pinning a "
-        "model name from memory) — never Pro, which is paid-only.",
+        "(read from ai.google.dev/gemini-api/docs/pricing, re-verified "
+        "2026-11-06, per DEPLOY-SPEC's standing rule against pinning a "
+        "model name from memory) — never Pro, which is paid-only. "
+        "Re-pinned 2026-11-06 from gemini-3.5-flash: that model ID no "
+        "longer appears on the live pricing page, and 3.6/3.8 Flash are "
+        "the current free-tier Flash models there, both free of charge "
+        "for input and output.",
     )
     max_tokens: int = Field(
         default=16000,
         description="Response token budget per provider call. Raised from "
         "4000 (SPEC.md A35's live acceptance run, 2026-08-02): "
-        "gemini-3.5-flash is a thinking model whose internal reasoning "
+        "gemini-3.6-flash is a thinking model whose internal reasoning "
         "tokens count against this same budget, so 4000 was silently "
         "exhausted by thinking with zero output text on a real coach/chat "
         "payload (finish_reason MAX_TOKENS, empty response). 16000 covers "
@@ -465,9 +492,10 @@ class ModelConfig(_Section):
         "the project's real committed multi-car/multi-track telemetry "
         "(2026-07-21), not guessed; see SPEC.md's Milestone 6 amendment. "
         "Scoring superseded this table in dm-v3 (A56: per-metric dispersion "
-        "anchors below); it is retained because the coaching layer's "
-        "normalized-CV gates (M7, same_lap_twice) still divide by it — a "
-        "separate code path A56 deliberately did not migrate.",
+        "anchors below); the coaching layer's normalized-CV gates (M7, "
+        "same_lap_twice) were its last consumer, and A58 migrated them to "
+        "the dispersion anchors too, so nothing reads this table now. It "
+        "is retained for stored-config compatibility only.",
     )
     consistency_cv_ceiling: float = Field(
         default=2.0,
@@ -475,10 +503,12 @@ class ModelConfig(_Section):
         "multiples of a metric's own unit-typical CV (after dividing by "
         "consistency_unit_reference_cv; dm-v2) — considered maximally "
         "inconsistent (scores 0); scaled linearly from 0 (scores 100) to this "
-        "ceiling. 1.0 (exactly unit-typical) scores 50. Retained as the "
-        "coaching layer's band anchor (cv_band_major is calibrated to it, "
-        "tests/test_coaching_cv_calibration.py); dm-v3 scoring uses "
-        "consistency_dispersion_ceiling instead (A56).",
+        "ceiling. 1.0 (exactly unit-typical) scores 50. Retained for "
+        "stored-config compatibility; dm-v3 scoring uses "
+        "consistency_dispersion_ceiling instead (A56), and the coaching "
+        "layer's band anchor is now dispersion_band_major (A58). The old "
+        "cv_band_major calibration to this ceiling no longer governs any "
+        "gate.",
     )
     consistency_metric_reference_dispersion: dict[str, float] = Field(
         default={
@@ -628,19 +658,20 @@ class CoachingConfig(_Section):
     ontology `coach-onto-v1`; docs/COACHING.md).
 
     Detector-gated principles reuse `detectors.min_trigger_rate` — one floor
-    for "is this a pattern," not duplicated here. `commitment_cv_floor` and
-    `consistency_cv_floor` gate the two principles with no detector
-    (trust_the_proxy, same_lap_twice): a coefficient of variation (the
-    statistic dm-v2's scoring used; the coaching layer retains it after
-    dm-v3 moved scoring to absolute dispersion, SPEC.md A56) crossing the
-    floor is their trigger.
+    for "is this a pattern," not duplicated here. `commitment_dispersion_floor`
+    and `consistency_dispersion_floor` gate the two principles with no
+    detector (trust_the_proxy, same_lap_twice): a normalized scaled-MAD
+    dispersion (dm-v3's statistic, SPEC.md A56, migrated to coaching by
+    A58) crossing the floor is their trigger. The old CV fields
+    (`commitment_cv_floor`, `consistency_cv_floor`, `cv_band_*`) are
+    retained for stored-config compatibility only; no gate reads them.
 
     Gap bands are absolute, versioned thresholds, never invented per-call
     (docs/COACHING.md, "Gap bands — mechanics"): seconds-based bands score
     the phase's `cumulative_loss` for every principle that maps to a phase;
     `same_lap_twice` has no phase (consistency is cross-cutting, per
-    taxonomy.py) and bands on its own CV instead — the CV-band thresholds
-    exist for that one principle. Below the moderate floor is negligible
+    taxonomy.py) and bands on its own normalized dispersion instead — the
+    dispersion-band thresholds exist for that one principle. Below the moderate floor is negligible
     (silent, never surfaced); moderate is quiet (mentioned only if asked);
     notable/major are loud (the headline candidate pool).
     """
@@ -663,7 +694,9 @@ class CoachingConfig(_Section):
     )
     cv_band_moderate: float = Field(
         default=1.15,
-        description="same_lap_twice's normalized-CV floor for moderate tone "
+        description="Superseded by A58 (SPEC.md): retained for stored-config "
+        "compatibility; no gate reads this field. "
+        "same_lap_twice's normalized-CV floor for moderate tone "
         "(coach-onto-v4, SPEC.md A52). Each metric's CV is divided by its "
         "unit's typical scale (config.model.consistency_unit_reference_cv) "
         "before pooling, so the scale runs: 0 = perfectly repeatable, 1.0 = "
@@ -675,13 +708,17 @@ class CoachingConfig(_Section):
     )
     cv_band_notable: float = Field(
         default=1.50,
-        description="same_lap_twice's normalized-CV floor for notable tone "
+        description="Superseded by A58 (SPEC.md): retained for stored-config "
+        "compatibility; no gate reads this field. "
+        "same_lap_twice's normalized-CV floor for notable tone "
         "(coach-onto-v4); midway from unit-typical (1.0) to the ceiling "
         "(2.0). See cv_band_moderate for the scale.",
     )
     cv_band_major: float = Field(
         default=2.00,
-        description="same_lap_twice's normalized-CV floor for major tone "
+        description="Superseded by A58 (SPEC.md): retained for stored-config "
+        "compatibility; no gate reads this field. "
+        "same_lap_twice's normalized-CV floor for major tone "
         "(coach-onto-v4). Deliberately equal to "
         "config.model.consistency_cv_ceiling: under dm-v2 that was also "
         "the point the scoring layer scored this component zero, so the "
@@ -693,14 +730,18 @@ class CoachingConfig(_Section):
     )
     commitment_cv_floor: float = Field(
         default=0.15,
-        description="trust_the_proxy's trigger: brake_point_dist_pct's raw "
+        description="Superseded by A58 (SPEC.md): retained for stored-config "
+        "compatibility; no gate reads this field. "
+        "trust_the_proxy's trigger: brake_point_dist_pct's raw "
         "coefficient of variation for this corner must reach this floor "
         "before the entry-commitment proxy principle is eligible. Single "
         "metric — no unit normalization needed.",
     )
     consistency_cv_floor: float = Field(
         default=1.15,
-        description="same_lap_twice's trigger (coach-onto-v4, SPEC.md A52): a "
+        description="Superseded by A58 (SPEC.md): retained for stored-config "
+        "compatibility; no gate reads this field. "
+        "same_lap_twice's trigger (coach-onto-v4, SPEC.md A52): a "
         "corner's per-unit normalized pooled CV must reach this floor before "
         "the principle is eligible. Each metric's raw CV is first divided by "
         "its unit's typical scale (config.model.consistency_unit_reference_cv), "
@@ -711,6 +752,77 @@ class CoachingConfig(_Section):
         "value was still 0.15, i.e. 85% BETTER than typical, which let every "
         "corner through the gate. Equal to cv_band_moderate: a CV candidate "
         "that exists is at least moderate.",
+    )
+    consistency_dispersion_floor: float = Field(
+        default=1.15,
+        description="same_lap_twice's trigger (coach-onto-v6, SPEC.md A58): "
+        "a corner's per-unit normalized pooled scaled-MAD dispersion must "
+        "reach this floor before the principle is eligible. Each metric's "
+        "scaled MAD (dm-v3, A56) is first divided by its own reference "
+        "dispersion (config.model.consistency_metric_reference_dispersion, "
+        "fallback per-unit), then pooled two levels — mean within each "
+        "unit, then mean across units — so no unit dominates purely by "
+        "metric count. On that scale 1.0 is exactly reference-typical, so "
+        "1.15 = '15% above typical variability'. Equal to "
+        "dispersion_band_moderate: a dispersion candidate that exists is "
+        "at least moderate. Anchors verified on the owner's 851-lap corpus "
+        "(2026-10-29): per-metric current medians run 0.84x-1.27x the A56 "
+        "anchors, so the A56 table is reused, not re-measured.",
+    )
+    dispersion_band_moderate: float = Field(
+        default=1.15,
+        description="same_lap_twice's normalized-dispersion floor for "
+        "moderate tone (coach-onto-v6, SPEC.md A58): 1.15 is '15% above "
+        "reference-typical dispersion' on the dm-v3 scale (1.0 = exactly "
+        "typical). Replaces cv_band_moderate's 1.15, same stated intent, "
+        "new statistic.",
+    )
+    dispersion_band_notable: float = Field(
+        default=1.50,
+        description="same_lap_twice's normalized-dispersion floor for "
+        "notable tone (coach-onto-v6, SPEC.md A58); midway from "
+        "reference-typical (1.0) toward the major band. See "
+        "dispersion_band_moderate for the scale.",
+    )
+    dispersion_band_major: float = Field(
+        default=2.00,
+        description="same_lap_twice's normalized-dispersion floor for major "
+        "tone (coach-onto-v6, SPEC.md A58): twice reference-typical "
+        "dispersion. Replaces cv_band_major's 2.00, same value, new "
+        "statistic — the value is a coaching tone choice, not the dm-v3 "
+        "scoring ceiling (3.0). See dispersion_band_moderate for the "
+        "scale.",
+    )
+    stat_band_notable_multiple: float = Field(
+        default=1.5,
+        description="Stat-banded principles' notable multiple (coach-onto-v9, "
+        "SPEC.md A62): a firing stat-gate statistic at or above this "
+        "multiple of its own gate floor reads notable. Mirrors the "
+        "dispersion scale's structure (notable at 1.50x) with the gate "
+        "floor as the 1.0x point, so the tone is comparable across "
+        "kinds without sharing a unit.",
+    )
+    stat_band_major_multiple: float = Field(
+        default=2.0,
+        description="Stat-banded principles' major multiple (coach-onto-v9, "
+        "SPEC.md A62): a firing stat-gate statistic at or above this "
+        "multiple of its own gate floor reads major. Moderate needs no "
+        "threshold — firing implies at least moderate, since firing "
+        "means the statistic crossed its floor.",
+    )
+    commitment_dispersion_floor: float = Field(
+        default=1.15,
+        description="trust_the_proxy's trigger (coach-onto-v6, SPEC.md A58): "
+        "brake_point_dist_pct's normalized scaled-MAD dispersion for this "
+        "corner must reach this floor before the entry-commitment proxy "
+        "principle is eligible. Single metric — its own reference "
+        "dispersion (0.41386 % lap, A56; current-corpus median 0.43451, "
+        "ratio 1.05) is the normalizer. 1.15 = '15% above typical', the "
+        "same stated intent as the pooled floor; on the current corpus "
+        "about 45% of corners clear it before measured-over-proxy "
+        "suppression. Replaces commitment_cv_floor's raw-CV 0.15, whose "
+        "meaning depended on where the brake point sits (the BUG-044 "
+        "defect).",
     )
     braking_zone_peak_floor: float = Field(
         default=0.50,
@@ -763,6 +875,67 @@ class CoachingConfig(_Section):
         "percentile of per-corner IQR across the 64 corners with >= 8 "
         "laps (p50 = 0.54, p75 = 1.03).",
     )
+    steering_smoothness_floor_dps2: float = Field(
+        default=500.0,
+        description="cp.steering_smoothness.smooth_hands's trigger "
+        "(coach-onto-v8, SPEC.md A60): a corner whose MEDIAN "
+        "steering_smoothness_dps2 (RMS steering acceleration, turn-in "
+        "to apex) reaches this is a corner driven with rough hands — "
+        "the wheel is being worked mid-corner instead of placed once "
+        "and held. Anchored to the owner's 851-lap corpus (2026-10-29): "
+        "the ~75th percentile of per-corner median dps2 across the 267 "
+        "corners with >= 2 laps (p25 = 298, p50 = 385, p75 = 484, "
+        "p90 = 592); 500 fires on 62/267 corners.",
+    )
+    throttle_modulation_floor_count: float = Field(
+        default=1.0,
+        description="cp.throttle_modulation.one_squeeze's trigger "
+        "(coach-onto-v8, SPEC.md A60): a corner whose MEDIAN "
+        "throttle_modulation_count reaches this is a corner where the "
+        "typical lap stabs and lifts between pickup and full throttle "
+        "instead of squeezing once — the median, not the trigger rate, "
+        "because one bad lap is an event and the median says what the "
+        "driver usually does. Anchored to the owner's 851-lap corpus "
+        "(2026-10-29): the median count is 0 at p75 and 1 at p90 "
+        "across the 286 corners with >= 2 laps (225/286 corners sit at "
+        "exactly 0); 1.0 fires on 46/286 corners.",
+    )
+    exit_accel_floor_ms2: float = Field(
+        default=1.25,
+        description="cp.exit_acceleration.commit_early's trigger "
+        "(coach-onto-v8, SPEC.md A60): a corner whose MEDIAN "
+        "exit_accel_ms2 (mean longitudinal acceleration, apex to full "
+        "throttle) sits at or below this is a weak exit — the car is "
+        "not accelerating hard out of the corner. Deliberately NOT "
+        "full_throttle_dist_pct: that metric reads lap position, not "
+        "technique (Brands Hatch medians run 10.2 → 93.8 across "
+        "C01→C09), so leveling it across corners would fault late "
+        "corners for being late. Anchored to the owner's 851-lap corpus "
+        "(2026-10-29): the ~25th percentile of per-corner median exit "
+        "acceleration across the 314 corners with >= 2 laps (p25 = "
+        "1.286, p50 = 1.874, p75 = 2.391); 1.25 fires on 76/314 corners.",
+    )
+    abs_active_ratio_floor: float = Field(
+        default=0.25,
+        description="cp.abs_usage.stay_off_the_abs's trigger "
+        "(coach-onto-v9, SPEC.md A62): a corner whose MEDIAN "
+        "abs_active_ratio (share of braking time with ABS active) "
+        "reaches this is a corner where the typical lap leans on ABS "
+        "— the tire is past peak grip and the system is doing the "
+        "stopping. No guard: the metric exists only where a braking "
+        "event exists, so absence already silences the gate. The band "
+        "comes from the statistic itself (SPEC.md A62 stat banding: a "
+        "multiple of this floor), so a firing corner surfaces at "
+        "moderate or above on its own ABS reliance, not on entry loss. "
+        "Anchored to the "
+        "owner's 885-lap corpus (2026-10-30): just above the ~75th "
+        "percentile of per-corner median ABS ratio across the 295 "
+        "corners with >= 2 laps (p25 = 0.000, p50 = 0.000, p75 = "
+        "0.223, p90 = 0.407); 0.25 fires on 66/295 corners. Per-car "
+        "shares of braking samples with ABS active are uneven "
+        "(Ray FF1600 0.000, MX-5 Cup 0.914) — a channel property of "
+        "the cars, not adjusted for.",
+    )
     thin_evidence_floor_n: int = Field(
         default=8,
         description="Below this many contributing laps, an eligible "
@@ -777,10 +950,31 @@ class CoachingConfig(_Section):
         "pattern that fired in the most recent era is 'persistent' when "
         "the share of all eras it fired in reaches this fraction; below "
         "it (but fired in at least two eras, the latest included) it is "
-        "'recurring'. Fired only in the most recent era is 'new'; fired "
-        "before but absent from the most recent era is 'resolved'. "
+        "'recurring'. Fired only in the most recent era is 'new'. "
         "Annotation only — this threshold gates no eligibility, band or "
         "score anywhere.",
+    )
+    tendency_resolved_min_eras: int = Field(
+        default=2,
+        description="Tendency layer (SPEC.md A59, Stage 2): a previously "
+        "fired pattern is 'resolved' only after this many consecutive "
+        "clearing eras (not fired, and either a strength or evaluated "
+        "below its gate); below this, a trailing absence is 'dormant'. "
+        "Anchored on the owner corpus at build: 833 dated laps make 2 "
+        "eras at the 500-lap size, so K=2 — the smallest 'larger K' past "
+        "Stage 1's single-era resolved — yields a resolved state within "
+        "one more era cycle, while K=3 would need 4 eras (~2000 laps) "
+        "before any fix could be claimed. Annotation only — this "
+        "threshold gates no eligibility, band or score anywhere.",
+    )
+    tendency_era_size_laps: int = Field(
+        default=500,
+        description="Tendency layer (SPEC.md A59, Stage 2): the default "
+        "fixed-era size in laps. Each driver may override it in "
+        "driver_tendency_settings; the override sizes only eras created "
+        "after it is set — closed eras and the open era keep their "
+        "creation sizes, so eras are never re-cut. The 500 default is "
+        "the owner's own era size.",
     )
 
 
@@ -883,13 +1077,23 @@ class SyncConfig(_Section):
     )
     skip_pitlane_laps: bool = Field(
         default=False,
-        description="Skip laps the API flags `pitlane`. A lap that starts in "
-        "the pit lane does not cover the full LapDistPct range, so it is not "
-        "the single lap the rest of the engine assumes. Default off on "
-        "purpose: the field's exact meaning is documented nowhere, and under "
-        "the reading 'touched the pit lane at all' this would discard laps "
-        "whose driving is fine. Until a real sync settles it, sync counts "
-        "these laps and reports them without dropping any.",
+        description="Skip laps the API flags `pitlane` before fetching "
+        "their CSV. Default off on purpose: the boolean's exact meaning "
+        "is documented nowhere, and no sync has settled it against trace "
+        "evidence yet (A49/A66). This knob is only about the API boolean; "
+        "trace-proven pit laps are excluded from analysis by "
+        "exclude_pitlane_trace_laps regardless of this setting.",
+    )
+    exclude_pitlane_trace_laps: bool = Field(
+        default=True,
+        description="Exclude laps whose own trace proves pit involvement "
+        "(pit_lane_samples flag: PositionType 1 pit lane, 2 pit stop, or "
+        "stationary type 0 in the box; A66) from analysis inputs: corner "
+        "maps, observations, tendencies, scoring. Excluded laps stay "
+        "stored and countable in reports; they are never deleted. "
+        "Default on: owner-supplied in/out laps 2026-12-24 settled the "
+        "trace semantics. Turning it off measures pit laps like any "
+        "other lap, for laps imported while it is off.",
     )
 
 
@@ -936,6 +1140,50 @@ def config_snapshot(config: DriverDNAConfig) -> dict[str, object]:
     return snapshot
 
 
+def config_fingerprint(config: DriverDNAConfig) -> str:
+    """Stable fingerprint of the effective config (SPEC A53/A68).
+
+    Stored beside every measurement so a number computed under one
+    user's thresholds stays reproducible and decomposable. Canonical
+    JSON of the flat snapshot (sorted keys); dict values sort too.
+    """
+    canonical = json.dumps(
+        config_snapshot(config), sort_keys=True, separators=(",", ":"),
+        default=str,
+    )
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+#: Sections that are instance operations, not driver thresholds: session
+#: policy and serving limits protect the instance, so one user must not
+#: retune them for themselves (a longer session or a bigger upload cap
+#: is exactly the abuse shape). They stay on the instance TOML, changed
+#: by the operator through the CLI ConfigStore path.
+INSTANCE_ONLY_SECTIONS = frozenset({"auth", "api"})
+
+_SECRET_MARKERS = ("api_key", "apikey", "token", "secret", "password",
+                   "credential", "private_key")
+
+
+def _reject_non_per_user_key(key: str) -> None:
+    """Per-user config never stores secrets and never retunes instance
+    operations (SPEC A68). Rejected loudly, before any lookup, so a
+    secret-shaped key cannot even probe the schema."""
+    lowered = key.lower()
+    if any(marker in lowered for marker in _SECRET_MARKERS):
+        raise ValueError(
+            f"config key {key!r} looks like a secret; secrets are "
+            "env-only and are never stored in per-user config"
+        )
+    section = key.partition(".")[0]
+    if section in INSTANCE_ONLY_SECTIONS:
+        raise ValueError(
+            f"config section {section!r} is instance-operational and "
+            "cannot be overridden per user; the operator changes it in "
+            "the instance config"
+        )
+
+
 def describe_key(key: str) -> str | None:
     """The documented description of a dotted config key, if it exists."""
     section, _, field_name = key.partition(".")
@@ -968,16 +1216,46 @@ def _render_toml_value(value) -> str:
 
 class ConfigStore:
     """The single write path for parameter changes — CLI or a confirmed chat
-    proposal. Every change is validated against the typed schema, written to
-    the TOML file, and recorded in config_history: versioned and reversible.
-    Nothing retunes a threshold silently."""
+    proposal. Every change is validated against the typed schema and
+    recorded in config_history: versioned and reversible. Nothing retunes
+    a threshold silently.
 
-    def __init__(self, path: Path, db):
+    Two layers (SPEC A68, BUG-032b): the instance TOML at `path` is the
+    defaults layer, written only by the operator/CLI path
+    (`per_user=False`, the historical behaviour). With `per_user=True`
+    (the served API and its chat), `current()` layers the calling
+    user's `user_config_overrides` rows (keyed by `db.user_pk`) over
+    the instance defaults, and `apply()` writes an override row for
+    that user only — never the TOML, never another user's config. No
+    override rows means the instance config exactly, byte-identical.
+    """
+
+    def __init__(self, path: Path, db, *, per_user: bool = False):
         self.path = Path(path)
         self.db = db
+        self.per_user = per_user
 
     def current(self) -> DriverDNAConfig:
-        return load_config(self.path)
+        instance = load_config(self.path)
+        if not self.per_user:
+            return instance
+        rows = self.db.conn.execute(
+            "SELECT key, value_json FROM user_config_overrides "
+            "WHERE owner_user_pk=?",
+            (self.db.user_pk,),
+        ).fetchall()
+        if not rows:
+            return instance
+        data = instance.model_dump()
+        for row in rows:
+            section, _, field_name = row["key"].partition(".")
+            if section not in data or field_name not in data[section]:
+                raise ValueError(
+                    f"stored config override {row['key']!r} is not a "
+                    "known config key; refusing to guess"
+                )
+            data[section][field_name] = json.loads(row["value_json"])
+        return DriverDNAConfig.model_validate(data)
 
     def get(self, key: str):
         snapshot = config_snapshot(self.current())
@@ -987,15 +1265,39 @@ class ConfigStore:
 
     def propose(self, key: str, new_value) -> dict:
         """Validate and stage a change WITHOUT applying it."""
+        if self.per_user:
+            _reject_non_per_user_key(key)
         old_value = self.get(key)  # raises on unknown key
         self._validated_data(key, new_value)  # raises on type-invalid value
         return {"key": key, "old_value": old_value, "new_value": new_value,
                 "description": describe_key(key)}
 
     def apply(self, proposal: dict, *, source: str, note: str | None = None) -> int:
-        """Write a staged proposal through: TOML + history row."""
-        data = self._validated_data(proposal["key"], proposal["new_value"])
-        self._write_toml(data)
+        """Write a staged proposal through, plus its history row.
+
+        Per-user: upsert this user's override row; the instance TOML
+        and every other user are untouched. Instance/CLI: rewrite the
+        TOML defaults, as before A68."""
+        if self.per_user:
+            _reject_non_per_user_key(proposal["key"])
+            self._validated_data(proposal["key"], proposal["new_value"])
+            with self.db.conn:
+                self.db.conn.execute(
+                    "INSERT INTO user_config_overrides "
+                    "(owner_user_pk, key, value_json, updated_at) "
+                    "VALUES (?, ?, ?, ?) "
+                    "ON CONFLICT (owner_user_pk, key) DO UPDATE SET "
+                    "value_json=excluded.value_json, "
+                    "updated_at=excluded.updated_at",
+                    (
+                        self.db.user_pk, proposal["key"],
+                        json.dumps(proposal["new_value"]),
+                        datetime.now(UTC).isoformat(),
+                    ),
+                )
+        else:
+            data = self._validated_data(proposal["key"], proposal["new_value"])
+            self._write_toml(data)
         return self.db.record_config_change(
             key=proposal["key"],
             old_value=str(proposal["old_value"]),

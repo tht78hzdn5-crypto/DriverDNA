@@ -7,7 +7,7 @@ from driverdna.coaching.ontology import (
     AlwaysEligible,
     DetectorGate,
     FindingGate,
-    MetricCVGate,
+    MetricDispersionGate,
     principles_for_fundamental,
 )
 from driverdna.metrics.detectors import run_detectors
@@ -62,9 +62,9 @@ def test_detector_gates_reference_the_techniques_own_detector():
             assert p.gate.detector in TECHNIQUES[p.technique].detectors, p.id
 
 
-def test_metric_cv_gates_reference_real_metrics_or_wildcard():
+def test_metric_dispersion_gates_reference_real_metrics_or_wildcard():
     for p in PRINCIPLES.values():
-        if isinstance(p.gate, MetricCVGate):
+        if isinstance(p.gate, MetricDispersionGate):
             assert p.gate.metric == "*" or p.gate.metric in METRIC_DEFS, p.id
 
 
@@ -113,12 +113,16 @@ def test_principles_for_fundamental():
         "cp.turn_in.one_commitment",
         "cp.coasting.always_working",
         "cp.rotation_efficiency.carry_the_middle",
+        "cp.steering_smoothness.smooth_hands",
     }
 
 
 def test_nine_seed_principles():
     # The seed set was nine at M7a. coach-onto-v5 (SPEC.md A57) grows the
-    # inventory by deliberate amendment — the entry-phase tranche — so
-    # the pin moves with it: this test asserts the ontology is exactly
-    # the reviewed set, and the reviewed set is now twelve.
-    assert len(PRINCIPLES) == 12
+    # inventory by deliberate amendment — the entry-phase tranche — and
+    # coach-onto-v8 (SPEC.md A60) grows it again — the steering/throttle
+    # tranche — and coach-onto-v9 (SPEC.md A62) grows it once more —
+    # the vehicle-management tranche — so the pin moves with it: this
+    # test asserts the ontology is exactly the reviewed set, and the
+    # reviewed set is now sixteen.
+    assert len(PRINCIPLES) == 16
