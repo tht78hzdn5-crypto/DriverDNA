@@ -180,7 +180,7 @@ def test_coachv7_versions():
     # Coach-v7 / chat-v6 bump; payload, tendency, scoring, ontology untouched.
     assert PROMPT_VERSION == "coach-v7"
     assert CHAT_PROMPT_VERSION == "chat-v6"
-    assert PAYLOAD_VERSION == 14
+    assert PAYLOAD_VERSION == 15
     assert TENDENCY_MODEL_VERSION == "tendency-v3"
 
 

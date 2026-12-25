@@ -75,6 +75,10 @@ class CohortSync:
     #: field's meaning is unverified, so this is the evidence for deciding
     #: whether skipping them is right, not a measurement of the driver.
     laps_pitlane: int = 0
+    #: Laps stored but excluded from analysis because their own trace
+    #: proved pit involvement (A66). Distinct from `laps_pitlane`: that
+    #: counts the undefined API boolean, this counts trace evidence.
+    laps_pitlane_excluded: int = 0
 
 
 def discover_cohorts(client: Garage61Client) -> list[dict[str, Any]]:
@@ -267,6 +271,13 @@ def sync_driver(
                         "offtrack": item.get("offtrack"),
                         "discontinuity": item.get("discontinuity"),
                         "pitlane": item.get("pitlane"),
+                        # Named in the spec beside `pitlane`, equally
+                        # undefined (docs/garage61-api.md). Recorded so a
+                        # real sync's stored metadata can settle which
+                        # field means what against the trace's own
+                        # pit_lane_samples flag (issue #103).
+                        "pitIn": item.get("pitIn"),
+                        "pitOut": item.get("pitOut"),
                     },
                 )
             )
@@ -280,6 +291,8 @@ def sync_driver(
             del lap
             if result.was_new:
                 summary.laps_new += 1
+                if result.excluded_pitlane:
+                    summary.laps_pitlane_excluded += 1
                 _progress({
                     "type": "lap", "car": c["car"], "track": c["track"],
                     "lap_index": summary.laps_new, "laps_new": summary.laps_new,

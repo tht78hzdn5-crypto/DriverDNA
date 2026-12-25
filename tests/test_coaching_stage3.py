@@ -110,7 +110,7 @@ def test_stage3_versions():
     assert PROMPT_VERSION == "coach-v7"
     assert CHAT_PROMPT_VERSION == "chat-v6"
     assert TENDENCY_MODEL_VERSION == "tendency-v3"
-    assert PAYLOAD_VERSION == 14
+    assert PAYLOAD_VERSION == 15
 
 
 # --- the one new instruction class ----------------------------------------------

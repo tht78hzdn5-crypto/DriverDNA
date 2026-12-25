@@ -1951,7 +1951,21 @@
     false,
     false
    ],
+   "lap_pitlane": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
    "n_laps": 11,
+   "n_pitlane_laps": 0,
    "n_sessions": 3,
    "track": "Spa-Francorchamps"
   },
@@ -1970,7 +1984,11 @@
    "lap_incomplete": [
     false
    ],
+   "lap_pitlane": [
+    false
+   ],
    "n_laps": 1,
+   "n_pitlane_laps": 0,
    "n_sessions": 0,
    "track": "Laguna Seca"
   }
@@ -2290,7 +2308,7 @@
   "taxonomy_version": "pyramid-v1"
  },
  "note": "cross-car claims are computed but never reported in v1",
- "payload_version": 14,
+ "payload_version": 15,
  "tendencies": {
   "era_size_laps": 500,
   "eras": [],

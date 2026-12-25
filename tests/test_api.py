@@ -255,7 +255,10 @@ def test_config_propose_stages_nothing_apply_writes(env):
     assert r.status_code == 200
     change = r.json()
     assert change["source"] == "ui" and change["new_value"] == "3"
-    assert load_config(env["config_path"]).detectors.max_corrections == 3
+    # A68: the served apply writes the caller's override, not the TOML.
+    assert env["client"].get("/api/config").json()[
+        "detectors.max_corrections"]["value"] == 3
+    assert load_config(env["config_path"]).detectors.max_corrections == 1
     history = env["client"].get("/api/config/history").json()
     assert any(h["change_pk"] == change["change_pk"] for h in history)
 
@@ -267,11 +270,13 @@ def test_config_apply_then_revert_from_ui(env):
         "/api/config/propose", json={"key": "gates.min_sessions", "new_value": original + 2}
     ).json()
     change = env["client"].post("/api/config/apply", json={"proposal": proposal}).json()
-    assert load_config(env["config_path"]).gates.min_sessions == original + 2
+    assert env["client"].get("/api/config").json()[
+        "gates.min_sessions"]["value"] == original + 2
 
     r = env["client"].post(f"/api/config/revert/{change['change_pk']}")
     assert r.status_code == 200
-    assert load_config(env["config_path"]).gates.min_sessions == original
+    assert env["client"].get("/api/config").json()[
+        "gates.min_sessions"]["value"] == original
     # The revert is itself an audited change, not an erasure.
     history = env["client"].get("/api/config/history").json()
     assert sum(1 for h in history if h["key"] == "gates.min_sessions") == 2

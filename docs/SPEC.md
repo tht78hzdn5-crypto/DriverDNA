@@ -3870,3 +3870,147 @@ Accepted at owner plan review; rationale recorded in the review:
   score exactly 100.0 and would let "100%" pass. Superseded tests are
   named in the PR description, per the amendment rule: the version
   pins (coach-v6 → v7, chat-v5 → v6) — all moved, not weakened.
+- **A65** (2026-12-24): **Google OAuth identity checks implemented (A53
+  defect closed, issue #102, BUG-060).** A53 recorded that Google sign-in
+  linked accounts by email with no `email_verified` check and no
+  `google_sub` column, though ACCOUNTS-SPEC specified the column. The
+  callback now rejects any token whose `email_verified` claim is not true
+  (tokeninfo's string `"true"` or a boolean) and any token without a
+  `sub`, before any account lookup. Identity resolves by `google_sub`
+  first (migration 021: nullable column, partial unique index), so an
+  email change at Google still lands on the same account and the stored
+  email is not re-keyed. An email match on an account with no stored sub
+  backfills it on first verified login; an email match on an account
+  linked to a different sub is rejected. No engine number, payload, or
+  version moves. Pinned by six tests in `tests/test_auth_api.py`
+  (unverified creates nothing, unverified links nothing, verified creates
+  with sub, first-login backfill, sub mismatch rejected, email change
+  same sub resolves same account).
+- **A66** (2026-12-24): **Trace-proven pit laps excluded from analysis
+  (issue #103, BUG-061).** The owner supplied two real pit laps (Okayama,
+  Mercedes-AMG GT4): an in-lap with a stop (PositionType counts 1:1616
+  from LapDistPct 0.881, 2:17061 from 0.977, 0:5791 stationary in the
+  box) and an out-lap (1:410 from 0.00003 to 0.0515). PositionType 1/2,
+  and stationary type 0, reliably mark pit involvement in the trace,
+  with location distinguishing in-lap from out-lap. The parser's
+  `pit_lane_samples` flag now also counts stationary type-0 samples
+  (moving type 0 is not evidence: a missing/malformed channel parses to
+  0). New config `sync.exclude_pitlane_trace_laps` defaults **on**: a
+  flagged lap is stored and countable (cohort payload `lap_pitlane` /
+  `n_pitlane_laps`, sync `laps_pitlane_excluded`, payload v15) but never
+  segmented or measured, so it cannot found or pollute a corner map,
+  cohort statistic, tendency, or score, and its duration never sets a
+  best lap or delta. Boundary: the API boolean `pitlane` remains
+  undefined, so `sync.skip_pitlane_laps` (skip before fetch) stays off
+  until a sync settles it against stored `pitIn`/`pitOut` and trace
+  flags; laps already measured before this amendment keep their
+  observations until a reprocess/purge path exists. No formula changes:
+  the evidence set changes, so scoring stays dm-v3 and tendency stays
+  v3; payload moves 14 → 15 for the new cohort fields. Pinned by
+  `tests/test_pitlane_exclusion.py` (in-lap, out-lap, stop, stationary
+  box, moving type-0, clean lap, config off, payload counts), red-checked
+  by disabling the exclusion default.
+- **A67** (2026-12-24): **Reference-founded corner maps are detectable
+  (issue #98, BUG-013b closed).** A34 prevents new reference founding and
+  `rebuild-map` (A22) recovers, but provenance was never recorded, so a
+  pre-A34 cohort kept stranger-built geometry with no way to know.
+  Detection is a dry-run rebuild: `driverdna rebuild-map --dry-run`
+  (omit `--car`/`--track` to scan every cohort the owner has) recomputes
+  each corner's centroid and canonical windows from self observations
+  only — the exact inputs a real rebuild uses — and diffs them against
+  the frozen map. Verdicts: `ok`; `suspect` when the centroid or any
+  window position differs beyond the new `identity.map_check_*`
+  tolerances (defaults 20 m, 0.005 of a lap), or a corner carries
+  reference observations and no self observation; `insufficient` below
+  `identity.map_check_min_self_observations` (default 2) self
+  observations. Read-only and owner-scoped; exits 1 on any suspect
+  cohort. Suspect means self laps cannot reproduce the frozen geometry —
+  reference founding is the known cause, an unrepresentative founding
+  self lap reads the same, and `rebuild-map` is the recovery either
+  way. No provenance column: detection must work on maps that predate
+  any provenance, and prevention (A34) already stops new cases, so a
+  column would record only what the check can already prove. No engine
+  number, payload, or version moves. Pinned by `tests/test_map_check.py`,
+  red-checked by disabling the tolerance comparisons.
+- **A68** (2026-12-24): **Per-user config (issue #99, BUG-032b closed;
+  the A53 design built).** Two layers: the instance TOML is the
+  defaults layer, written only by the operator/CLI ConfigStore path
+  (unchanged); the served API and its chat use a per-user store whose
+  `current()` layers the caller's `user_config_overrides` rows
+  (migration 022, keyed `(owner_user_pk, key)`, JSON values) over the
+  instance defaults, and whose `apply()`/`revert()` write only that
+  user's override row plus the existing owner-scoped `config_history`
+  audit row. No override rows means the instance config exactly —
+  single-user behaviour is byte-identical, pinned. `GET /api/config`
+  returns the caller's effective config and moves from
+  `INSTANCE_WIDE_TODAY` to `TENANT_SCOPED_READS` in the tenancy gate;
+  a config apply/revert invalidates only the caller's driver-payload
+  cache. Every served engine/coach/sync/chat read resolves the
+  caller's effective config; bare instance loads remain only for
+  instance operations (auth TTL, API limits, startup) and the
+  canonical reference config. **Carve-outs, stated plainly:**
+  `auth.*` and `api.*` are instance-operational (session policy,
+  serving limits) and reject per-user overrides — one user must not
+  lengthen their own session or raise their own upload cap; secret-
+  shaped keys (`api_key`, `token`, `secret`, `password`, …) reject
+  before lookup, secrets stay env-only. Unknown keys and
+  out-of-range values reject through the typed schema, as before.
+  **A53's mandatory mitigation ships with it:** every stored
+  measurement records `config_fingerprint` (SHA-256 of the canonical
+  effective-config snapshot) — on `corner_observations` (the root;
+  phase/metric/detector rows inherit via `obs_pk`), `driver_beliefs`,
+  and `driver_tendencies`. Pre-A68 rows carry NULL: unknown, never
+  guessed. **Reference carve-out per A53:** reference laps are
+  measured under the canonical instance config, never the importing
+  user's overrides, and their fingerprint is the canonical one; CLI
+  callers pass one config for both, which is pre-A68 behaviour
+  exactly. Rebuild-map re-derives windows/phase times only and does
+  not re-fingerprint observations. No formula, threshold default,
+  payload, or model version moves: numbers change only for a user who
+  changes their own config, and the fingerprint beside the number
+  says under what. Pinned by `tests/test_config_tenancy.py`
+  (cross-user read/write isolation, fallback identity, secret/
+  instance rejection, fingerprint isolation, canonical reference)
+  and the tenancy gate; red-checked by removing the owner filter.
+
+- **A69** (2026-12-24): **Tranche 2 line/geometry design + slice 1
+  measurement (issue #100).** Design in docs/LINE-GEOMETRY-DESIGN.md:
+  five candidates (corner context, apex phase fraction, landmark
+  placement vs comparison lap, entry/exit tradeoff, lateral offset
+  gated on a GPS noise study), three draft principles in ontology
+  shape, none activated. Lat/Lon exists in the trace, but no track
+  edges, centerline, or validated GPS precision, so track-out usage
+  and line-shape judgements are recorded as not measurable from
+  current data. Slice 1 implements measurement only in
+  `coaching/geometry.py` (`corner_contexts`, `apex_phase_fraction`,
+  `landmark_offset_pct`): pure functions, insufficient data as None,
+  no thresholds, nothing driver-facing reads them. No existing
+  number, payload, ontology, scoring, or tendency version moves.
+  Follow-ups filed as issues #115-#119 (windows/context gaps, stored
+  metrics with corpus validation, context-scoped gates, GPS study,
+  entry/exit speeds); each activation needs its own amendment.
+  Pinned by `tests/test_line_geometry.py` (synthetic shapes plus
+  fixture-lap partition/fraction invariants), red first.
+
+- **A70** (2026-12-24): **Retrospective period analysis design + slice 1
+  measurement (issue #101).** Design in docs/RETROSPECTIVE-DESIGN.md:
+  period definitions (calendar half-open ranges implemented; era,
+  session-count, and user-marked-event boundaries designed), comparison
+  metrics from stored rows (detector rates, metric medians,
+  min-speed by corner class; beliefs/tendencies/loss-by-class deferred
+  to F3), confounders surfaced beside every delta (cohort mix shift as
+  total variation distance, config fingerprint change/unknown per A68,
+  pit-flagged exclusion counts per A66; model-version and suspect-map
+  surfacing designed for the read path), and no causation claims — a
+  delta is a fact about two samples. Slice 1 implements measurement
+  only in `coaching/retrospective.py`: pure period aggregates and
+  deltas over stored-row-shaped records, insufficient evidence as an
+  explicit insufficient result with a named reason, `min_laps` taken
+  from the caller so no threshold is invented. No DB read path, no
+  existing number, payload, ontology, scoring, or tendency version
+  moves. Follow-ups filed as issues #121-#124 (read path + period
+  definitions, config gates with corpus validation, belief/tendency/
+  loss views, driver-facing surface); each activation needs its own
+  amendment. Pinned by `tests/test_retrospective.py` (synthetic rows:
+  half-open assignment, pit exclusion counted, rates/medians/mix,
+  confounder surfacing, below-gate insufficiency), red first.

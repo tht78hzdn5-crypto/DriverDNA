@@ -223,6 +223,13 @@ def _v5_database_with_inline_blobs(db_path: Path) -> list[int]:
     raw.execute("DROP TABLE IF EXISTS tendency_eras")
     raw.execute("DROP TABLE IF EXISTS tendency_era_laps")
     raw.execute("DROP TABLE IF EXISTS driver_tendencies")
+    # 022 (A68): same rewind for the per-user config table and the
+    # fingerprint columns, or reopening re-applies 022 onto objects
+    # that already exist. driver_tendencies is dropped above, taking
+    # its fingerprint column with it.
+    raw.execute("DROP TABLE IF EXISTS user_config_overrides")
+    raw.execute("ALTER TABLE corner_observations DROP COLUMN config_fingerprint")
+    raw.execute("ALTER TABLE driver_beliefs DROP COLUMN config_fingerprint")
     try:
         raw.execute("ALTER TABLE laps DROP COLUMN owner_user_pk")
     except sqlite3.OperationalError:

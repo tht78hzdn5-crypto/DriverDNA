@@ -12,7 +12,14 @@ import pytest
 
 from conftest import requires_postgres
 from driverdna.db import Database
-from driverdna.migrate import IDENTITY_COLUMNS, TABLES, checksum, compare, copy_store
+from driverdna.migrate import (
+    IDENTITY_COLUMNS,
+    TABLES,
+    _resync_sequences,
+    checksum,
+    compare,
+    copy_store,
+)
 from synth import run_synthetic_lap, track_lap, warp_time
 
 COHORT = {"driver": "owner", "car": "TestCar", "track": "SynthRing"}
@@ -30,6 +37,14 @@ def _populate(db) -> None:
         session_id="s1", bundle_version=1, role="driver", content="why?",
         evidence_cited=["obs:1"],
     )
+    # Composite-PK table (A68): copied, but it has no identity sequence.
+    db.conn.execute(
+        """INSERT INTO user_config_overrides
+               (owner_user_pk, key, value_json, updated_at)
+           VALUES (?, 'test.override', 'true', '2026-12-24T00:00:00')""",
+        (db.user_pk,),
+    )
+    db.conn.commit()
 
 
 def test_copy_preserves_contents_between_sqlite_stores(tmp_path):
@@ -131,6 +146,38 @@ def test_incident_sample_indices_are_stored_as_integers(tmp_path):
         ).fetchone()
         for col in ("span_start", "span_end", "onset"):
             assert isinstance(row[col], int), f"{col} is {type(row[col]).__name__}"
+
+
+def test_resync_sequences_only_touch_single_surrogate_keys():
+    """BUG-062: `user_config_overrides` has a composite PK
+    (owner_user_pk, key) and no identity sequence. Listing it in
+    IDENTITY_COLUMNS made the Postgres resync generate
+    `MAX(owner_user_pk, key)` — SQLite's scalar max() — which Postgres
+    rejects (`function max(integer, text) does not exist`), failing every
+    store copy to Postgres. Composite-PK tables belong in the copy list
+    and the read order, never in the sequence resync. Pinned here at the
+    generated-SQL level because local Postgres may be absent; the CI
+    Postgres leg is the executing receipt."""
+    statements: list[str] = []
+
+    class _Conn:
+        def execute(self, sql, params=()):
+            statements.append(sql)
+
+    class _Dialect:
+        name = "postgres"
+
+    class _Db:
+        dialect = _Dialect()
+        conn = _Conn()
+
+    _resync_sequences(_Db())
+
+    assert "user_config_overrides" in TABLES
+    assert all("user_config_overrides" not in s for s in statements)
+    for table, pk in IDENTITY_COLUMNS.items():
+        assert "," not in pk, f"{table}: identity column {pk!r} is not single"
+    assert len(statements) == len(IDENTITY_COLUMNS)
 
 
 # --- across backends -------------------------------------------------------

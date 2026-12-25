@@ -1,6 +1,216 @@
 # DriverDNA - Status & Decision Log
 
-**Snapshot date: 2026-10-30 (Stage 2 tendency persistence, SPEC.md A59, PR pending — unmerged).**
+**Snapshot date: 2026-12-25 (Pyodide spike harness, issue #107 step 2).**
+
+- **What changed:** `spike/pyodide/` measurement harness, isolated from
+  the package: shared `payload.py` (parse -> segment -> metrics ->
+  detectors over the 12 fixture laps, 168 corners, SHA-256 checksum),
+  browser page timing cold start and cohort run on Ben's iPhone,
+  desktop reference in `expected.json` (checksum `1eea5e5d…`, desktop
+  run 2.6 s). Only import blocker on the analysis path is pydantic via
+  `config.py`: harness tries real pydantic via micropip, falls back to
+  a listed minimal stub; both produce the identical desktop checksum.
+  Awaiting on-device measurement against #107 kill criteria (cold
+  start ~5 s, cohort ~60 s, any numeric difference).
+---
+**Snapshot date: 2026-12-25 (SciPy removal, issue #107 spike step 1).**
+
+- **What changed:** the engine's only two scipy uses — `savgol_filter`
+  (signals.smooth) and `find_peaks` (corner apex detection) — are now
+  numpy implementations in `driverdna.signals`, matching scipy's
+  mode="interp" edges, plateau midpoints, distance-before-prominence
+  evaluation order, and equal-height tie order. scipy moved from runtime
+  dependencies to the dev extra as the equivalence-test oracle
+  (`tests/test_signal_equivalence.py`: synthetic + every fixture lap,
+  savgol atol 1e-9/rtol 1e-11, find_peaks indices exact). Artifact
+  freshness byte-identical; no engine numbers moved, no SPEC amendment.
+  Remaining #107 spike steps: Pyodide shell, on-device measurement.
+---
+
+**Snapshot date: 2026-12-24 (Retrospective period analysis design, issue #101 / A70).**
+
+- **What changed:** design doc `docs/RETROSPECTIVE-DESIGN.md` plus
+  slice 1 measurement only (`coaching/retrospective.py`: calendar
+  period aggregates, detector rates, metric medians, min-speed by
+  corner class, deltas with confounders surfaced — cohort mix shift,
+  config fingerprint change/unknown, pit-flagged counts; insufficient
+  evidence explicit, no invented threshold). No causation claims; no
+  DB read path, payload, ontology, scoring, or tendency change.
+  Follow-ups #121-#124 filed. Pinned by `tests/test_retrospective.py`,
+  red first.
+---
+
+**Snapshot date: 2026-12-24 (Tranche 2 line/geometry design, issue #100 / A69).**
+
+- **What changed:** design doc `docs/LINE-GEOMETRY-DESIGN.md` plus
+  slice 1 measurement only (`coaching/geometry.py`: corner context
+  gaps/rank, apex phase fraction, landmark offsets; insufficient
+  data as None; no thresholds). No principle activated; no payload,
+  ontology, scoring, or tendency change. Track-out/line-shape
+  judgements recorded not measurable (no edges/centerline, GPS
+  precision unvalidated). Follow-ups #115-#119 filed. Pinned by
+  `tests/test_line_geometry.py`, red first.
+---
+
+**Snapshot date: 2026-12-24 (BUG-062 store-copy Postgres fix, PR #114).**
+
+- **What changed:** `user_config_overrides` (composite PK, no identity
+  sequence) removed from `migrate.IDENTITY_COLUMNS`; it stays in the
+  copy list and read order. The composite entry generated SQLite
+  scalar `MAX(owner_user_pk, key)` in the Postgres sequence resync,
+  failing every store copy to Postgres in CI. Pinned by a
+  generated-SQL test in `tests/test_store_copy.py`, red first; CI
+  Postgres leg is the executing receipt.
+
+---
+**Snapshot date: 2026-12-24 (per-user config, issue #99 / BUG-032b / A68).**
+
+- **What changed:** config is per-user on the served path. Instance
+  TOML remains defaults (operator/CLI writes it, unchanged); each
+  user's overrides (`user_config_overrides`, migration 022) layer over
+  it, and served apply/revert touches only the caller's row plus the
+  owner-scoped history. No overrides = instance config byte-identical.
+  `/api/config` is tenant-scoped in the tenancy gate. A53's mandatory
+  mitigation shipped: `config_fingerprint` on observations, beliefs,
+  and tendencies (pre-A68 NULL = unknown); reference laps measure
+  under the canonical instance config. `auth.*`/`api.*` reject
+  per-user overrides; secret-shaped keys reject. No formula, default,
+  payload, or model version moves. Pinned by
+  `tests/test_config_tenancy.py` + `tests/test_tenancy.py`, red-checked
+  by removing the owner filter.
+
+---
+**Snapshot date: 2026-12-24 (reference-founded map detection, issue #98 / BUG-013b / A67).**
+
+- **What changed:** `driverdna rebuild-map --dry-run` detects cohorts
+  whose frozen corner geometry self laps cannot reproduce (dry-run
+  self-only recompute of centroids/windows, diffed beyond
+  `identity.map_check_*` tolerances; reference-only corners suspect;
+  too few self laps insufficient). Omit --car/--track to scan every
+  cohort; read-only, owner-scoped, exits 1 on any suspect. Recovery
+  remains a real `rebuild-map` run. Pinned by `tests/test_map_check.py`,
+  red-checked.
+
+---
+**Snapshot date: 2026-12-24 (trace-proven pit laps excluded, issue #103 / BUG-061 / A66).**
+
+- **What changed:** owner-supplied Okayama GT4 in/out laps settled the
+  trace semantics (PositionType 1/2, stationary 0 in the box). Flagged
+  laps are now stored and countable but excluded from corner maps,
+  observations, tendencies, scoring, and best-lap math by default
+  (`sync.exclude_pitlane_trace_laps`, payload v15). The API boolean
+  `pitlane` remains undefined, so skip-before-fetch stays off; laps
+  measured before A66 keep their observations pending a reprocess path.
+  Pinned by `tests/test_pitlane_exclusion.py`, red-checked.
+
+---
+
+**Snapshot date: 2026-12-24 (pit-lane evidence capture, issue #103 / BUG-061).**
+
+- **What changed:** the `pitlane` field's semantics remain unverified —
+  repo evidence and public Garage61 docs checked 2026-12-24 define
+  neither `pitlane` nor `pitIn`/`pitOut` — so `skip_pitlane_laps` stays
+  off and no lap is dropped on a guess. Instead the settling evidence is
+  now captured automatically: the parser raises `pit_lane_samples`
+  (PositionType 1/2 counts + first/last LapDistPct) on every ingest path,
+  CSV included, and sync records `pitIn`/`pitOut` in `api_lap_metadata`.
+  One real sync with a known pit lap settles the default. Number-neutral:
+  no fixture carries PositionType 1/2, no measurement moves. Receipt:
+  `pytest tests/test_parser.py tests/test_garage61_sync.py` 106 passed,
+  0 skipped; new tests red-checked before implementation.
+
+---
+
+**Snapshot date: 2026-12-24 (Google OAuth identity checks, issue #102).**
+
+- **What changed:** the A53-recorded Google OAuth defect (BUG-060) is
+  fixed per SPEC A65. The callback rejects unverified emails and tokens
+  without a `sub` before any lookup; migration 021 adds nullable
+  `users.google_sub` with a partial unique index; identity resolves by
+  sub first, first verified login backfills pre-existing accounts, and an
+  email linked to a different sub is rejected. Six new pin tests in
+  `tests/test_auth_api.py`, written red first. Local receipt:
+  `pytest tests/test_auth_api.py tests/test_auth.py tests/test_tenancy.py`
+  74 passed, 0 skipped (SQLite); `tests/test_db.py tests/test_dialect.py`
+  29 passed, 7 skipped (no local Postgres — CI covers that leg).
+
+---
+
+**Snapshot date: 2026-12-24 (BUG-056 census pin tests written, issue #104).**
+
+- **What changed:** the two pin tests BUG-056's entry had claimed since
+  Aug 2026 now exist under their original names.
+  `test_suppression_uses_precomputed_rollups` (tests/test_census.py) pins
+  `_skip_driver_model=True` on every cohort payload, one
+  `compute_all_beliefs` per census, and no `build_driver_payload` recursion
+  when rollups are precomputed. `test_trend_uses_prebuilt_caches`
+  (tests/test_scoring.py) pins exactly three `_CohortCache` builds with
+  per-cohort tables fetched once per cache. Each was red-checked by
+  temporarily bypassing its half of the fix (skip flag off; caches not
+  threaded: detector fetches 3→12, metric fetches 3→19) and restored.
+  Tests and docs only: no engine, threshold, or fixture change.
+
+---
+
+**Snapshot date: 2026-12-24 (coaching fundamentals extended, chapters 13-16).**
+
+- **What changed:** `docs/COACHING.md` racing-school fundamentals section
+  extended with owner-supplied paraphrase summaries of chapters 13-15
+  (tire load sensitivity and slip peaks, load-transfer totals versus
+  springs/bars/dampers, consistency before setup changes, fundamentals
+  carrying across cars) and the braking/throttle telemetry reference
+  (ten candidate indicators with reading rules, recorded as proposed and
+  unvalidated, not engine numbers). Chapter 16 career material and
+  appendix contacts skipped as not coaching language. Docs only: no
+  ontology, engine, config, or test change.
+
+---
+
+**Snapshot date: 2026-12-23 (bug-log consolidation; issues and project cleanup).**
+
+- **What changed:** `docs/BUG-LOG.md` consolidated and verified against
+  main. Mojibake (double-encoded UTF-8, 214 lines) repaired; duplicate IDs
+  resolved — the Garage61 sync OOM entry renumbered BUG-037 → BUG-055 and
+  the census N² entry BUG-038 → BUG-056, since BUG-037/BUG-038 already
+  belonged to the earlier-discovered Google OAuth CSRF and chat-session
+  ownership entries; references in tests and this file corrected to match.
+  BUG-057 (Hockenheim corner map, issue #95) filed as open; two
+  fixed-but-unfiled defects backfilled as BUG-058 (password-reset minimum
+  length, PR #61) and BUG-059 (dependency advisories, PR #68/#97). Stale
+  in-entry claims corrected: BUG-056's named pin tests never existed (fix
+  unpinned, issue #104), BUG-046's unmerged-PR-#54 note removed (merged;
+  payload v13). An index table now heads the log.
+- **Verified counts:** 60 bug-log entries — 3 open/mitigated (BUG-057 open;
+  BUG-032 and BUG-013b mitigated with open parts), 57 fixed/closed
+  (including BUG-019 closed-premise-falsified and BUG-018
+  closed-undiagnosed).
+- **Issues filed:** #98 (BUG-013b detection), #99 (BUG-032b per-user
+  config), #100 (Tranche 2), #101 (retrospective), #102 (OAuth
+  email_verified/google_sub), #103 (pit-lane laps), #104 (census pin
+  tests). Open bug-log entries link their issue.
+- **Project cleanup:** 5 project items marked Done; Tranche 2 (#100) and
+  the retrospective (#101) filed as Todo issues; issue #4 closed.
+
+---
+
+**Snapshot date: 2026-12-23 (npm audit advisories cleared in the UI toolchain).**
+
+- **What shipped:** lockfile-only updates within existing `ui/package.json`
+  ranges, clearing the 6 advisory npm vulnerabilities (2 critical) that
+  appeared after the 2026-11-06 main head: vite 8.3.5 → 8.4.5,
+  cross-spawn 7.0.6 → 7.1.2, minimatch 10.2.6 → 11.0.22,
+  semver 6.3.1 → 6.3.2, eslint 10.13.0 → 10.17.0. The same audit job's
+  pip-audit half flagged opentelemetry-api 1.45.1 (CVE-2026-126360);
+  `uv.lock` moves it to 1.46.2. SPA bundle rebuilt.
+  No `package.json` range change, no engine or scoring change.
+- **Verified counts (local, this host):** `npm run lint` → 0 errors,
+  8 warnings; `npm test` → 34 passed (5 files); `npm run build` clean.
+  The npm audit endpoint is policy-blocked on this host, so the audit
+  receipt is CI's advisory audit job on the PR.
+
+---
+
+**Snapshot date: 2026-10-30 (Stage 2 tendency persistence, SPEC.md A59, PR pending — unmerged).** *(Superseded 2026-12-23: the Stage 2 code merged in PR #77; the "PR pending — unmerged" framing below is history, not current state.)*
 
 - **What shipped:** fixed eras (per-driver lap blocks, default 500, never
   re-cut, frozen summaries on close) replacing A36's re-cut buckets;
@@ -200,7 +410,7 @@
   register does, a permanent lockout (BUG-034); all pre-A32 rows owned by a
   seeded account with a `'placeholder'` hash no password can match (BUG-035);
   and the tenancy test gate ACCOUNTS-SPEC specified never being written
-  (BUG-036). BUG-037/035 backfill the two `e196c2d` security fixes that merged
+  (BUG-036). BUG-037/038 backfill the two `e196c2d` security fixes that merged
   without entries.
 - **Not a hole, but pinned too high:** the blob store is shared rather than
   per-user (`blobs.py:114-125`). No leak is reachable — `lap_pk` is globally
