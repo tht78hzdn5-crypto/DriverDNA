@@ -3972,3 +3972,22 @@ Accepted at owner plan review; rationale recorded in the review:
   (cross-user read/write isolation, fallback identity, secret/
   instance rejection, fingerprint isolation, canonical reference)
   and the tenancy gate; red-checked by removing the owner filter.
+
+- **A69** (2026-12-24): **Tranche 2 line/geometry design + slice 1
+  measurement (issue #100).** Design in docs/LINE-GEOMETRY-DESIGN.md:
+  five candidates (corner context, apex phase fraction, landmark
+  placement vs comparison lap, entry/exit tradeoff, lateral offset
+  gated on a GPS noise study), three draft principles in ontology
+  shape, none activated. Lat/Lon exists in the trace, but no track
+  edges, centerline, or validated GPS precision, so track-out usage
+  and line-shape judgements are recorded as not measurable from
+  current data. Slice 1 implements measurement only in
+  `coaching/geometry.py` (`corner_contexts`, `apex_phase_fraction`,
+  `landmark_offset_pct`): pure functions, insufficient data as None,
+  no thresholds, nothing driver-facing reads them. No existing
+  number, payload, ontology, scoring, or tendency version moves.
+  Follow-ups filed as issues #115-#119 (windows/context gaps, stored
+  metrics with corpus validation, context-scoped gates, GPS study,
+  entry/exit speeds); each activation needs its own amendment.
+  Pinned by `tests/test_line_geometry.py` (synthetic shapes plus
+  fixture-lap partition/fraction invariants), red first.

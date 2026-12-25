@@ -755,6 +755,11 @@ not an isolated practice routine.
   give up the less important corner to set up the one that leads onto the
   straight. The longer the gap between them, the less is given up.
 
+Tranche 2 design for turning this language into measured principles
+(corner context, apex placement, corner prioritization) is in
+docs/LINE-GEOMETRY-DESIGN.md (SPEC A69, issue #100). Nothing there is
+activated coaching until its principle and trigger validate.
+
 ### Four blocks of corner entry
 
 Entry decomposes into throttle-to-brake transition, straight-line

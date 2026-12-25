@@ -1,5 +1,17 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-24 (Tranche 2 line/geometry design, issue #100 / A69).**
+
+- **What changed:** design doc `docs/LINE-GEOMETRY-DESIGN.md` plus
+  slice 1 measurement only (`coaching/geometry.py`: corner context
+  gaps/rank, apex phase fraction, landmark offsets; insufficient
+  data as None; no thresholds). No principle activated; no payload,
+  ontology, scoring, or tendency change. Track-out/line-shape
+  judgements recorded not measurable (no edges/centerline, GPS
+  precision unvalidated). Follow-ups #115-#119 filed. Pinned by
+  `tests/test_line_geometry.py`, red first.
+---
+
 **Snapshot date: 2026-12-24 (BUG-062 store-copy Postgres fix, PR #114).**
 
 - **What changed:** `user_config_overrides` (composite PK, no identity
