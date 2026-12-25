@@ -1,5 +1,17 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-24 (reference-founded map detection, issue #98 / BUG-013b / A67).**
+
+- **What changed:** `driverdna rebuild-map --dry-run` detects cohorts
+  whose frozen corner geometry self laps cannot reproduce (dry-run
+  self-only recompute of centroids/windows, diffed beyond
+  `identity.map_check_*` tolerances; reference-only corners suspect;
+  too few self laps insufficient). Omit --car/--track to scan every
+  cohort; read-only, owner-scoped, exits 1 on any suspect. Recovery
+  remains a real `rebuild-map` run. Pinned by `tests/test_map_check.py`,
+  red-checked.
+
+---
 **Snapshot date: 2026-12-24 (trace-proven pit laps excluded, issue #103 / BUG-061 / A66).**
 
 - **What changed:** owner-supplied Okayama GT4 in/out laps settled the

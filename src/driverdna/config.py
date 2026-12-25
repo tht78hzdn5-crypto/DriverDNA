@@ -131,6 +131,26 @@ class IdentityConfig(_Section):
         "this many laps before it is admitted to the frozen map (admission "
         "is explicit and surfaced, never silent).",
     )
+    map_check_min_self_observations: int = Field(
+        default=2,
+        description="Reference-founded-map detection (BUG-013b): a corner "
+        "needs at least this many self observations before its frozen "
+        "geometry can be judged against self-only recomputation; below it "
+        "the verdict is insufficient data, never a guess.",
+    )
+    map_check_centroid_tolerance_m: float = Field(
+        default=20.0,
+        description="Reference-founded-map detection (BUG-013b): a corner is "
+        "suspect when the median self apex sits more than this many meters "
+        "from the frozen centroid — geometry self laps cannot reproduce.",
+    )
+    map_check_window_tolerance: float = Field(
+        default=0.005,
+        description="Reference-founded-map detection (BUG-013b): a corner is "
+        "suspect when any canonical phase-window position differs from the "
+        "self-only recomputation by more than this fraction of a lap "
+        "(circular).",
+    )
 
 
 class ClassificationConfig(_Section):

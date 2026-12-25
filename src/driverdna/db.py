@@ -1384,6 +1384,38 @@ class Database:
                 (lat, lon, lap_dist, corner_pk),
             )
 
+    def corner_observation_role_counts(
+        self, corner_pk: int
+    ) -> tuple[int, int]:
+        """(self, reference) observation counts for one corner, owner-scoped
+        through the map. Detection input for BUG-013b: a corner with
+        reference observations and no self observations is geometry the
+        driver never produced."""
+        row = self.conn.execute(
+            """SELECT
+                 SUM(CASE WHEN l.role='self' THEN 1 ELSE 0 END) AS n_self,
+                 SUM(CASE WHEN l.role='reference' THEN 1 ELSE 0 END) AS n_ref
+               FROM corner_observations o
+               JOIN corners c ON c.corner_pk = o.corner_pk
+               JOIN corner_maps m ON m.map_pk = c.map_pk
+               JOIN laps l ON l.lap_pk = o.lap_pk
+               WHERE o.corner_pk=? AND m.owner_user_pk=?""",
+            (corner_pk, self.user_pk),
+        ).fetchone()
+        return int(row["n_self"] or 0), int(row["n_ref"] or 0)
+
+    def corner_map_cohorts(self) -> list[tuple[str, str]]:
+        """Every (car, track) cohort with a frozen map for this owner,
+        sorted — the scan list for reference-founded-map detection."""
+        return [
+            (r["car"], r["track"])
+            for r in self.conn.execute(
+                """SELECT car, track FROM corner_maps
+                   WHERE owner_user_pk=? ORDER BY car, track""",
+                (self.user_pk,),
+            )
+        ]
+
     def observations_of_corner(self, corner_pk: int) -> list[tuple[int, int]]:
         """(obs_pk, lap_pk) for every observation assigned to this corner."""
         rows = self.conn.execute(

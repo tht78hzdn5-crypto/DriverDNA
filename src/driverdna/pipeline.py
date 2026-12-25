@@ -478,6 +478,150 @@ def rebuild_cohort_map(
     )
 
 
+# --- map check: detect a reference-founded map (BUG-013b, issue #98) ------
+
+
+@dataclass
+class CornerMapCheck:
+    corner_id: str
+    verdict: str  # "ok" | "suspect" | "insufficient"
+    n_self_observations: int
+    n_reference_observations: int
+    centroid_shift_m: float | None  # stored vs self-only median apex
+    window_shift: float | None  # max circular window-position difference
+    reasons: list[str] = field(default_factory=list)
+
+
+@dataclass
+class CohortMapCheck:
+    car: str
+    track: str
+    verdict: str  # worst corner verdict: suspect > insufficient > ok
+    corners: list[CornerMapCheck] = field(default_factory=list)
+
+
+def _circular_diff(a: float, b: float) -> float:
+    d = abs(a - b) % 1.0
+    return min(d, 1.0 - d)
+
+
+def check_cohort_map(
+    db: Database, *, car: str, track: str, config: DriverDNAConfig
+) -> CohortMapCheck | None:
+    """Read-only detection of a reference-founded corner map (BUG-013b).
+
+    Provenance was never recorded, so detection is a dry-run rebuild: each
+    corner's centroid and canonical windows are recomputed from SELF
+    observations only — the exact inputs `rebuild_cohort_map` would use —
+    and diffed against the frozen map. A corner self laps cannot reproduce
+    beyond the configured tolerances is `suspect` (founded or shifted by a
+    reference lap before A34, or founded on an unrepresentative self lap;
+    either way `rebuild-map` is the recovery). A corner with reference
+    observations and no self observations is suspect outright. Too few self
+    observations to judge is `insufficient`, never a guess.
+
+    Writes nothing. Returns None when the cohort has no map.
+    """
+    loaded = db.load_corner_map(car=car, track=track)
+    if loaded is None:
+        return None
+    map_pk, corner_map = loaded
+    stored_windows = db.load_corner_windows(map_pk)
+    cfg = config.identity
+    corners: list[CornerMapCheck] = []
+    for identity in corner_map.corners:
+        corner_pk = db.corner_pk(map_pk, identity.corner_id)
+        n_self, n_ref = db.corner_observation_role_counts(corner_pk)
+        reasons: list[str] = []
+        centroid_shift: float | None = None
+        window_shift: float | None = None
+
+        if n_self == 0 and n_ref > 0:
+            verdict = "suspect"
+            reasons.append(
+                f"{n_ref} reference observation(s), no self observation: "
+                "geometry the driver never produced"
+            )
+        elif n_self < cfg.map_check_min_self_observations:
+            verdict = "insufficient"
+            reasons.append(
+                f"{n_self} self observation(s), below the "
+                f"{cfg.map_check_min_self_observations} needed to judge"
+            )
+        else:
+            verdict = "ok"
+            apexes = db.corner_apex_positions(corner_pk)
+            if apexes:
+                new_lat = float(np.nanmedian([a[0] for a in apexes]))
+                new_lon = float(np.nanmedian([a[1] for a in apexes]))
+                if _gps_ok(identity.lat, identity.lon) and _gps_ok(
+                    new_lat, new_lon
+                ):
+                    centroid_shift = _meters(
+                        identity.lat, identity.lon, new_lat, new_lon
+                    )
+                    if centroid_shift > cfg.map_check_centroid_tolerance_m:
+                        verdict = "suspect"
+                        reasons.append(
+                            f"centroid {centroid_shift:.1f} m from the median "
+                            f"self apex (tolerance "
+                            f"{cfg.map_check_centroid_tolerance_m:.1f} m)"
+                        )
+            new_windows = derive_windows(db.observation_positions(corner_pk))
+            old = stored_windows.get(identity.corner_id, {})
+            if new_windows is not None and old:
+                diffs = []
+                for key in ("entry_start", "turn_in", "apex", "exit_end"):
+                    old_pos = old.get(key)
+                    new_pos = getattr(new_windows, key)
+                    if old_pos is not None and new_pos is not None:
+                        diffs.append(_circular_diff(old_pos, new_pos))
+                if diffs:
+                    window_shift = max(diffs)
+                    if window_shift > cfg.map_check_window_tolerance:
+                        verdict = "suspect"
+                        reasons.append(
+                            f"phase window {window_shift:.4f} of a lap from "
+                            f"the self-only recomputation (tolerance "
+                            f"{cfg.map_check_window_tolerance:.4f})"
+                        )
+        corners.append(
+            CornerMapCheck(
+                corner_id=identity.corner_id,
+                verdict=verdict,
+                n_self_observations=n_self,
+                n_reference_observations=n_ref,
+                centroid_shift_m=centroid_shift,
+                window_shift=window_shift,
+                reasons=reasons,
+            )
+        )
+    verdicts = {c.verdict for c in corners}
+    cohort_verdict = (
+        "suspect"
+        if "suspect" in verdicts
+        else "insufficient"
+        if "insufficient" in verdicts or not corners
+        else "ok"
+    )
+    return CohortMapCheck(
+        car=car, track=track, verdict=cohort_verdict, corners=corners
+    )
+
+
+def check_all_cohort_maps(
+    db: Database, *, config: DriverDNAConfig
+) -> list[CohortMapCheck]:
+    """`check_cohort_map` over every cohort the owner has a map for,
+    sorted by (car, track). Read-only."""
+    results = []
+    for car, track in db.corner_map_cohorts():
+        result = check_cohort_map(db, car=car, track=track, config=config)
+        if result is not None:
+            results.append(result)
+    return results
+
+
 @dataclass
 class BackfillResult:
     """Outcome of `backfill_blobs`, all lap-pk / path lists deterministic."""
