@@ -208,3 +208,14 @@ def test_missing_api_key_raises_before_any_import(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     with pytest.raises(RuntimeError, match="GEMINI_API_KEY"):
         GeminiChatProvider("gemini-3.5-flash")
+
+
+def test_client_pins_v1beta_api_version(monkeypatch):
+    """google-genai 3.x flips the Developer API default v1beta -> v1.
+    The pin keeps behavior unchanged until v1 gets a live smoke test."""
+    from google import genai
+
+    captured = {}
+    monkeypatch.setattr(genai, "Client", lambda **kw: captured.update(kw))
+    GeminiChatProvider("gemini-3.6-flash", api_key="fake-key-for-tests")
+    assert captured["http_options"].api_version == "v1beta"

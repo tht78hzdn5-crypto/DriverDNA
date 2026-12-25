@@ -168,7 +168,14 @@ class GeminiCoachProvider:
             )
         from google import genai  # lazy: only a live coach run needs the SDK
 
-        self._client = genai.Client(api_key=api_key)  # None -> reads GEMINI_API_KEY itself
+        # Pin v1beta explicitly: google-genai 3.x flips the Developer API
+        # default to v1, where -latest/-preview model IDs and some features
+        # are unavailable. Behavior stays as-is; moving to v1 is a deliberate
+        # change with a live smoke test, not a dependency-bump side effect.
+        self._client = genai.Client(
+            api_key=api_key,
+            http_options=genai.types.HttpOptions(api_version="v1beta"),
+        )  # api_key=None -> reads GEMINI_API_KEY itself
         self._model = model
         self._max_tokens = max_tokens
 

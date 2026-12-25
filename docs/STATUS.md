@@ -1,5 +1,15 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-25 (Dependabot sweep companions).**
+
+- **What changed:** CI Node 20 -> 22 in all four jobs (Vitest 5 requires
+  Node >=22.12); Gemini coach/chat clients pin
+  `HttpOptions(api_version="v1beta")` so the google-genai 3.x default
+  flip to v1 does not ride in on a dependency bump. Moving to v1 needs
+  a live smoke test (coach completion + chat tool round-trip) as its
+  own change. Pins covered by tests in both Gemini provider test files.
+---
+
 **Snapshot date: 2026-12-25 (Pyodide spike harness, issue #107 step 2).**
 
 - **What changed:** `spike/pyodide/` measurement harness, isolated from
