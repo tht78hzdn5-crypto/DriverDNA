@@ -3932,3 +3932,43 @@ Accepted at owner plan review; rationale recorded in the review:
   column would record only what the check can already prove. No engine
   number, payload, or version moves. Pinned by `tests/test_map_check.py`,
   red-checked by disabling the tolerance comparisons.
+- **A68** (2026-12-24): **Per-user config (issue #99, BUG-032b closed;
+  the A53 design built).** Two layers: the instance TOML is the
+  defaults layer, written only by the operator/CLI ConfigStore path
+  (unchanged); the served API and its chat use a per-user store whose
+  `current()` layers the caller's `user_config_overrides` rows
+  (migration 022, keyed `(owner_user_pk, key)`, JSON values) over the
+  instance defaults, and whose `apply()`/`revert()` write only that
+  user's override row plus the existing owner-scoped `config_history`
+  audit row. No override rows means the instance config exactly —
+  single-user behaviour is byte-identical, pinned. `GET /api/config`
+  returns the caller's effective config and moves from
+  `INSTANCE_WIDE_TODAY` to `TENANT_SCOPED_READS` in the tenancy gate;
+  a config apply/revert invalidates only the caller's driver-payload
+  cache. Every served engine/coach/sync/chat read resolves the
+  caller's effective config; bare instance loads remain only for
+  instance operations (auth TTL, API limits, startup) and the
+  canonical reference config. **Carve-outs, stated plainly:**
+  `auth.*` and `api.*` are instance-operational (session policy,
+  serving limits) and reject per-user overrides — one user must not
+  lengthen their own session or raise their own upload cap; secret-
+  shaped keys (`api_key`, `token`, `secret`, `password`, …) reject
+  before lookup, secrets stay env-only. Unknown keys and
+  out-of-range values reject through the typed schema, as before.
+  **A53's mandatory mitigation ships with it:** every stored
+  measurement records `config_fingerprint` (SHA-256 of the canonical
+  effective-config snapshot) — on `corner_observations` (the root;
+  phase/metric/detector rows inherit via `obs_pk`), `driver_beliefs`,
+  and `driver_tendencies`. Pre-A68 rows carry NULL: unknown, never
+  guessed. **Reference carve-out per A53:** reference laps are
+  measured under the canonical instance config, never the importing
+  user's overrides, and their fingerprint is the canonical one; CLI
+  callers pass one config for both, which is pre-A68 behaviour
+  exactly. Rebuild-map re-derives windows/phase times only and does
+  not re-fingerprint observations. No formula, threshold default,
+  payload, or model version moves: numbers change only for a user who
+  changes their own config, and the fingerprint beside the number
+  says under what. Pinned by `tests/test_config_tenancy.py`
+  (cross-user read/write isolation, fallback identity, secret/
+  instance rejection, fingerprint isolation, canonical reference)
+  and the tenancy gate; red-checked by removing the owner filter.

@@ -144,7 +144,7 @@ from typing import Any
 import numpy as np
 
 from driverdna.attribution.ranker import cumulative_loss
-from driverdna.config import DriverDNAConfig
+from driverdna.config import DriverDNAConfig, config_fingerprint
 from driverdna.db import Database
 from driverdna.metrics.technique import METRIC_DEFS
 from driverdna.model.taxonomy import (
@@ -839,5 +839,6 @@ def store_all_beliefs(
             trend=belief.trend, insufficient_reason=belief.insufficient_reason,
             scoring_model_version=belief.scoring_model_version,
             taxonomy_version=belief.taxonomy_version, computed_at=computed_at,
+            config_fingerprint=config_fingerprint(config),
         )
     return beliefs

@@ -619,6 +619,26 @@ MIGRATIONS: tuple[str, ...] = (
     CREATE UNIQUE INDEX idx_users_google_sub
         ON users(google_sub) WHERE google_sub IS NOT NULL;
     """,
+    # 022 - per-user config overrides + config fingerprints (SPEC A68,
+    # issue #99 / BUG-032b). Overrides layer over the instance TOML
+    # defaults, keyed (owner_user_pk, key); no row means instance
+    # behaviour, byte-identical. Fingerprint columns are nullable:
+    # rows measured before A68 honestly record unknown (NULL), never a
+    # guessed fingerprint. corner_observations is the root measurement
+    # (phase/metric/detector rows inherit via obs_pk); beliefs and
+    # tendencies are stored aggregates computed under a config.
+    """
+    CREATE TABLE user_config_overrides (
+        owner_user_pk INTEGER NOT NULL,
+        key TEXT NOT NULL,
+        value_json TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (owner_user_pk, key)
+    );
+    ALTER TABLE corner_observations ADD COLUMN config_fingerprint TEXT;
+    ALTER TABLE driver_beliefs ADD COLUMN config_fingerprint TEXT;
+    ALTER TABLE driver_tendencies ADD COLUMN config_fingerprint TEXT;
+    """,
 )
 
 
@@ -1442,6 +1462,7 @@ class Database:
         corner_pk: int | None,
         metrics: dict[str, float | None],
         detector_results: list[Any],
+        config_fingerprint: str | None = None,
     ) -> int:
         apex = span.landmarks.apex
         with self.conn:
@@ -1449,14 +1470,15 @@ class Database:
                 """INSERT INTO corner_observations
                    (lap_pk, corner_pk, span_start, span_end, landmarks,
                     landmark_positions, apex_lat, apex_lon, apex_lap_dist,
-                    min_speed_ms)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    min_speed_ms, config_fingerprint)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     lap_pk, corner_pk, span.start, span.end,
                     _landmarks_json(span.landmarks),
                     json.dumps(landmark_positions(lap, span.landmarks), sort_keys=True),
                     float(lap.lat[apex]), float(lap.lon[apex]),
                     float(lap.lap_dist[apex]) % 1.0, span.min_speed(lap),
+                    config_fingerprint,
                 ),
                 "obs_pk",
             )
@@ -2166,6 +2188,7 @@ class Database:
         score: float | None, confidence: float, evidence_count: int, trend: str,
         insufficient_reason: str | None, scoring_model_version: str,
         taxonomy_version: str, computed_at: str | None = None,
+        config_fingerprint: str | None = None,
     ) -> int:
         """Upsert the current belief for (driver, fundamental, model version).
 
@@ -2179,8 +2202,8 @@ class Database:
                 """INSERT INTO driver_beliefs
                    (driver, owner_user_pk, fundamental, signal_status, score, confidence,
                     evidence_count, trend, insufficient_reason,
-                    scoring_model_version, taxonomy_version, computed_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    scoring_model_version, taxonomy_version, computed_at, config_fingerprint)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                    ON CONFLICT (owner_user_pk, driver, fundamental, scoring_model_version)
                    DO UPDATE SET
                        signal_status=excluded.signal_status,
@@ -2190,10 +2213,11 @@ class Database:
                        trend=excluded.trend,
                        insufficient_reason=excluded.insufficient_reason,
                        taxonomy_version=excluded.taxonomy_version,
-                       computed_at=excluded.computed_at""",
+                       computed_at=excluded.computed_at,
+                       config_fingerprint=excluded.config_fingerprint""",
                 (driver, self.user_pk, fundamental, signal_status, score, confidence,
                  evidence_count, trend, insufficient_reason,
-                 scoring_model_version, taxonomy_version, computed_at),
+                 scoring_model_version, taxonomy_version, computed_at, config_fingerprint),
             )
         row = self.conn.execute(
             """SELECT belief_pk FROM driver_beliefs

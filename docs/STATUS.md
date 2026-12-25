@@ -1,5 +1,33 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-24 (BUG-062 store-copy Postgres fix, PR #114).**
+
+- **What changed:** `user_config_overrides` (composite PK, no identity
+  sequence) removed from `migrate.IDENTITY_COLUMNS`; it stays in the
+  copy list and read order. The composite entry generated SQLite
+  scalar `MAX(owner_user_pk, key)` in the Postgres sequence resync,
+  failing every store copy to Postgres in CI. Pinned by a
+  generated-SQL test in `tests/test_store_copy.py`, red first; CI
+  Postgres leg is the executing receipt.
+
+---
+**Snapshot date: 2026-12-24 (per-user config, issue #99 / BUG-032b / A68).**
+
+- **What changed:** config is per-user on the served path. Instance
+  TOML remains defaults (operator/CLI writes it, unchanged); each
+  user's overrides (`user_config_overrides`, migration 022) layer over
+  it, and served apply/revert touches only the caller's row plus the
+  owner-scoped history. No overrides = instance config byte-identical.
+  `/api/config` is tenant-scoped in the tenancy gate. A53's mandatory
+  mitigation shipped: `config_fingerprint` on observations, beliefs,
+  and tendencies (pre-A68 NULL = unknown); reference laps measure
+  under the canonical instance config. `auth.*`/`api.*` reject
+  per-user overrides; secret-shaped keys reject. No formula, default,
+  payload, or model version moves. Pinned by
+  `tests/test_config_tenancy.py` + `tests/test_tenancy.py`, red-checked
+  by removing the owner filter.
+
+---
 **Snapshot date: 2026-12-24 (reference-founded map detection, issue #98 / BUG-013b / A67).**
 
 - **What changed:** `driverdna rebuild-map --dry-run` detects cohorts

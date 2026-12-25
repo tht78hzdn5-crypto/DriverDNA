@@ -990,7 +990,7 @@ def create_app(
             "garage61_linked": garage61_linked,
         }
 
-    def make_chat_provider(*, api_key: str | None = None) -> ChatProvider:
+    def make_chat_provider(cfg=None, *, api_key: str | None = None) -> ChatProvider:
         """`chat_provider_factory` defaults to `chat.session.make_chat_provider`
         (Claude or Gemini per `config.coach.provider`); tests inject a
         mocked provider here, same pattern as the CLI's `chat` command.
@@ -1001,7 +1001,8 @@ def create_app(
             return chat_provider_factory()
         from driverdna.chat.session import make_chat_provider as _make_chat_provider
 
-        cfg = load_config(config_path)
+        if cfg is None:
+            cfg = load_config(config_path)
         return _make_chat_provider(cfg, api_key=api_key)
 
     def _resolve_byok_key(db: Database, provider_name: str) -> str | None:
@@ -1057,6 +1058,30 @@ def create_app(
                 raise HTTPException(401, detail="session invalid or expired")
 
         return db
+
+    def user_store(db: Database) -> ConfigStore:
+        """Per-user config store for the calling user (SPEC A68): the
+        instance TOML is defaults; this user's overrides layer over it.
+        Every served read/write of config goes through here — the only
+        remaining bare load_config calls are instance operations
+        (auth TTL, API limits, startup) and the canonical reference
+        config."""
+        return ConfigStore(config_path, db, per_user=True)
+
+    def effective_config(db: Database):
+        return user_store(db).current()
+
+    def effective_config_for_request(request: Request):
+        """Effective config where the handler has no DB open yet. A
+        not-yet-created store (first upload on the local path) has no
+        overrides by definition, so instance defaults are exact."""
+        try:
+            with open_db(request) as db:
+                return effective_config(db)
+        except HTTPException as e:
+            if e.status_code != 404:
+                raise
+            return load_config(config_path)
 
     def resolve(db: Database, slug: str) -> dict[str, str]:
         for cohort in list_cohorts(db):
@@ -1155,9 +1180,9 @@ def create_app(
     def driver(request: Request) -> StreamingResponse:
         """Streams the driver payload via SSE so the UI can show per-cohort
         progress instead of hanging on 'loading...' for 30+ seconds."""
-        open_db(request).close()
+        with open_db(request) as _cfg_db:
+            config = effective_config(_cfg_db)
         user_pk = request.state.user_pk if hasattr(getattr(request, "state", None), "user_pk") else 1
-        config = load_config(config_path)
 
         def _driver_events():
             q: queue.Queue[dict[str, Any]] = queue.Queue()
@@ -1202,9 +1227,9 @@ def create_app(
         from driverdna.model.history import CAVEATS, SERIES_VERSION, score_history
         from driverdna.model.scoring import SCORING_MODEL_VERSION
 
-        open_db(request).close()
+        with open_db(request) as _cfg_db:
+            config = effective_config(_cfg_db)
         user_pk = request.state.user_pk if hasattr(getattr(request, "state", None), "user_pk") else 1
-        config = load_config(config_path)
 
         def _history_events():
             q: queue.Queue[dict[str, Any]] = queue.Queue()
@@ -1271,7 +1296,7 @@ def create_app(
         with open_db(request) as db:
             cohort = resolve(db, slug)
             return normalized(
-                build_cohort_payload(db, driver=cohort["driver"], car=cohort["car"], track=cohort["track"], config=load_config(config_path))
+                build_cohort_payload(db, driver=cohort["driver"], car=cohort["car"], track=cohort["track"], config=effective_config(db))
             )
 
     @app.get("/api/cohorts/{slug}/corners")
@@ -1565,7 +1590,8 @@ def create_app(
                         f"own yet in: {', '.join(orphans)}. Nothing was imported.",
                     )
 
-        config = load_config(config_path)
+        config = effective_config_for_request(request)
+        canonical_config = load_config(config_path)
         total = len(file_data)
 
         def _upload_events():
@@ -1576,7 +1602,9 @@ def create_app(
                         dest = Path(tmp) / (filename or "upload.csv")
                         dest.write_bytes(raw)
                         result = import_lap_file(
-                            db, dest, config=config, driver=driver, car=file_car,
+                            db, dest, config=config,
+                            canonical_config=canonical_config,
+                            driver=driver, car=file_car,
                             track=file_track, role=role, session_key=session, lap_date=date,
                         )
                         matched = sum(1 for a in result.assigned if a)
@@ -1607,7 +1635,7 @@ def create_app(
         with open_db(request) as db:
             c = resolve(db, cohort)
             result = execute_tool(
-                db=db, store=ConfigStore(config_path, db), cohort=c,
+                db=db, store=user_store(db), cohort=c,
                 bundle={"report": {"findings": []}}, staged=[],
                 name="metric_distribution",
                 args={"corner_id": corner_id, "metric": metric},
@@ -1617,12 +1645,15 @@ def create_app(
             return result
 
     @app.get("/api/config")
-    def config_view() -> dict[str, dict[str, Any]]:
-        config = load_config(config_path)
-        return {
-            key: {"value": value, "description": describe_key(key)}
-            for key, value in sorted(config_snapshot(config).items())
-        }
+    def config_view(request: Request) -> dict[str, dict[str, Any]]:
+        """The calling user's effective config (BUG-032b/A68): instance
+        defaults with only their own overrides applied."""
+        with open_db(request) as db:
+            config = effective_config(db)
+            return {
+                key: {"value": value, "description": describe_key(key)}
+                for key, value in sorted(config_snapshot(config).items())
+            }
 
     @app.get("/api/explain")
     def explain_view() -> dict[str, str]:
@@ -1722,7 +1753,7 @@ def create_app(
         if body.status not in ("acknowledged", "intentional"):
             raise HTTPException(422, detail="status must be acknowledged or intentional")
         with open_db(request) as db:
-            config = load_config(config_path)
+            config = effective_config(db)
             cohorts = list_cohorts(db)
             known = {
                 f["finding_id"]
@@ -1791,20 +1822,21 @@ def create_app(
     def config_propose(body: ProposeBody, request: Request) -> dict[str, Any]:
         with open_db(request) as db:
             try:
-                return ConfigStore(config_path, db).propose(body.key, body.new_value)
+                return user_store(db).propose(body.key, body.new_value)
             except (KeyError, ValueError) as e:
                 raise HTTPException(422, detail=str(e)) from None
 
     @app.post("/api/config/apply")
     def config_apply(body: ApplyBody, request: Request) -> dict[str, Any]:
         with open_db(request) as db:
-            store = ConfigStore(config_path, db)
+            store = user_store(db)
             try:
                 # Re-validate rather than trusting the client's proposal.
                 proposal = store.propose(
                     body.proposal["key"], body.proposal["new_value"]
                 )
                 change_pk = store.apply(proposal, source="ui", note=body.note)
+                db.invalidate_driver_payload_cache()
             except (KeyError, ValueError) as e:
                 raise HTTPException(422, detail=str(e)) from None
             row = db.conn.execute(
@@ -1818,7 +1850,8 @@ def create_app(
         audited change) — the reversibility the philosophy requires."""
         with open_db(request) as db:
             try:
-                new_pk = ConfigStore(config_path, db).revert(change_pk)
+                new_pk = user_store(db).revert(change_pk)
+                db.invalidate_driver_payload_cache()
             except KeyError as e:
                 raise HTTPException(404, detail=str(e)) from None
             row = db.conn.execute(
@@ -1955,7 +1988,7 @@ def create_app(
         if reason:
             raise HTTPException(404, detail=f"{reason} — run `driverdna import` first")
 
-        config = load_config(config_path)
+        config = effective_config_for_request(request)
         sync_car = body.car if body else None
         sync_track = body.track if body else None
         user_pk = request.state.user_pk if hasattr(getattr(request, "state", None), "user_pk") else 1
@@ -2022,7 +2055,7 @@ def create_app(
 
         with open_db(request) as db:
             cohort = resolve(db, slug)
-            config = load_config(config_path)
+            config = effective_config(db)
             result = rebuild_cohort_map(
                 db, driver=cohort["driver"], car=cohort["car"], track=cohort["track"],
                 config=config,
@@ -2109,16 +2142,16 @@ def create_app(
         try:
             cohort = resolve(db, body.cohort)
             try:
-                cfg = load_config(config_path)
+                cfg = effective_config(db)
                 byok_key = _resolve_byok_key(db, cfg.coach.provider)
-                provider = make_chat_provider(api_key=byok_key)
+                provider = make_chat_provider(cfg, api_key=byok_key)
             except RuntimeError as e:
                 raise HTTPException(503, detail=str(e)) from None
             session_id = uuid.uuid4().hex[:12]
             session = ChatSession(
-                db=db, store=ConfigStore(config_path, db), provider=provider,
+                db=db, store=user_store(db), provider=provider,
                 driver=body.driver, car=cohort["car"], track=cohort["track"],
-                config=load_config(config_path), session_id=session_id,
+                config=cfg, session_id=session_id,
             )
         except Exception:
             db.close()

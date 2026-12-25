@@ -8,12 +8,10 @@ audit trail *looked* per-user while the reads did not, which is worse
 than plainly global (the write side spelled out an isolation guarantee
 the read side did not honour). Pinned here (SPEC.md A53).
 
-Scope: this is BUG-032**a** — the missing-owner-filter defect only. The
-per-user config redesign (BUG-032b: overrides, fingerprints beside every
-measurement, canonical reference config) is a separate build and is not
-touched by these tests. Config remains instance-wide today, so an
-`apply()` writes a single TOML file for the whole instance. The bug is
-that ANY user could revert it or read history rows they did not create.
+Scope: BUG-032**a** (missing owner filter) plus, since A68, the
+BUG-032**b** per-user redesign pins at the bottom of this file. An
+`apply()` through the served API now writes only the caller's override
+row; the instance TOML is defaults and is never written per-user.
 
 Runs at the HTTP layer (not just the ConfigStore layer), because the
 attack shape is a user posting an integer at a URL, and the fix has to
@@ -98,8 +96,12 @@ def test_bob_cannot_revert_alices_config_change(two_user_app):
     bob = _login(two_user_app["app"], BOB_EMAIL, BOB_PW)
 
     alice_change_pk = _apply(alice)
-    toml_after_alice = two_user_app["config_path"].read_text(encoding="utf-8")
-    assert f"{CFG_NEW}" in toml_after_alice
+    # A68: Alice's apply wrote her override row, not the instance TOML.
+    assert alice.get("/api/config").json()[CFG_KEY]["value"] == CFG_NEW
+    toml_after_alice = (
+        two_user_app["config_path"].read_text(encoding="utf-8")
+        if two_user_app["config_path"].exists() else None
+    )
 
     r = bob.post(f"/api/config/revert/{alice_change_pk}")
     assert 400 <= r.status_code < 500, (
@@ -107,9 +109,14 @@ def test_bob_cannot_revert_alices_config_change(two_user_app):
         f"{r.status_code}: {r.text}"
     )
 
-    # And the TOML on disk must still carry Alice's applied value —
-    # Bob's revert must not have rewritten anything.
-    assert two_user_app["config_path"].read_text(encoding="utf-8") == toml_after_alice
+    # Bob's revert must not have rewritten anything: Alice's effective
+    # value stands and the instance TOML is untouched.
+    assert alice.get("/api/config").json()[CFG_KEY]["value"] == CFG_NEW
+    toml_now = (
+        two_user_app["config_path"].read_text(encoding="utf-8")
+        if two_user_app["config_path"].exists() else None
+    )
+    assert toml_now == toml_after_alice
 
 
 def test_bob_cannot_read_alices_config_history(two_user_app):
@@ -136,25 +143,175 @@ def test_bob_cannot_read_alices_config_history(two_user_app):
     assert r.json()[0]["key"] == CFG_KEY
 
 
-def test_alice_can_revert_her_own_change_and_it_writes_the_toml_back(two_user_app):
+def test_alice_can_revert_her_own_change(two_user_app):
     """Regression guard: the fix must not break the legitimate path.
-    Alice applies then reverts her own change — the TOML on disk must
-    match the pre-apply state (or the apply must never have written it
-    in the first place)."""
+    Alice applies then reverts her own change — her effective config
+    returns to the instance default (A68: override row, not TOML)."""
     alice = _login(two_user_app["app"], ALICE_EMAIL, ALICE_PW)
     alice_pk = _apply(alice)
-    assert f"{CFG_NEW}" in two_user_app["config_path"].read_text(encoding="utf-8")
+    assert alice.get("/api/config").json()[CFG_KEY]["value"] == CFG_NEW
 
     r = alice.post(f"/api/config/revert/{alice_pk}")
     assert r.status_code == 200, r.text
     revert_row = r.json()
     assert revert_row["key"] == CFG_KEY
-    # After Alice's revert, the TOML must hold CFG_ORIG for this specific
-    # key. Read via load_config rather than by grepping bytes — the TOML
-    # has dozens of `= <int>` lines and a naive substring match hits
-    # unrelated defaults.
-    from driverdna.config import config_snapshot, load_config
-    got = config_snapshot(load_config(two_user_app["config_path"]))
-    assert got[CFG_KEY] == CFG_ORIG, (
-        f"revert did not restore {CFG_KEY}: got {got[CFG_KEY]!r}"
+    got = alice.get("/api/config").json()[CFG_KEY]["value"]
+    assert got == CFG_ORIG, f"revert did not restore {CFG_KEY}: got {got!r}"
+
+
+# --- BUG-032b: per-user config (SPEC A68) ---------------------------------
+# Alice's apply must change Alice's effective config only: Bob still reads
+# the instance default, the instance TOML is untouched, and Bob's own
+# apply does not move Alice. Secret-shaped and instance-operational keys
+# are rejected, never stored per-user.
+
+
+def test_alices_apply_does_not_change_bobs_config_or_the_toml(two_user_app):
+    alice = _login(two_user_app["app"], ALICE_EMAIL, ALICE_PW)
+    bob = _login(two_user_app["app"], BOB_EMAIL, BOB_PW)
+    _apply(alice)
+
+    assert alice.get("/api/config").json()[CFG_KEY]["value"] == CFG_NEW
+    assert bob.get("/api/config").json()[CFG_KEY]["value"] == CFG_ORIG
+    # The instance TOML is the defaults layer; a per-user apply never
+    # writes it (it did not exist before, and still must not carry CFG_NEW).
+    cfg_path = two_user_app["config_path"]
+    if cfg_path.exists():
+        from driverdna.config import config_snapshot, load_config
+        assert config_snapshot(load_config(cfg_path))[CFG_KEY] == CFG_ORIG
+
+
+def test_bobs_apply_does_not_change_alices_config(two_user_app):
+    alice = _login(two_user_app["app"], ALICE_EMAIL, ALICE_PW)
+    bob = _login(two_user_app["app"], BOB_EMAIL, BOB_PW)
+    _apply(alice)
+    r = bob.post(
+        "/api/config/propose", json={"key": CFG_KEY, "new_value": 2}
     )
+    assert r.status_code == 200, r.text
+    r = bob.post("/api/config/apply", json={"proposal": r.json()})
+    assert r.status_code == 200, r.text
+
+    assert bob.get("/api/config").json()[CFG_KEY]["value"] == 2
+    assert alice.get("/api/config").json()[CFG_KEY]["value"] == CFG_NEW
+
+
+def test_no_overrides_means_instance_config_byte_identical(two_user_app):
+    """Fallback identity: with no per-user overrides, every user's
+    /api/config equals the instance snapshot exactly."""
+    from driverdna.config import config_snapshot, load_config
+
+    alice = _login(two_user_app["app"], ALICE_EMAIL, ALICE_PW)
+    expected = config_snapshot(load_config(two_user_app["config_path"]))
+    got = {
+        k: v["value"] for k, v in alice.get("/api/config").json().items()
+    }
+    assert got == expected
+
+
+def test_secret_shaped_and_instance_keys_rejected(two_user_app):
+    alice = _login(two_user_app["app"], ALICE_EMAIL, ALICE_PW)
+    for key, value in [
+        ("coach.api_key", "sk-whatever"),
+        ("sync.garage61_token", "tok"),
+        ("auth.session_ttl_hours", 1),
+        ("api.max_upload_mb", 1),
+        ("sync.max_cohorts", -1),  # out of range (ge=0)
+    ]:
+        r = alice.post(
+            "/api/config/propose", json={"key": key, "new_value": value}
+        )
+        assert r.status_code == 422, (key, r.status_code, r.text)
+
+
+def test_measurements_carry_effective_config_fingerprint(tmp_path):
+    """A53/A68 mandatory mitigation: stored observations name the
+    config that produced them. A user's override changes their
+    fingerprint; another user on instance defaults keeps the default
+    fingerprint — engine isolation at the measurement layer."""
+    from driverdna.config import (
+        ConfigStore, DriverDNAConfig, config_fingerprint, load_config,
+    )
+    from driverdna.pipeline import import_lap_file
+
+    fixtures = Path(__file__).parent / "fixtures"
+    lap_file = sorted(fixtures.glob("Garage_61_*.csv"))[0]
+    cfg_path = tmp_path / "cfg.toml"
+
+    fingerprints = {}
+    for user_pk, override in [(1, None), (2, 3)]:
+        db_path = tmp_path / f"u{user_pk}.db"
+        with Database.open(db_path, user_pk=user_pk) as db:
+            if user_pk == 2:
+                with db.conn:
+                    db.conn.execute(
+                        "INSERT INTO users (email, password_hash) "
+                        "VALUES ('u2@example.com', 'x')"
+                    )
+            store = ConfigStore(cfg_path, db, per_user=True)
+            if override is not None:
+                store.apply(
+                    store.propose(CFG_KEY, override), source="test"
+                )
+            config = store.current()
+            import_lap_file(
+                db, lap_file, driver="d", car="GR86",
+                track="Spa-Francorchamps", config=config,
+                canonical_config=load_config(cfg_path),
+            )
+            rows = db.conn.execute(
+                "SELECT DISTINCT config_fingerprint FROM corner_observations"
+            ).fetchall()
+            assert len(rows) == 1
+            fingerprints[user_pk] = rows[0]["config_fingerprint"]
+            assert fingerprints[user_pk] == config_fingerprint(config)
+
+    assert fingerprints[1] == config_fingerprint(DriverDNAConfig())
+    assert fingerprints[2] != fingerprints[1]
+
+
+def test_reference_lap_measured_under_canonical_config(tmp_path):
+    """A53 carve-out: a reference lap imported by a user with overrides
+    is measured under the canonical instance config, and its stored
+    fingerprint says so."""
+    from driverdna.config import (
+        ConfigStore, DriverDNAConfig, config_fingerprint, load_config,
+    )
+    from driverdna.pipeline import import_lap_file
+
+    fixtures = Path(__file__).parent / "fixtures"
+    self_file = sorted(fixtures.glob("Garage_61_*.csv"))[0]
+    ref_file = fixtures / "spa-blind-2026-07" / "Garage_61_60GBCK.csv"
+    cfg_path = tmp_path / "cfg.toml"
+    with Database.open(tmp_path / "ref.db", user_pk=1) as db:
+        store = ConfigStore(cfg_path, db, per_user=True)
+        store.apply(store.propose(CFG_KEY, 3), source="test")
+        config = store.current()
+        canonical = load_config(cfg_path)
+        import_lap_file(
+            db, self_file, driver="d", car="GR86",
+            track="Spa-Francorchamps", config=config,
+            canonical_config=canonical,
+        )
+        import_lap_file(
+            db, ref_file, driver="teammate", car="GR86",
+            track="Spa-Francorchamps", role="reference", config=config,
+            canonical_config=canonical,
+        )
+        ref_fps = {
+            r["config_fingerprint"]
+            for r in db.conn.execute(
+                "SELECT o.config_fingerprint FROM corner_observations o "
+                "JOIN laps l ON l.lap_pk = o.lap_pk WHERE l.role='reference'"
+            )
+        }
+        self_fps = {
+            r["config_fingerprint"]
+            for r in db.conn.execute(
+                "SELECT o.config_fingerprint FROM corner_observations o "
+                "JOIN laps l ON l.lap_pk = o.lap_pk WHERE l.role='self'"
+            )
+        }
+    assert ref_fps == {config_fingerprint(DriverDNAConfig())}
+    assert self_fps == {config_fingerprint(config)}
+    assert ref_fps != self_fps
