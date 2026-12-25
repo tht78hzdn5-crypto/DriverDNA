@@ -1,5 +1,17 @@
 # DriverDNA - Status & Decision Log
 
+**Snapshot date: 2026-12-25 (Hockenheim corner map, BUG-057 / issue #95 / A71).**
+
+- **What changed:** segmentation splits merged spans at large speed
+  recoveries, drops spans with neither braking nor speed-range
+  evidence, and admission refuses clusters within 150 m of an existing
+  corner. Live Hockenheim map had reached 25 corners (Südkurve buried
+  among duplicates); fresh import of the 10 scratch laps now builds a
+  stable 8-corner map with Südkurve and no Parabolika corner. Fixture
+  HKWPXX 14 -> 12 corners (two flat-out Spa kinks dropped), artifacts
+  regenerated. Existing inflated maps are not pruned by rebuild-map;
+  recovery is reset/reimport or a future prune command.
+---
 **Snapshot date: 2026-12-25 (Dependabot sweep companions).**
 
 - **What changed:** CI Node 20 -> 22 in all four jobs (Vitest 5 requires

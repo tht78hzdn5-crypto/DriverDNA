@@ -128,25 +128,25 @@
    {
     "gates": [],
     "lines": [
-     "- findings shown: **15** of 177 computed.",
+     "- findings shown: **14** of 167 computed.",
      "- suppressed because (count of findings per reason):",
-     "    - `insufficient data: 1 phase samples < 10` \u2014 75",
-     "    - `insufficient data: 9 phase samples < 10` \u2014 14",
-     "    - `insufficient data: 4 phase samples < 10` \u2014 11",
-     "    - `insufficient data: 5 phase samples < 10` \u2014 9",
-     "    - `insufficient data: 7 phase samples < 10` \u2014 9",
-     "    - `no effect: faster and slower laps do not differ here` \u2014 9",
+     "    - `insufficient data: 1 phase samples < 10` \u2014 72",
+     "    - `insufficient data: 9 phase samples < 10` \u2014 11",
+     "    - `insufficient data: 5 phase samples < 10` \u2014 10",
+     "    - `insufficient data: 7 phase samples < 10` \u2014 10",
+     "    - `insufficient data: 4 phase samples < 10` \u2014 9",
+     "    - `no effect: faster and slower laps do not differ here` \u2014 8",
      "    - `below pattern floor: triggers on 0/11 laps` \u2014 7",
-     "    - `insufficient data: 8 phase samples < 10` \u2014 5",
+     "    - `insufficient data: 8 phase samples < 10` \u2014 6",
      "    - `below pattern floor: triggers on 5/11 laps` \u2014 4",
      "    - `insufficient data: 2 phase samples < 10` \u2014 4",
-     "    - `below pattern floor: triggers on 0/10 laps` \u2014 3",
      "    - `below pattern floor: triggers on 4/11 laps` \u2014 3",
      "    - `below pattern floor: triggers on 1/11 laps` \u2014 2",
      "    - `below pattern floor: triggers on 3/11 laps` \u2014 2",
-     "    - `insufficient data: 3 phase samples < 10` \u2014 2",
      "    - `insufficient data: 6 phase samples < 10` \u2014 2",
+     "    - `below pattern floor: triggers on 0/10 laps` \u2014 1",
      "    - `below pattern floor: triggers on 2/11 laps` \u2014 1",
+     "    - `insufficient data: 3 phase samples < 10` \u2014 1",
      "- cross-track rollups suppressed because:",
      "    - `insufficient data: 1 track(s) < 2` \u2014 5"
     ],
@@ -208,19 +208,9 @@
      {
       "car": "GR86",
       "coaching_principle_id": "cp.coasting.always_working",
-      "corner_id": "C07",
-      "gap_band": "negligible",
-      "magnitude": 0.0225,
-      "magnitude_kind": "seconds_lost",
-      "n": 4,
-      "track": "Spa-Francorchamps"
-     },
-     {
-      "car": "GR86",
-      "coaching_principle_id": "cp.coasting.always_working",
       "corner_id": "C09",
       "gap_band": "moderate",
-      "magnitude": 0.1493,
+      "magnitude": 0.1409,
       "magnitude_kind": "seconds_lost",
       "n": 7,
       "track": "Spa-Francorchamps"
@@ -228,17 +218,7 @@
      {
       "car": "GR86",
       "coaching_principle_id": "cp.coasting.always_working",
-      "corner_id": "C13",
-      "gap_band": "negligible",
-      "magnitude": 0.0274,
-      "magnitude_kind": "seconds_lost",
-      "n": 1,
-      "track": "Spa-Francorchamps"
-     },
-     {
-      "car": "GR86",
-      "coaching_principle_id": "cp.coasting.always_working",
-      "corner_id": "C14",
+      "corner_id": "C12",
       "gap_band": "major",
       "magnitude": 0.5906,
       "magnitude_kind": "seconds_lost",
@@ -288,7 +268,7 @@
     ],
     "last_seen_era": null,
     "n_cohorts": 2,
-    "n_instances": 9,
+    "n_instances": 7,
     "n_tracks": 2,
     "shown": true,
     "signal_status": "measured",
@@ -327,9 +307,9 @@
       "coaching_principle_id": "cp.turn_in.one_commitment",
       "corner_id": "C02",
       "gap_band": "moderate",
-      "magnitude": 0.116,
+      "magnitude": 0.1355,
       "magnitude_kind": "seconds_lost",
-      "n": 10,
+      "n": 9,
       "track": "Spa-Francorchamps"
      },
      {
@@ -357,7 +337,7 @@
       "coaching_principle_id": "cp.turn_in.one_commitment",
       "corner_id": "C09",
       "gap_band": "moderate",
-      "magnitude": 0.1493,
+      "magnitude": 0.1409,
       "magnitude_kind": "seconds_lost",
       "n": 7,
       "track": "Spa-Francorchamps"
@@ -365,17 +345,7 @@
      {
       "car": "GR86",
       "coaching_principle_id": "cp.turn_in.one_commitment",
-      "corner_id": "C13",
-      "gap_band": "negligible",
-      "magnitude": 0.0274,
-      "magnitude_kind": "seconds_lost",
-      "n": 7,
-      "track": "Spa-Francorchamps"
-     },
-     {
-      "car": "GR86",
-      "coaching_principle_id": "cp.turn_in.one_commitment",
-      "corner_id": "C14",
+      "corner_id": "C12",
       "gap_band": "major",
       "magnitude": 0.5906,
       "magnitude_kind": "seconds_lost",
@@ -425,7 +395,7 @@
     ],
     "last_seen_era": null,
     "n_cohorts": 2,
-    "n_instances": 11,
+    "n_instances": 10,
     "n_tracks": 2,
     "shown": true,
     "signal_status": "measured",
@@ -484,15 +454,15 @@
       "coaching_principle_id": "cp.exit_acceleration.commit_early",
       "corner_id": "C09",
       "gap_band": "negligible",
-      "magnitude": 0.0201,
+      "magnitude": 0.0253,
       "magnitude_kind": "seconds_lost",
-      "n": 8,
+      "n": 7,
       "track": "Spa-Francorchamps"
      },
      {
       "car": "GR86",
       "coaching_principle_id": "cp.exit_acceleration.commit_early",
-      "corner_id": "C16",
+      "corner_id": "C13",
       "gap_band": "negligible",
       "magnitude": 0.0267,
       "magnitude_kind": "seconds_lost",
@@ -588,25 +558,15 @@
       "coaching_principle_id": "cp.repeatability.same_lap_twice",
       "corner_id": "C02",
       "gap_band": "notable",
-      "magnitude": 1.8357,
+      "magnitude": 1.8556,
       "magnitude_kind": "normalized_dispersion",
-      "n": 104,
-      "track": "Spa-Francorchamps"
-     },
-     {
-      "car": "GR86",
-      "coaching_principle_id": "cp.repeatability.same_lap_twice",
-      "corner_id": "C13",
-      "gap_band": "moderate",
-      "magnitude": 1.3756,
-      "magnitude_kind": "normalized_dispersion",
-      "n": 63,
+      "n": 95,
       "track": "Spa-Francorchamps"
      }
     ],
     "last_seen_era": null,
     "n_cohorts": 1,
-    "n_instances": 3,
+    "n_instances": 2,
     "n_tracks": 1,
     "shown": false,
     "signal_status": "measured",
@@ -821,7 +781,7 @@
      {
       "car": "GR86",
       "coaching_principle_id": "cp.abs_usage.stay_off_the_abs",
-      "corner_id": "C14",
+      "corner_id": "C12",
       "n": 11,
       "observed": 0.1693,
       "observed_kind": "metric_median",
@@ -902,7 +862,7 @@
      {
       "car": "GR86",
       "coaching_principle_id": "cp.brake_application.get_to_peak",
-      "corner_id": "C14",
+      "corner_id": "C12",
       "n": 11,
       "observed": 0.4148,
       "observed_kind": "metric_median",
@@ -983,7 +943,7 @@
      {
       "car": "GR86",
       "coaching_principle_id": "cp.brake_point_selection.same_marker",
-      "corner_id": "C14",
+      "corner_id": "C12",
       "n": 11,
       "observed": 0.3658,
       "observed_kind": "metric_iqr",
@@ -1064,7 +1024,7 @@
      {
       "car": "GR86",
       "coaching_principle_id": "cp.brake_release.finish_the_front",
-      "corner_id": "C14",
+      "corner_id": "C12",
       "n": 11,
       "observed": 0.0,
       "observed_kind": "trigger_rate",
@@ -1182,8 +1142,8 @@
       "car": "GR86",
       "coaching_principle_id": "cp.exit_acceleration.commit_early",
       "corner_id": "C04",
-      "n": 9,
-      "observed": 1.7335,
+      "n": 8,
+      "observed": 1.7701,
       "observed_kind": "metric_median",
       "track": "Spa-Francorchamps"
      },
@@ -1208,7 +1168,7 @@
      {
       "car": "GR86",
       "coaching_principle_id": "cp.exit_acceleration.commit_early",
-      "corner_id": "C14",
+      "corner_id": "C12",
       "n": 11,
       "observed": 1.6608,
       "observed_kind": "metric_median",
@@ -1254,7 +1214,7 @@
       "car": "GR86",
       "coaching_principle_id": "cp.pedal_overlap.clean_handoff",
       "corner_id": "C02",
-      "n": 10,
+      "n": 9,
       "observed": 0.0,
       "observed_kind": "trigger_rate",
       "track": "Spa-Francorchamps"
@@ -1272,7 +1232,7 @@
       "car": "GR86",
       "coaching_principle_id": "cp.pedal_overlap.clean_handoff",
       "corner_id": "C04",
-      "n": 9,
+      "n": 8,
       "observed": 0.0,
       "observed_kind": "trigger_rate",
       "track": "Spa-Francorchamps"
@@ -1307,15 +1267,6 @@
      {
       "car": "GR86",
       "coaching_principle_id": "cp.pedal_overlap.clean_handoff",
-      "corner_id": "C09",
-      "n": 8,
-      "observed": 0.0,
-      "observed_kind": "trigger_rate",
-      "track": "Spa-Francorchamps"
-     },
-     {
-      "car": "GR86",
-      "coaching_principle_id": "cp.pedal_overlap.clean_handoff",
       "corner_id": "C10",
       "n": 11,
       "observed": 0.0,
@@ -1335,15 +1286,6 @@
       "car": "GR86",
       "coaching_principle_id": "cp.pedal_overlap.clean_handoff",
       "corner_id": "C12",
-      "n": 10,
-      "observed": 0.0,
-      "observed_kind": "trigger_rate",
-      "track": "Spa-Francorchamps"
-     },
-     {
-      "car": "GR86",
-      "coaching_principle_id": "cp.pedal_overlap.clean_handoff",
-      "corner_id": "C14",
       "n": 11,
       "observed": 0.4545,
       "observed_kind": "trigger_rate",
@@ -1352,7 +1294,7 @@
     ],
     "last_seen_era": null,
     "n_cohorts": 1,
-    "n_instances": 12,
+    "n_instances": 10,
     "n_tracks": 1,
     "shown": false,
     "signal_status": "measured",
@@ -1389,8 +1331,8 @@
       "car": "GR86",
       "coaching_principle_id": "cp.repeatability.same_lap_twice",
       "corner_id": "C04",
-      "n": 148,
-      "observed": 1.0782,
+      "n": 137,
+      "observed": 0.9956,
       "observed_kind": "normalized_dispersion",
       "track": "Spa-Francorchamps"
      },
@@ -1416,8 +1358,8 @@
       "car": "GR86",
       "coaching_principle_id": "cp.repeatability.same_lap_twice",
       "corner_id": "C07",
-      "n": 78,
-      "observed": 0.497,
+      "n": 90,
+      "observed": 0.7425,
       "observed_kind": "normalized_dispersion",
       "track": "Spa-Francorchamps"
      },
@@ -1434,8 +1376,8 @@
       "car": "GR86",
       "coaching_principle_id": "cp.repeatability.same_lap_twice",
       "corner_id": "C09",
-      "n": 128,
-      "observed": 0.8758,
+      "n": 119,
+      "observed": 0.8513,
       "observed_kind": "normalized_dispersion",
       "track": "Spa-Francorchamps"
      },
@@ -1461,15 +1403,6 @@
       "car": "GR86",
       "coaching_principle_id": "cp.repeatability.same_lap_twice",
       "corner_id": "C12",
-      "n": 59,
-      "observed": 0.5556,
-      "observed_kind": "normalized_dispersion",
-      "track": "Spa-Francorchamps"
-     },
-     {
-      "car": "GR86",
-      "coaching_principle_id": "cp.repeatability.same_lap_twice",
-      "corner_id": "C14",
       "n": 198,
       "observed": 0.9865,
       "observed_kind": "normalized_dispersion",
@@ -1478,16 +1411,7 @@
      {
       "car": "GR86",
       "coaching_principle_id": "cp.repeatability.same_lap_twice",
-      "corner_id": "C15",
-      "n": 18,
-      "observed": 0.6315,
-      "observed_kind": "normalized_dispersion",
-      "track": "Spa-Francorchamps"
-     },
-     {
-      "car": "GR86",
-      "coaching_principle_id": "cp.repeatability.same_lap_twice",
-      "corner_id": "C16",
+      "corner_id": "C13",
       "n": 59,
       "observed": 0.4989,
       "observed_kind": "normalized_dispersion",
@@ -1496,7 +1420,7 @@
     ],
     "last_seen_era": null,
     "n_cohorts": 1,
-    "n_instances": 13,
+    "n_instances": 11,
     "n_tracks": 1,
     "shown": false,
     "signal_status": "measured",
@@ -1523,15 +1447,6 @@
      {
       "car": "GR86",
       "coaching_principle_id": "cp.rotation_efficiency.carry_the_middle",
-      "corner_id": "C02",
-      "n": 10,
-      "observed": 0.006,
-      "observed_kind": "seconds_lost",
-      "track": "Spa-Francorchamps"
-     },
-     {
-      "car": "GR86",
-      "coaching_principle_id": "cp.rotation_efficiency.carry_the_middle",
       "corner_id": "C03",
       "n": 11,
       "observed": -0.1778,
@@ -1550,7 +1465,7 @@
      {
       "car": "GR86",
       "coaching_principle_id": "cp.rotation_efficiency.carry_the_middle",
-      "corner_id": "C14",
+      "corner_id": "C12",
       "n": 11,
       "observed": -0.3342,
       "observed_kind": "seconds_lost",
@@ -1559,7 +1474,7 @@
     ],
     "last_seen_era": null,
     "n_cohorts": 1,
-    "n_instances": 4,
+    "n_instances": 3,
     "n_tracks": 1,
     "shown": false,
     "signal_status": "measured",
@@ -1596,8 +1511,8 @@
       "car": "GR86",
       "coaching_principle_id": "cp.steering_smoothness.smooth_hands",
       "corner_id": "C02",
-      "n": 10,
-      "observed": 366.8705,
+      "n": 9,
+      "observed": 373.6875,
       "observed_kind": "metric_median",
       "track": "Spa-Francorchamps"
      },
@@ -1614,8 +1529,8 @@
       "car": "GR86",
       "coaching_principle_id": "cp.steering_smoothness.smooth_hands",
       "corner_id": "C04",
-      "n": 9,
-      "observed": 204.9773,
+      "n": 8,
+      "observed": 208.4019,
       "observed_kind": "metric_median",
       "track": "Spa-Francorchamps"
      },
@@ -1649,7 +1564,7 @@
      {
       "car": "GR86",
       "coaching_principle_id": "cp.steering_smoothness.smooth_hands",
-      "corner_id": "C14",
+      "corner_id": "C12",
       "n": 11,
       "observed": 456.3917,
       "observed_kind": "metric_median",
@@ -1695,7 +1610,7 @@
       "car": "GR86",
       "coaching_principle_id": "cp.throttle_modulation.one_squeeze",
       "corner_id": "C04",
-      "n": 9,
+      "n": 8,
       "observed": 0.0,
       "observed_kind": "metric_median",
       "track": "Spa-Francorchamps"
@@ -1721,16 +1636,7 @@
      {
       "car": "GR86",
       "coaching_principle_id": "cp.throttle_modulation.one_squeeze",
-      "corner_id": "C09",
-      "n": 8,
-      "observed": 0.0,
-      "observed_kind": "metric_median",
-      "track": "Spa-Francorchamps"
-     },
-     {
-      "car": "GR86",
-      "coaching_principle_id": "cp.throttle_modulation.one_squeeze",
-      "corner_id": "C14",
+      "corner_id": "C12",
       "n": 11,
       "observed": 0.0,
       "observed_kind": "metric_median",
@@ -1739,7 +1645,7 @@
     ],
     "last_seen_era": null,
     "n_cohorts": 1,
-    "n_instances": 6,
+    "n_instances": 5,
     "n_tracks": 1,
     "shown": false,
     "signal_status": "measured",
@@ -1811,7 +1717,7 @@
      {
       "car": "GR86",
       "coaching_principle_id": "cp.trail_braking.carry_the_brake",
-      "corner_id": "C14",
+      "corner_id": "C12",
       "n": 11,
       "observed": 2.8833,
       "observed_kind": "metric_median",
@@ -1857,8 +1763,8 @@
       "car": "GR86",
       "coaching_principle_id": "cp.turn_in.one_commitment",
       "corner_id": "C04",
-      "n": 9,
-      "observed": 0.1111,
+      "n": 8,
+      "observed": 0.125,
       "observed_kind": "trigger_rate",
       "track": "Spa-Francorchamps"
      },
@@ -1998,7 +1904,7 @@
    "car": "GR86",
    "class": "fast",
    "gate_reason": "insufficient data: 1 track(s) < 2",
-   "loss_s": 0.1949,
+   "loss_s": 0.1869,
    "n_tracks": 1,
    "shown": false
   },
@@ -2006,7 +1912,7 @@
    "car": "GR86",
    "class": "medium",
    "gate_reason": "insufficient data: 1 track(s) < 2",
-   "loss_s": 1.6682,
+   "loss_s": 1.6608,
    "n_tracks": 1,
    "shown": false
   },
@@ -2041,18 +1947,18 @@
     "basis_reason": null,
     "components": {
      "adherence": {
-      "n": 253,
-      "value": 0.9565,
+      "n": 230,
+      "value": 0.9522,
       "weight": 0.4
      },
      "consistency": {
-      "n": 596,
-      "value": 0.658,
+      "n": 591,
+      "value": 0.6593,
       "weight": 0.25
      },
      "opportunity": {
-      "n": 88,
-      "value": 0.9617,
+      "n": 86,
+      "value": 0.9615,
       "weight": 0.35
      }
     },
@@ -2060,7 +1966,7 @@
     "evidence_count": 12,
     "insufficient_reason": null,
     "label": "Braking",
-    "score": 88.37,
+    "score": 88.22,
     "signal_status": "measured",
     "speculative_guess": null,
     "trend": "unavailable",
@@ -2075,13 +1981,13 @@
       "weight": 0.0
      },
      "consistency": {
-      "n": 94,
-      "value": 0.7292,
+      "n": 95,
+      "value": 0.7186,
       "weight": 0.4167
      },
      "opportunity": {
-      "n": 88,
-      "value": 0.9617,
+      "n": 86,
+      "value": 0.9615,
       "weight": 0.5833
      }
     },
@@ -2089,7 +1995,7 @@
     "evidence_count": 12,
     "insufficient_reason": null,
     "label": "Commitment",
-    "score": 86.48,
+    "score": 86.03,
     "signal_status": "proxy",
     "speculative_guess": null,
     "trend": "unavailable",
@@ -2104,8 +2010,8 @@
       "weight": 0.0
      },
      "consistency": {
-      "n": 2017,
-      "value": 0.6893,
+      "n": 1860,
+      "value": 0.6811,
       "weight": 1.0
      },
      "opportunity": {
@@ -2118,7 +2024,7 @@
     "evidence_count": 12,
     "insufficient_reason": null,
     "label": "Consistency",
-    "score": 68.93,
+    "score": 68.11,
     "signal_status": "measured",
     "speculative_guess": null,
     "trend": "unavailable",
@@ -2128,18 +2034,18 @@
     "basis_reason": null,
     "components": {
      "adherence": {
-      "n": 122,
-      "value": 0.6967,
+      "n": 114,
+      "value": 0.6754,
       "weight": 0.4
      },
      "consistency": {
-      "n": 472,
-      "value": 0.6974,
+      "n": 427,
+      "value": 0.6723,
       "weight": 0.25
      },
      "opportunity": {
-      "n": 116,
-      "value": 0.9497,
+      "n": 107,
+      "value": 0.9458,
       "weight": 0.35
      }
     },
@@ -2147,7 +2053,7 @@
     "evidence_count": 12,
     "insufficient_reason": null,
     "label": "Corner exit",
-    "score": 78.54,
+    "score": 76.93,
     "signal_status": "measured",
     "speculative_guess": null,
     "trend": "unavailable",
@@ -2157,18 +2063,18 @@
     "basis_reason": null,
     "components": {
      "adherence": {
-      "n": 224,
-      "value": 0.4777,
+      "n": 215,
+      "value": 0.4791,
       "weight": 0.4
      },
      "consistency": {
-      "n": 866,
-      "value": 0.7214,
+      "n": 758,
+      "value": 0.7229,
       "weight": 0.25
      },
      "opportunity": {
-      "n": 116,
-      "value": 0.9196,
+      "n": 106,
+      "value": 0.9179,
       "weight": 0.35
      }
     },
@@ -2176,7 +2082,7 @@
     "evidence_count": 12,
     "insufficient_reason": null,
     "label": "Rotation",
-    "score": 69.33,
+    "score": 69.36,
     "signal_status": "measured",
     "speculative_guess": null,
     "trend": "unavailable",
@@ -2191,8 +2097,8 @@
       "weight": 0.0
      },
      "consistency": {
-      "n": 83,
-      "value": 0.7052,
+      "n": 84,
+      "value": 0.7046,
       "weight": 1.0
      },
      "opportunity": {
@@ -2205,7 +2111,7 @@
     "evidence_count": 12,
     "insufficient_reason": null,
     "label": "Vehicle mgmt",
-    "score": 70.52,
+    "score": 70.46,
     "signal_status": "proxy",
     "speculative_guess": null,
     "trend": "unavailable",
@@ -2240,7 +2146,7 @@
      "confidence": 0.6017,
      "evidence_count": 12,
      "fundamental": "braking",
-     "score": 88.37,
+     "score": 88.22,
      "signal_status": "measured"
     },
     {
@@ -2248,7 +2154,7 @@
      "confidence": 0.5,
      "evidence_count": 12,
      "fundamental": "commitment",
-     "score": 86.48,
+     "score": 86.03,
      "signal_status": "proxy"
     },
     {
@@ -2256,7 +2162,7 @@
      "confidence": 0.6017,
      "evidence_count": 12,
      "fundamental": "corner_exit",
-     "score": 78.54,
+     "score": 76.93,
      "signal_status": "measured"
     },
     {
@@ -2264,7 +2170,7 @@
      "confidence": 0.5,
      "evidence_count": 12,
      "fundamental": "vehicle_management",
-     "score": 70.52,
+     "score": 70.46,
      "signal_status": "proxy"
     },
     {
@@ -2272,7 +2178,7 @@
      "confidence": 0.6017,
      "evidence_count": 12,
      "fundamental": "rotation",
-     "score": 69.33,
+     "score": 69.36,
      "signal_status": "measured"
     },
     {
@@ -2280,18 +2186,18 @@
      "confidence": 0.6017,
      "evidence_count": 12,
      "fundamental": "consistency",
-     "score": 68.93,
+     "score": 68.11,
      "signal_status": "measured"
     }
    ],
    "reading_version": "read-v1",
-   "separation_points": 19.44,
+   "separation_points": 20.11,
    "strongest": {
     "basis_reason": null,
     "confidence": 0.6017,
     "evidence_count": 12,
     "fundamental": "braking",
-    "score": 88.37,
+    "score": 88.22,
     "signal_status": "measured"
    },
    "verdict_reason": null,
@@ -2300,7 +2206,7 @@
     "confidence": 0.6017,
     "evidence_count": 12,
     "fundamental": "consistency",
-    "score": 68.93,
+    "score": 68.11,
     "signal_status": "measured"
    }
   },

@@ -1889,6 +1889,17 @@ class Database:
         next_num = 1 + max(
             (int(c.corner_id[1:]) for c in corner_map.corners), default=0
         )
+        # BUG-057: a cluster inside the minimum separation of an existing
+        # corner (or one admitted earlier in this call) is an alternate
+        # segmentation of that complex, never new geometry. Without this,
+        # apex wander outside the 75 m match radius admitted duplicate
+        # identities until the Hockenheim map held 25 corners.
+        known = [(c.lat, c.lon, c.lap_dist) for c in corner_map.corners]
+        separation_pct = (
+            cfg.dist_pct_fallback_radius
+            * cfg.admission_min_separation_m
+            / cfg.match_radius_m
+        )
         with self.conn:
             for cl in clusters:
                 # Only the driver's own laps decide that a corner exists and
@@ -1897,6 +1908,24 @@ class Database:
                 lap_pks = {r["lap_pk"] for r in own}
                 if len(lap_pks) < cfg.min_laps_for_admission:
                     continue
+                c_lat = float(np.median([r["apex_lat"] for r in own]))
+                c_lon = float(np.median([r["apex_lon"] for r in own]))
+                c_dist = float(np.median([r["apex_lap_dist"] for r in own]))
+                too_close = False
+                for k_lat, k_lon, k_dist in known:
+                    if _gps_ok(c_lat, c_lon) and _gps_ok(k_lat, k_lon):
+                        too_close = (
+                            _meters(c_lat, c_lon, k_lat, k_lon)
+                            < cfg.admission_min_separation_m
+                        )
+                    else:
+                        d = abs(c_dist - k_dist)
+                        too_close = min(d, 1.0 - d) < separation_pct
+                    if too_close:
+                        break
+                if too_close:
+                    continue
+                known.append((c_lat, c_lon, c_dist))
                 corner_id = f"C{next_num:02d}"
                 next_num += 1
                 new_pk = self._insert_returning(

@@ -105,7 +105,7 @@ def test_upload_flow_end_to_end_through_the_real_browser(cold_server):
 
         result_text = page.locator("body").inner_text()
         assert "imported" in result_text
-        assert "corners 14/14 matched" in result_text
+        assert "corners 12/12 matched" in result_text  # A71: 2 flat-out Spa kinks dropped
         assert "view gr86 @ spa-francorchamps" in result_text.lower()  # v2: btn upper-case
         assert db_path.exists(), "the DB must exist now — the cold-start path worked"
 

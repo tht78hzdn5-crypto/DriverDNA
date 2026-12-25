@@ -60,25 +60,25 @@ Reference laps are structurally isolated: they never enter self history, trends,
 
 These are the engine's own words, read back off the payload — census does not re-derive them. `gates.min_phase_samples` = 10, `gates.min_sessions` = 2, `gates.min_tracks_for_rollup` = 2. **Not every suppression is a volume problem**: a sample-count or track-count reason clears with more laps, but 'no effect' means the fast and slow laps genuinely do not differ there, and 'below pattern floor' means the behaviour is an event rather than a habit — more laps will not turn either into a finding.
 
-- findings shown: **15** of 177 computed.
+- findings shown: **14** of 167 computed.
 - suppressed because (count of findings per reason):
-    - `insufficient data: 1 phase samples < 10` — 75
-    - `insufficient data: 9 phase samples < 10` — 14
-    - `insufficient data: 4 phase samples < 10` — 11
-    - `insufficient data: 5 phase samples < 10` — 9
-    - `insufficient data: 7 phase samples < 10` — 9
-    - `no effect: faster and slower laps do not differ here` — 9
+    - `insufficient data: 1 phase samples < 10` — 72
+    - `insufficient data: 9 phase samples < 10` — 11
+    - `insufficient data: 5 phase samples < 10` — 10
+    - `insufficient data: 7 phase samples < 10` — 10
+    - `insufficient data: 4 phase samples < 10` — 9
+    - `no effect: faster and slower laps do not differ here` — 8
     - `below pattern floor: triggers on 0/11 laps` — 7
-    - `insufficient data: 8 phase samples < 10` — 5
+    - `insufficient data: 8 phase samples < 10` — 6
     - `below pattern floor: triggers on 5/11 laps` — 4
     - `insufficient data: 2 phase samples < 10` — 4
-    - `below pattern floor: triggers on 0/10 laps` — 3
     - `below pattern floor: triggers on 4/11 laps` — 3
     - `below pattern floor: triggers on 1/11 laps` — 2
     - `below pattern floor: triggers on 3/11 laps` — 2
-    - `insufficient data: 3 phase samples < 10` — 2
     - `insufficient data: 6 phase samples < 10` — 2
+    - `below pattern floor: triggers on 0/10 laps` — 1
     - `below pattern floor: triggers on 2/11 laps` — 1
+    - `insufficient data: 3 phase samples < 10` — 1
 - cross-track rollups suppressed because:
     - `insufficient data: 1 track(s) < 2` — 5
 

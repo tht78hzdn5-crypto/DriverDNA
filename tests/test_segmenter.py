@@ -15,7 +15,9 @@ CONFIG = DriverDNAConfig()
 
 # Regression pins for the real fixtures under DEFAULT config. A conscious
 # threshold change may move these — update them with the config change.
-EXPECTED_CORNER_COUNT = {"Garage_61_RH11X7.csv": 10, "Garage_61_HKWPXX.csv": 14}
+# BUG-057 evidence gate drops the two flat-out Spa kinks (no brake,
+# ~1 m/s speed range) that HKWPXX previously counted: 14 -> 12.
+EXPECTED_CORNER_COUNT = {"Garage_61_RH11X7.csv": 10, "Garage_61_HKWPXX.csv": 12}
 EXPECTED_SLOWEST_KMH = {"Garage_61_RH11X7.csv": 62.9, "Garage_61_HKWPXX.csv": 51.9}
 
 
@@ -98,7 +100,9 @@ def test_nearby_activity_merges_into_one_corner():
     steering = np.zeros(n)
     steering[600:700] = 20.0
     steering[715:800] = 20.0  # 0.25 s gap < merge_gap_s
-    lap = make_lap(n, steering_deg=steering)
+    brake = np.zeros(n)
+    brake[600:700] = 0.5  # corner evidence (BUG-057 gate)
+    lap = make_lap(n, steering_deg=steering, brake=brake)
     assert len(segment_lap(lap, CONFIG)) == 1
 
 
@@ -107,7 +111,10 @@ def test_distant_activity_stays_two_corners():
     steering = np.zeros(n)
     steering[600:700] = 20.0
     steering[880:980] = 20.0  # 3 s gap
-    lap = make_lap(n, steering_deg=steering)
+    brake = np.zeros(n)
+    brake[600:700] = 0.5  # corner evidence (BUG-057 gate)
+    brake[880:980] = 0.5
+    lap = make_lap(n, steering_deg=steering, brake=brake)
     assert len(segment_lap(lap, CONFIG)) == 2
 
 

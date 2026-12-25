@@ -38,21 +38,21 @@ Detector triggers (lap count): brake-release-taper 0/11, coast-window 5/11, one-
 | brake_peak | 2 | 0.418 | 0.426 | fraction |
 | brake_release_duration_s | 2 | 0.417 | 0.283 | s |
 | trail_brake_overlap_s | 2 | 0.333 | 0.471 | s |
-| throttle_brake_overlap_s | 10 | 0.000 | 0.029 | s |
-| turn_in_dist_pct | 10 | 14.845 | 1.042 | % lap |
-| steering_corrections | 10 | 9.000 | 5.280 | count |
-| steering_smoothness_dps2 | 10 | 366.871 | 95.395 | deg/s^2 |
-| yaw_peak_rate | 10 | 0.456 | 0.072 | rad/s |
-| min_speed_kmh | 10 | 172.998 | 9.662 | km/h |
-| apex_dist_pct | 10 | 18.839 | 0.239 | % lap |
+| throttle_brake_overlap_s | 9 | 0.000 | 0.031 | s |
+| turn_in_dist_pct | 9 | 14.832 | 0.501 | % lap |
+| steering_corrections | 9 | 9.000 | 4.717 | count |
+| steering_smoothness_dps2 | 9 | 373.687 | 88.706 | deg/s^2 |
+| yaw_peak_rate | 9 | 0.475 | 0.062 | rad/s |
+| min_speed_kmh | 9 | 171.372 | 9.709 | km/h |
+| apex_dist_pct | 9 | 18.844 | 0.249 | % lap |
 | coast_s | 2 | 0.025 | 0.035 | s |
-| throttle_pickup_dist_pct | 10 | 17.727 | 1.729 | % lap |
+| throttle_pickup_dist_pct | 9 | 17.547 | 1.803 | % lap |
 | throttle_modulation_count | 5 | 0.000 | 0.000 | count |
-| full_throttle_dist_pct | 10 | 17.814 | 1.765 | % lap |
+| full_throttle_dist_pct | 9 | 17.720 | 1.853 | % lap |
 | exit_accel_ms2 | 1 | 0.951 | 0.000 | m/s^2 |
 | abs_active_ratio | 2 | 0.150 | 0.212 | fraction |
 
-Detector triggers (lap count): brake-release-taper 0/2, coast-window 0/2, one-steering-input 9/10, throttle-brake-overlap 0/10, throttle-monotonic 0/5
+Detector triggers (lap count): brake-release-taper 0/2, coast-window 0/2, one-steering-input 9/9, throttle-brake-overlap 0/9, throttle-monotonic 0/5
 
 ### C03 (medium)
 
@@ -88,21 +88,21 @@ Detector triggers (lap count): brake-release-taper 0/11, coast-window 5/11, one-
 | brake_peak | 7 | 0.402 | 0.220 | fraction |
 | brake_release_duration_s | 7 | 0.217 | 0.122 | s |
 | trail_brake_overlap_s | 7 | 0.650 | 0.175 | s |
-| throttle_brake_overlap_s | 9 | 0.233 | 0.141 | s |
-| turn_in_dist_pct | 9 | 37.164 | 0.092 | % lap |
-| steering_corrections | 9 | 0.000 | 1.000 | count |
-| steering_smoothness_dps2 | 9 | 204.977 | 58.837 | deg/s^2 |
-| yaw_peak_rate | 9 | 0.532 | 0.074 | rad/s |
-| min_speed_kmh | 9 | 106.488 | 8.827 | km/h |
-| apex_dist_pct | 9 | 37.577 | 0.290 | % lap |
+| throttle_brake_overlap_s | 8 | 0.275 | 0.121 | s |
+| turn_in_dist_pct | 8 | 37.166 | 0.095 | % lap |
+| steering_corrections | 8 | 0.000 | 1.061 | count |
+| steering_smoothness_dps2 | 8 | 208.402 | 61.585 | deg/s^2 |
+| yaw_peak_rate | 8 | 0.533 | 0.079 | rad/s |
+| min_speed_kmh | 8 | 102.066 | 7.372 | km/h |
+| apex_dist_pct | 8 | 37.515 | 0.301 | % lap |
 | coast_s | 7 | 0.050 | 0.670 | s |
-| throttle_pickup_dist_pct | 9 | 37.551 | 0.318 | % lap |
-| throttle_modulation_count | 9 | 0.000 | 0.527 | count |
-| full_throttle_dist_pct | 9 | 38.274 | 0.090 | % lap |
-| exit_accel_ms2 | 9 | 1.734 | 0.549 | m/s^2 |
+| throttle_pickup_dist_pct | 8 | 37.632 | 0.319 | % lap |
+| throttle_modulation_count | 8 | 0.000 | 0.518 | count |
+| full_throttle_dist_pct | 8 | 38.302 | 0.095 | % lap |
+| exit_accel_ms2 | 8 | 1.770 | 0.466 | m/s^2 |
 | abs_active_ratio | 7 | 0.000 | 0.126 | fraction |
 
-Detector triggers (lap count): brake-release-taper 0/7, coast-window 2/7, one-steering-input 1/9, throttle-brake-overlap 0/9, throttle-monotonic 4/9
+Detector triggers (lap count): brake-release-taper 0/7, coast-window 2/7, one-steering-input 1/8, throttle-brake-overlap 0/8, throttle-monotonic 3/8
 
 ### C05 (slow)
 
@@ -158,26 +158,26 @@ Detector triggers (lap count): brake-release-taper 0/9, coast-window 3/9, one-st
 
 | metric | n | median | spread | unit |
 |---|---|---|---|---|
-| brake_point_dist_pct | 4 | 52.818 | 0.207 | % lap |
-| brake_application_rate | 4 | 0.185 | 0.170 | fraction/s |
-| brake_peak | 4 | 0.359 | 0.081 | fraction |
-| brake_release_duration_s | 4 | 0.558 | 0.464 | s |
-| trail_brake_overlap_s | 4 | 0.767 | 0.229 | s |
-| throttle_brake_overlap_s | 5 | 0.133 | 0.092 | s |
-| turn_in_dist_pct | 5 | 53.714 | 0.775 | % lap |
+| brake_point_dist_pct | 5 | 52.867 | 0.213 | % lap |
+| brake_application_rate | 5 | 0.189 | 0.154 | fraction/s |
+| brake_peak | 5 | 0.304 | 0.087 | fraction |
+| brake_release_duration_s | 5 | 0.817 | 0.521 | s |
+| trail_brake_overlap_s | 5 | 0.800 | 0.221 | s |
+| throttle_brake_overlap_s | 5 | 0.133 | 0.068 | s |
+| turn_in_dist_pct | 5 | 53.714 | 0.418 | % lap |
 | steering_corrections | 5 | 2.000 | 2.345 | count |
-| steering_smoothness_dps2 | 5 | 399.718 | 106.446 | deg/s^2 |
-| yaw_peak_rate | 5 | 0.479 | 0.031 | rad/s |
-| min_speed_kmh | 5 | 141.322 | 2.745 | km/h |
-| apex_dist_pct | 5 | 55.361 | 0.595 | % lap |
-| coast_s | 4 | 0.808 | 1.181 | s |
-| throttle_pickup_dist_pct | 5 | 55.304 | 0.621 | % lap |
-| throttle_modulation_count | 5 | 0.000 | 0.000 | count |
+| steering_smoothness_dps2 | 5 | 332.659 | 123.661 | deg/s^2 |
+| yaw_peak_rate | 5 | 0.468 | 0.031 | rad/s |
+| min_speed_kmh | 5 | 141.322 | 4.837 | km/h |
+| apex_dist_pct | 5 | 54.704 | 0.567 | % lap |
+| coast_s | 5 | 0.250 | 1.114 | s |
+| throttle_pickup_dist_pct | 5 | 54.638 | 0.571 | % lap |
+| throttle_modulation_count | 5 | 0.000 | 0.894 | count |
 | full_throttle_dist_pct | 5 | 55.751 | 0.392 | % lap |
-| exit_accel_ms2 | 5 | 0.977 | 0.274 | m/s^2 |
-| abs_active_ratio | 4 | 0.012 | 0.015 | fraction |
+| exit_accel_ms2 | 5 | 0.606 | 0.722 | m/s^2 |
+| abs_active_ratio | 5 | 0.024 | 0.017 | fraction |
 
-Detector triggers (lap count): brake-release-taper 0/4, coast-window 2/4, one-steering-input 4/5, throttle-brake-overlap 0/5, throttle-monotonic 0/5
+Detector triggers (lap count): brake-release-taper 0/5, coast-window 2/5, one-steering-input 4/5, throttle-brake-overlap 0/5, throttle-monotonic 1/5
 
 ### C08 (medium)
 
@@ -213,21 +213,21 @@ Detector triggers (lap count): brake-release-taper 0/4, coast-window 4/4, one-st
 | brake_peak | 7 | 0.715 | 0.177 | fraction |
 | brake_release_duration_s | 7 | 0.633 | 0.406 | s |
 | trail_brake_overlap_s | 7 | 0.417 | 0.256 | s |
-| throttle_brake_overlap_s | 8 | 0.275 | 0.220 | s |
-| turn_in_dist_pct | 8 | 63.452 | 0.794 | % lap |
+| throttle_brake_overlap_s | 7 | 0.317 | 0.197 | s |
+| turn_in_dist_pct | 7 | 63.444 | 0.071 | % lap |
 | steering_corrections | 7 | 2.000 | 2.795 | count |
 | steering_smoothness_dps2 | 7 | 297.568 | 96.088 | deg/s^2 |
-| yaw_peak_rate | 8 | 0.519 | 0.030 | rad/s |
-| min_speed_kmh | 8 | 114.449 | 5.854 | km/h |
-| apex_dist_pct | 8 | 66.237 | 1.446 | % lap |
+| yaw_peak_rate | 7 | 0.522 | 0.025 | rad/s |
+| min_speed_kmh | 7 | 113.143 | 6.106 | km/h |
+| apex_dist_pct | 7 | 66.767 | 1.560 | % lap |
 | coast_s | 7 | 6.867 | 1.429 | s |
-| throttle_pickup_dist_pct | 8 | 66.882 | 0.667 | % lap |
-| throttle_modulation_count | 8 | 0.000 | 1.246 | count |
-| full_throttle_dist_pct | 8 | 67.318 | 0.147 | % lap |
-| exit_accel_ms2 | 8 | 0.757 | 0.341 | m/s^2 |
+| throttle_pickup_dist_pct | 7 | 66.915 | 0.709 | % lap |
+| throttle_modulation_count | 7 | 0.000 | 1.291 | count |
+| full_throttle_dist_pct | 7 | 67.325 | 0.158 | % lap |
+| exit_accel_ms2 | 7 | 0.768 | 0.351 | m/s^2 |
 | abs_active_ratio | 7 | 0.000 | 0.000 | fraction |
 
-Detector triggers (lap count): brake-release-taper 0/7, coast-window 7/7, one-steering-input 4/7, throttle-brake-overlap 0/8, throttle-monotonic 3/8
+Detector triggers (lap count): brake-release-taper 0/7, coast-window 7/7, one-steering-input 4/7, throttle-brake-overlap 0/7, throttle-monotonic 3/7
 
 ### C10 (medium)
 
@@ -279,48 +279,7 @@ Detector triggers (lap count): brake-release-taper 0/11, coast-window 5/11, one-
 
 Detector triggers (lap count): brake-release-taper 0/2, coast-window 0/2, one-steering-input 1/1, throttle-brake-overlap 1/9, throttle-monotonic 1/6
 
-### C12 (fast)
-
-| metric | n | median | spread | unit |
-|---|---|---|---|---|
-| throttle_brake_overlap_s | 10 | 0.000 | 0.000 | s |
-| turn_in_dist_pct | 9 | 83.372 | 0.399 | % lap |
-| yaw_peak_rate | 10 | 0.213 | 0.040 | rad/s |
-| min_speed_kmh | 10 | 183.048 | 2.556 | km/h |
-| apex_dist_pct | 10 | 83.418 | 0.409 | % lap |
-| throttle_pickup_dist_pct | 10 | 83.560 | 0.458 | % lap |
-| throttle_modulation_count | 1 | 0.000 | 0.000 | count |
-| full_throttle_dist_pct | 10 | 83.560 | 0.485 | % lap |
-| exit_accel_ms2 | 1 | 0.725 | 0.000 | m/s^2 |
-
-Detector triggers (lap count): throttle-brake-overlap 0/10, throttle-monotonic 0/1
-
-### C13 (fast)
-
-| metric | n | median | spread | unit |
-|---|---|---|---|---|
-| brake_point_dist_pct | 1 | 87.046 | 0.000 | % lap |
-| brake_application_rate | 1 | 0.155 | 0.000 | fraction/s |
-| brake_peak | 1 | 0.100 | 0.000 | fraction |
-| brake_release_duration_s | 1 | 0.667 | 0.000 | s |
-| trail_brake_overlap_s | 1 | 0.167 | 0.000 | s |
-| throttle_brake_overlap_s | 7 | 0.000 | 0.214 | s |
-| turn_in_dist_pct | 7 | 87.425 | 0.092 | % lap |
-| steering_corrections | 7 | 3.000 | 1.799 | count |
-| steering_smoothness_dps2 | 7 | 303.251 | 109.094 | deg/s^2 |
-| yaw_peak_rate | 7 | 0.375 | 0.032 | rad/s |
-| min_speed_kmh | 7 | 185.885 | 7.262 | km/h |
-| apex_dist_pct | 7 | 89.575 | 0.203 | % lap |
-| coast_s | 1 | 1.567 | 0.000 | s |
-| throttle_pickup_dist_pct | 7 | 88.763 | 0.758 | % lap |
-| throttle_modulation_count | 5 | 0.000 | 0.000 | count |
-| full_throttle_dist_pct | 7 | 88.838 | 0.790 | % lap |
-| exit_accel_ms2 | 1 | 0.721 | 0.000 | m/s^2 |
-| abs_active_ratio | 1 | 0.000 | 0.000 | fraction |
-
-Detector triggers (lap count): brake-release-taper 0/1, coast-window 1/1, one-steering-input 4/7, throttle-brake-overlap 0/7, throttle-monotonic 0/5
-
-### C14 (slow)
+### C12 (slow)
 
 | metric | n | median | spread | unit |
 |---|---|---|---|---|
@@ -345,22 +304,7 @@ Detector triggers (lap count): brake-release-taper 0/1, coast-window 1/1, one-st
 
 Detector triggers (lap count): brake-release-taper 0/11, coast-window 11/11, one-steering-input 6/11, throttle-brake-overlap 5/11, throttle-monotonic 3/11
 
-### C15 (medium)
-
-| metric | n | median | spread | unit |
-|---|---|---|---|---|
-| throttle_brake_overlap_s | 3 | 0.000 | 0.000 | s |
-| turn_in_dist_pct | 3 | 75.770 | 0.178 | % lap |
-| yaw_peak_rate | 3 | 0.270 | 0.033 | rad/s |
-| min_speed_kmh | 3 | 143.873 | 12.275 | km/h |
-| apex_dist_pct | 3 | 75.770 | 0.178 | % lap |
-| throttle_pickup_dist_pct | 3 | 75.770 | 0.181 | % lap |
-| full_throttle_dist_pct | 3 | 75.770 | 0.181 | % lap |
-| exit_accel_ms2 | 1 | 1.685 | 0.000 | m/s^2 |
-
-Detector triggers (lap count): throttle-brake-overlap 0/3
-
-### C16 (fast)
+### C13 (fast)
 
 | metric | n | median | spread | unit |
 |---|---|---|---|---|

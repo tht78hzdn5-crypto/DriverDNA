@@ -5,7 +5,15 @@ Detection: a sample is corner-active when the driver is braking
 outside gear-0 spans. Gaps shorter than merge_gap_s are closed (joining
 chicane elements and S-curve sign changes into one complex — the multi-apex
 policy), then spans shorter than min_corner_duration_s are dropped.
-Every threshold is injected from config with a documented default.
+
+Two BUG-057 guards then apply. A merged span splits between apexes whose
+intervening speed recovery reaches split_speed_recovery_ms (the car left
+one corner and arrived at another; without this, Sachs -> Südkurve was one
+30 s span and Südkurve could never be admitted). A span with neither
+braking evidence (corner_min_brake_peak) nor speed-range evidence
+(corner_min_speed_range_ms) is dropped: a flat-out kink is steering
+activity, not a corner. Every threshold is injected from config with a
+documented default.
 
 Landmarks per corner, as sample indices (None where genuinely absent, e.g.
 brake landmarks in a steering-only corner):
@@ -181,6 +189,38 @@ def _landmarks_for_span(
     )
 
 
+def _split_span(
+    speed_smooth: np.ndarray, start: int, end: int, cfg, fs: int
+) -> list[tuple[int, int]]:
+    """Split a merged span where the car recovered speed between apexes.
+
+    Recursive: the first apex pair whose intervening maximum recovers at
+    least split_speed_recovery_ms above the higher minimum, separated by
+    at least split_min_apex_separation_s, splits at that maximum.
+    """
+    apexes = _find_apexes(speed_smooth, start, end, cfg, fs)
+    for a, b in zip(apexes, apexes[1:], strict=False):
+        if (b - a) / fs < cfg.split_min_apex_separation_s:
+            continue
+        peak = a + int(np.argmax(speed_smooth[a : b + 1]))
+        recovery = speed_smooth[peak] - max(speed_smooth[a], speed_smooth[b])
+        if recovery >= cfg.split_speed_recovery_ms and start < peak < end:
+            return _split_span(speed_smooth, start, peak, cfg, fs) + _split_span(
+                speed_smooth, peak, end, cfg, fs
+            )
+    return [(start, end)]
+
+
+def _has_corner_evidence(lap: TelemetryLap, start: int, end: int, cfg) -> bool:
+    """Braking or speed-range evidence that a span is a corner (BUG-057)."""
+    if end <= start:
+        return False
+    if float(np.max(lap.brake[start:end])) >= cfg.corner_min_brake_peak:
+        return True
+    speed_range = float(np.max(lap.speed[start:end]) - np.min(lap.speed[start:end]))
+    return speed_range >= cfg.corner_min_speed_range_ms
+
+
 def segment_lap(lap: TelemetryLap, config: DriverDNAConfig) -> list[CornerSpan]:
     """Detect corners and their landmarks on one lap."""
     cfg = config.segmentation
@@ -195,7 +235,13 @@ def segment_lap(lap: TelemetryLap, config: DriverDNAConfig) -> list[CornerSpan]:
     mask = close_gaps(active, max_gap=int(cfg.merge_gap_s * fs))
     mask = drop_short_runs(mask, min_len=max(1, int(cfg.min_corner_duration_s * fs)))
 
-    spans = runs_of(mask)
+    spans = [
+        span
+        for start, end in runs_of(mask)
+        for span in _split_span(speed_smooth, start, end, cfg, fs)
+        if span[1] - span[0] >= max(1, int(cfg.min_corner_duration_s * fs))
+        and _has_corner_evidence(lap, span[0], span[1], cfg)
+    ]
     corners: list[CornerSpan] = []
     for i, (start, end) in enumerate(spans):
         search_end = spans[i + 1][0] if i + 1 < len(spans) else lap.n_samples

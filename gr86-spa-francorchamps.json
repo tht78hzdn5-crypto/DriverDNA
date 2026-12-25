@@ -6,21 +6,21 @@
   "headline": {
    "coaching_expression": "You're a passenger in the coasting zone. The car must always be working\u2014either braking, turning, or driving.",
    "coaching_principle_id": "cp.coasting.always_working",
-   "corner_id": "C14",
+   "corner_id": "C12",
    "drill": "Next session: find where you're on neither pedal mid-corner and close that gap by a fraction \u2014 brake a touch later or pick up throttle a touch sooner.",
    "driving_principle": "Neither pedal working means neither axle is doing anything useful \u2014 the car coasts through time that braking, turning, or driving could have used.",
    "evidence_ids": [
-    "obs:24",
-    "obs:39",
-    "obs:53",
-    "obs:66",
-    "obs:82",
-    "obs:97",
-    "obs:110",
-    "obs:125",
-    "obs:139",
-    "obs:154",
-    "obs:168"
+    "obs:22",
+    "obs:34",
+    "obs:47",
+    "obs:57",
+    "obs:70",
+    "obs:83",
+    "obs:94",
+    "obs:105",
+    "obs:117",
+    "obs:129",
+    "obs:141"
    ],
    "fundamental": "rotation",
    "gap_band": "major",
@@ -42,45 +42,20 @@
     "driving_principle": "A technique that varies lap to lap isn't a technique yet \u2014 it's a range of outcomes. Pace built on an inconsistent input is pace you can't reliably reproduce under pressure.",
     "evidence_ids": [
      "obs:12",
-     "obs:26",
-     "obs:41",
-     "obs:55",
-     "obs:68",
-     "obs:99",
-     "obs:112",
-     "obs:127",
-     "obs:142",
-     "obs:156"
+     "obs:24",
+     "obs:36",
+     "obs:49",
+     "obs:59",
+     "obs:85",
+     "obs:96",
+     "obs:107",
+     "obs:131"
     ],
     "fundamental": "consistency",
     "gap_band": "notable",
-    "magnitude": 1.8357,
+    "magnitude": 1.8556,
     "magnitude_kind": "normalized_dispersion",
-    "n": 104,
-    "signal_status": "measured",
-    "technique": "repeatability",
-    "thin_evidence": false
-   },
-   {
-    "coaching_expression": "Match a lap before you try to beat it \u2014 repeatability comes before pace.",
-    "coaching_principle_id": "cp.repeatability.same_lap_twice",
-    "corner_id": "C13",
-    "drill": "Next session: try to execute this corner exactly the same way three laps in a row. Ignore lap time; judge yourself only on how close the three felt.",
-    "driving_principle": "A technique that varies lap to lap isn't a technique yet \u2014 it's a range of outcomes. Pace built on an inconsistent input is pace you can't reliably reproduce under pressure.",
-    "evidence_ids": [
-     "obs:23",
-     "obs:38",
-     "obs:52",
-     "obs:65",
-     "obs:109",
-     "obs:124",
-     "obs:167"
-    ],
-    "fundamental": "consistency",
-    "gap_band": "moderate",
-    "magnitude": 1.3756,
-    "magnitude_kind": "normalized_dispersion",
-    "n": 63,
+    "n": 95,
     "signal_status": "measured",
     "technique": "repeatability",
     "thin_evidence": false
@@ -93,16 +68,16 @@
     "driving_principle": "A technique that varies lap to lap isn't a technique yet \u2014 it's a range of outcomes. Pace built on an inconsistent input is pace you can't reliably reproduce under pressure.",
     "evidence_ids": [
      "obs:11",
-     "obs:25",
-     "obs:40",
-     "obs:54",
-     "obs:67",
+     "obs:23",
+     "obs:35",
+     "obs:48",
+     "obs:58",
+     "obs:72",
      "obs:84",
-     "obs:98",
-     "obs:111",
-     "obs:126",
-     "obs:140",
-     "obs:155"
+     "obs:95",
+     "obs:106",
+     "obs:118",
+     "obs:130"
     ],
     "fundamental": "consistency",
     "gap_band": "moderate",
@@ -116,16 +91,16 @@
    {
     "coaching_expression": "You're sawing at the wheel mid-corner. Settle the entry, trust your eyes, and use one committed, decisive steering input to the apex.",
     "coaching_principle_id": "cp.turn_in.one_commitment",
-    "corner_id": "C14",
+    "corner_id": "C12",
     "drill": "Next session: pick your turn-in point before the corner and commit to a single steering input. Ignore lap time; count your own corrections.",
     "driving_principle": "Every extra steering correction between turn-in and apex is the car negotiating a line you haven't committed to \u2014 each one scrubs speed the corner didn't need to lose.",
     "evidence_ids": [
-     "obs:24",
-     "obs:39",
-     "obs:53",
-     "obs:66",
-     "obs:82",
-     "obs:97"
+     "obs:22",
+     "obs:34",
+     "obs:47",
+     "obs:57",
+     "obs:70",
+     "obs:83"
     ],
     "fundamental": "rotation",
     "gap_band": "major",
@@ -144,16 +119,16 @@
     "driving_principle": "Mid-corner speed compounds down the following straight; an entry-braking gain rarely does. A real, repeatable gap between your faster and slower laps through the middle of a corner is where the lap time actually is.",
     "evidence_ids": [
      "obs:11",
-     "obs:25",
-     "obs:40",
-     "obs:54",
-     "obs:67",
+     "obs:23",
+     "obs:35",
+     "obs:48",
+     "obs:58",
+     "obs:72",
      "obs:84",
-     "obs:98",
-     "obs:111",
-     "obs:126",
-     "obs:140",
-     "obs:155"
+     "obs:95",
+     "obs:106",
+     "obs:118",
+     "obs:130"
     ],
     "fundamental": "rotation",
     "gap_band": "notable",
@@ -171,12 +146,12 @@
     "drill": "Next session: pick your turn-in point before the corner and commit to a single steering input. Ignore lap time; count your own corrections.",
     "driving_principle": "Every extra steering correction between turn-in and apex is the car negotiating a line you haven't committed to \u2014 each one scrubs speed the corner didn't need to lose.",
     "evidence_ids": [
-     "obs:40",
-     "obs:54",
-     "obs:67",
-     "obs:111",
-     "obs:140",
-     "obs:155"
+     "obs:35",
+     "obs:48",
+     "obs:58",
+     "obs:95",
+     "obs:118",
+     "obs:130"
     ],
     "fundamental": "rotation",
     "gap_band": "notable",
@@ -195,16 +170,16 @@
     "driving_principle": "The throttle is a commitment, not a question. Each lift-and-stab between pickup and full throttle unloads the rear, then asks it to take load again \u2014 the car never settles, and the exit speed that should carry down the straight is spent managing the weight transfer instead. One progressive squeeze lets the rear load once and stay loaded.",
     "evidence_ids": [
      "obs:20",
-     "obs:35",
-     "obs:49",
-     "obs:61",
-     "obs:77",
-     "obs:93",
-     "obs:106",
-     "obs:119",
-     "obs:134",
-     "obs:150",
-     "obs:164"
+     "obs:31",
+     "obs:44",
+     "obs:55",
+     "obs:67",
+     "obs:80",
+     "obs:92",
+     "obs:103",
+     "obs:114",
+     "obs:126",
+     "obs:139"
     ],
     "fundamental": "corner_exit",
     "gap_band": "notable",
@@ -223,16 +198,16 @@
     "driving_principle": "Neither pedal working means neither axle is doing anything useful \u2014 the car coasts through time that braking, turning, or driving could have used.",
     "evidence_ids": [
      "obs:19",
-     "obs:48",
-     "obs:92",
-     "obs:118",
-     "obs:133",
-     "obs:149",
-     "obs:163"
+     "obs:43",
+     "obs:79",
+     "obs:102",
+     "obs:113",
+     "obs:125",
+     "obs:138"
     ],
     "fundamental": "rotation",
     "gap_band": "moderate",
-    "magnitude": 0.1493,
+    "magnitude": 0.1409,
     "magnitude_kind": "seconds_lost",
     "n": 7,
     "signal_status": "measured",
@@ -247,18 +222,44 @@
     "driving_principle": "Every extra steering correction between turn-in and apex is the car negotiating a line you haven't committed to \u2014 each one scrubs speed the corner didn't need to lose.",
     "evidence_ids": [
      "obs:19",
-     "obs:92",
-     "obs:149",
-     "obs:163"
+     "obs:79",
+     "obs:125",
+     "obs:138"
     ],
     "fundamental": "rotation",
     "gap_band": "moderate",
-    "magnitude": 0.1493,
+    "magnitude": 0.1409,
     "magnitude_kind": "seconds_lost",
     "n": 7,
     "signal_status": "measured",
     "technique": "turn_in",
     "thin_evidence": true
+   },
+   {
+    "coaching_expression": "You're sawing at the wheel mid-corner. Settle the entry, trust your eyes, and use one committed, decisive steering input to the apex.",
+    "coaching_principle_id": "cp.turn_in.one_commitment",
+    "corner_id": "C02",
+    "drill": "Next session: pick your turn-in point before the corner and commit to a single steering input. Ignore lap time; count your own corrections.",
+    "driving_principle": "Every extra steering correction between turn-in and apex is the car negotiating a line you haven't committed to \u2014 each one scrubs speed the corner didn't need to lose.",
+    "evidence_ids": [
+     "obs:12",
+     "obs:24",
+     "obs:36",
+     "obs:49",
+     "obs:59",
+     "obs:85",
+     "obs:96",
+     "obs:107",
+     "obs:131"
+    ],
+    "fundamental": "rotation",
+    "gap_band": "moderate",
+    "magnitude": 0.1355,
+    "magnitude_kind": "seconds_lost",
+    "n": 9,
+    "signal_status": "measured",
+    "technique": "turn_in",
+    "thin_evidence": false
    },
    {
     "coaching_expression": "You're stabbing at the throttle on exit instead of squeezing it on. Feed it in once, progressively, from pickup to full throttle \u2014 every lift in between costs drive.",
@@ -268,16 +269,16 @@
     "driving_principle": "The throttle is a commitment, not a question. Each lift-and-stab between pickup and full throttle unloads the rear, then asks it to take load again \u2014 the car never settles, and the exit speed that should carry down the straight is spent managing the weight transfer instead. One progressive squeeze lets the rear load once and stay loaded.",
     "evidence_ids": [
      "obs:11",
-     "obs:25",
-     "obs:40",
-     "obs:54",
-     "obs:67",
+     "obs:23",
+     "obs:35",
+     "obs:48",
+     "obs:58",
+     "obs:72",
      "obs:84",
-     "obs:98",
-     "obs:111",
-     "obs:126",
-     "obs:140",
-     "obs:155"
+     "obs:95",
+     "obs:106",
+     "obs:118",
+     "obs:130"
     ],
     "fundamental": "corner_exit",
     "gap_band": "moderate",
@@ -289,32 +290,6 @@
     "thin_evidence": false
    },
    {
-    "coaching_expression": "You're sawing at the wheel mid-corner. Settle the entry, trust your eyes, and use one committed, decisive steering input to the apex.",
-    "coaching_principle_id": "cp.turn_in.one_commitment",
-    "corner_id": "C02",
-    "drill": "Next session: pick your turn-in point before the corner and commit to a single steering input. Ignore lap time; count your own corrections.",
-    "driving_principle": "Every extra steering correction between turn-in and apex is the car negotiating a line you haven't committed to \u2014 each one scrubs speed the corner didn't need to lose.",
-    "evidence_ids": [
-     "obs:12",
-     "obs:26",
-     "obs:41",
-     "obs:55",
-     "obs:68",
-     "obs:99",
-     "obs:112",
-     "obs:127",
-     "obs:156"
-    ],
-    "fundamental": "rotation",
-    "gap_band": "moderate",
-    "magnitude": 0.116,
-    "magnitude_kind": "seconds_lost",
-    "n": 10,
-    "signal_status": "measured",
-    "technique": "turn_in",
-    "thin_evidence": false
-   },
-   {
     "coaching_expression": "You're soft on exit \u2014 the car isn't accelerating hard out of the corner. Commit to full throttle earlier and hold it there; every metre spent short of full throttle is speed you never get back.",
     "coaching_principle_id": "cp.exit_acceleration.commit_early",
     "corner_id": "C08",
@@ -322,11 +297,11 @@
     "driving_principle": "An exit is spent at whatever acceleration the car achieves, and the straight never gives back what the exit gives away. A gentle run out of the corner \u2014 late to full throttle, soft on the pedal \u2014 caps the speed carried onto the straight no matter how good the entry was.",
     "evidence_ids": [
      "obs:18",
-     "obs:59",
-     "obs:91",
-     "obs:117",
-     "obs:132",
-     "obs:147"
+     "obs:53",
+     "obs:78",
+     "obs:101",
+     "obs:112",
+     "obs:124"
     ],
     "fundamental": "corner_exit",
     "gap_band": "moderate",
@@ -345,16 +320,16 @@
     "driving_principle": "Neither pedal working means neither axle is doing anything useful \u2014 the car coasts through time that braking, turning, or driving could have used.",
     "evidence_ids": [
      "obs:15",
-     "obs:29",
-     "obs:44",
-     "obs:58",
-     "obs:71",
-     "obs:89",
-     "obs:102",
-     "obs:115",
-     "obs:130",
-     "obs:145",
-     "obs:159"
+     "obs:26",
+     "obs:39",
+     "obs:52",
+     "obs:62",
+     "obs:76",
+     "obs:88",
+     "obs:99",
+     "obs:110",
+     "obs:122",
+     "obs:134"
     ],
     "fundamental": "rotation",
     "gap_band": "moderate",
@@ -373,16 +348,16 @@
     "driving_principle": "Mid-corner speed compounds down the following straight; an entry-braking gain rarely does. A real, repeatable gap between your faster and slower laps through the middle of a corner is where the lap time actually is.",
     "evidence_ids": [
      "obs:15",
-     "obs:29",
-     "obs:44",
-     "obs:58",
-     "obs:71",
-     "obs:89",
-     "obs:102",
-     "obs:115",
-     "obs:130",
-     "obs:145",
-     "obs:159"
+     "obs:26",
+     "obs:39",
+     "obs:52",
+     "obs:62",
+     "obs:76",
+     "obs:88",
+     "obs:99",
+     "obs:110",
+     "obs:122",
+     "obs:134"
     ],
     "fundamental": "rotation",
     "gap_band": "moderate",
@@ -415,7 +390,7 @@
     "thin_evidence": false
    }
   ],
-  "silent_count": 9,
+  "silent_count": 6,
   "strengths": [
    {
     "coaching_principle_id": "cp.repeatability.same_lap_twice",
@@ -426,16 +401,16 @@
       "corner_id": "C03",
       "evidence_ids": [
        "obs:13",
-       "obs:27",
-       "obs:42",
-       "obs:56",
-       "obs:69",
-       "obs:87",
-       "obs:100",
-       "obs:113",
-       "obs:128",
-       "obs:143",
-       "obs:157"
+       "obs:25",
+       "obs:37",
+       "obs:50",
+       "obs:60",
+       "obs:74",
+       "obs:86",
+       "obs:97",
+       "obs:108",
+       "obs:120",
+       "obs:132"
       ],
       "n": 198,
       "observed": 1.0994,
@@ -445,33 +420,32 @@
       "corner_id": "C04",
       "evidence_ids": [
        "obs:14",
-       "obs:28",
-       "obs:43",
-       "obs:57",
-       "obs:70",
-       "obs:88",
-       "obs:101",
-       "obs:129",
-       "obs:144"
+       "obs:38",
+       "obs:51",
+       "obs:61",
+       "obs:75",
+       "obs:87",
+       "obs:109",
+       "obs:121"
       ],
-      "n": 148,
-      "observed": 1.0782,
+      "n": 137,
+      "observed": 0.9956,
       "observed_kind": "normalized_dispersion"
      },
      {
       "corner_id": "C05",
       "evidence_ids": [
        "obs:15",
-       "obs:29",
-       "obs:44",
-       "obs:58",
-       "obs:71",
-       "obs:89",
-       "obs:102",
-       "obs:115",
-       "obs:130",
-       "obs:145",
-       "obs:159"
+       "obs:26",
+       "obs:39",
+       "obs:52",
+       "obs:62",
+       "obs:76",
+       "obs:88",
+       "obs:99",
+       "obs:110",
+       "obs:122",
+       "obs:134"
       ],
       "n": 198,
       "observed": 0.8785,
@@ -481,14 +455,14 @@
       "corner_id": "C06",
       "evidence_ids": [
        "obs:16",
-       "obs:30",
-       "obs:45",
-       "obs:72",
-       "obs:90",
-       "obs:103",
-       "obs:131",
-       "obs:146",
-       "obs:160"
+       "obs:27",
+       "obs:40",
+       "obs:63",
+       "obs:77",
+       "obs:89",
+       "obs:111",
+       "obs:123",
+       "obs:135"
       ],
       "n": 162,
       "observed": 0.6717,
@@ -498,28 +472,28 @@
       "corner_id": "C07",
       "evidence_ids": [
        "obs:17",
-       "obs:32",
-       "obs:104",
-       "obs:116",
-       "obs:161"
+       "obs:28",
+       "obs:90",
+       "obs:100",
+       "obs:136"
       ],
-      "n": 78,
-      "observed": 0.497,
+      "n": 90,
+      "observed": 0.7425,
       "observed_kind": "normalized_dispersion"
      },
      {
       "corner_id": "C08",
       "evidence_ids": [
        "obs:18",
-       "obs:33",
-       "obs:47",
-       "obs:59",
-       "obs:74",
-       "obs:91",
-       "obs:117",
-       "obs:132",
-       "obs:147",
-       "obs:162"
+       "obs:29",
+       "obs:42",
+       "obs:53",
+       "obs:65",
+       "obs:78",
+       "obs:101",
+       "obs:112",
+       "obs:124",
+       "obs:137"
       ],
       "n": 120,
       "observed": 1.0633,
@@ -529,32 +503,31 @@
       "corner_id": "C09",
       "evidence_ids": [
        "obs:19",
-       "obs:48",
-       "obs:76",
-       "obs:92",
-       "obs:118",
-       "obs:133",
-       "obs:149",
-       "obs:163"
+       "obs:43",
+       "obs:79",
+       "obs:102",
+       "obs:113",
+       "obs:125",
+       "obs:138"
       ],
-      "n": 128,
-      "observed": 0.8758,
+      "n": 119,
+      "observed": 0.8513,
       "observed_kind": "normalized_dispersion"
      },
      {
       "corner_id": "C10",
       "evidence_ids": [
        "obs:20",
-       "obs:35",
-       "obs:49",
-       "obs:61",
-       "obs:77",
-       "obs:93",
-       "obs:106",
-       "obs:119",
-       "obs:134",
-       "obs:150",
-       "obs:164"
+       "obs:31",
+       "obs:44",
+       "obs:55",
+       "obs:67",
+       "obs:80",
+       "obs:92",
+       "obs:103",
+       "obs:114",
+       "obs:126",
+       "obs:139"
       ],
       "n": 197,
       "observed": 0.8116,
@@ -564,14 +537,14 @@
       "corner_id": "C11",
       "evidence_ids": [
        "obs:21",
-       "obs:50",
-       "obs:62",
-       "obs:78",
-       "obs:94",
-       "obs:107",
-       "obs:135",
-       "obs:151",
-       "obs:165"
+       "obs:45",
+       "obs:56",
+       "obs:68",
+       "obs:81",
+       "obs:93",
+       "obs:115",
+       "obs:127",
+       "obs:140"
       ],
       "n": 89,
       "observed": 0.8215,
@@ -581,64 +554,35 @@
       "corner_id": "C12",
       "evidence_ids": [
        "obs:22",
-       "obs:37",
-       "obs:51",
-       "obs:64",
-       "obs:80",
-       "obs:108",
-       "obs:123",
-       "obs:137",
-       "obs:152",
-       "obs:166"
-      ],
-      "n": 59,
-      "observed": 0.5556,
-      "observed_kind": "normalized_dispersion"
-     },
-     {
-      "corner_id": "C14",
-      "evidence_ids": [
-       "obs:24",
-       "obs:39",
-       "obs:53",
-       "obs:66",
-       "obs:82",
-       "obs:97",
-       "obs:110",
-       "obs:125",
-       "obs:139",
-       "obs:154",
-       "obs:168"
+       "obs:34",
+       "obs:47",
+       "obs:57",
+       "obs:70",
+       "obs:83",
+       "obs:94",
+       "obs:105",
+       "obs:117",
+       "obs:129",
+       "obs:141"
       ],
       "n": 198,
       "observed": 0.9865,
       "observed_kind": "normalized_dispersion"
      },
      {
-      "corner_id": "C15",
+      "corner_id": "C13",
       "evidence_ids": [
-       "obs:63",
-       "obs:121",
-       "obs:136"
-      ],
-      "n": 18,
-      "observed": 0.6315,
-      "observed_kind": "normalized_dispersion"
-     },
-     {
-      "corner_id": "C16",
-      "evidence_ids": [
-       "obs:81",
-       "obs:96",
-       "obs:138",
-       "obs:153"
+       "obs:69",
+       "obs:82",
+       "obs:116",
+       "obs:128"
       ],
       "n": 59,
       "observed": 0.4989,
       "observed_kind": "normalized_dispersion"
      }
     ],
-    "n_corners": 13,
+    "n_corners": 11,
     "signal_status": "measured",
     "strength_expression": "You're repeating yourself \u2014 your inputs land in the same place lap after lap, which is what makes pace reproducible.",
     "technique": "repeatability"
@@ -651,7 +595,7 @@
      {
       "corner_id": "C01",
       "evidence_ids": [
-       "obs:84"
+       "obs:72"
       ],
       "n": 11,
       "observed": 0.0909,
@@ -660,14 +604,14 @@
      {
       "corner_id": "C02",
       "evidence_ids": [],
-      "n": 10,
+      "n": 9,
       "observed": 0.0,
       "observed_kind": "trigger_rate"
      },
      {
       "corner_id": "C03",
       "evidence_ids": [
-       "obs:69"
+       "obs:60"
       ],
       "n": 11,
       "observed": 0.0909,
@@ -676,7 +620,7 @@
      {
       "corner_id": "C04",
       "evidence_ids": [],
-      "n": 9,
+      "n": 8,
       "observed": 0.0,
       "observed_kind": "trigger_rate"
      },
@@ -690,7 +634,7 @@
      {
       "corner_id": "C06",
       "evidence_ids": [
-       "obs:72"
+       "obs:63"
       ],
       "n": 9,
       "observed": 0.1111,
@@ -704,13 +648,6 @@
       "observed_kind": "trigger_rate"
      },
      {
-      "corner_id": "C09",
-      "evidence_ids": [],
-      "n": 8,
-      "observed": 0.0,
-      "observed_kind": "trigger_rate"
-     },
-     {
       "corner_id": "C10",
       "evidence_ids": [],
       "n": 11,
@@ -720,7 +657,7 @@
      {
       "corner_id": "C11",
       "evidence_ids": [
-       "obs:135"
+       "obs:115"
       ],
       "n": 9,
       "observed": 0.1111,
@@ -728,26 +665,19 @@
      },
      {
       "corner_id": "C12",
-      "evidence_ids": [],
-      "n": 10,
-      "observed": 0.0,
-      "observed_kind": "trigger_rate"
-     },
-     {
-      "corner_id": "C14",
       "evidence_ids": [
-       "obs:24",
-       "obs:97",
-       "obs:110",
-       "obs:125",
-       "obs:154"
+       "obs:22",
+       "obs:83",
+       "obs:94",
+       "obs:105",
+       "obs:129"
       ],
       "n": 11,
       "observed": 0.4545,
       "observed_kind": "trigger_rate"
      }
     ],
-    "n_corners": 12,
+    "n_corners": 10,
     "signal_status": "measured",
     "strength_expression": "Clean handoff \u2014 you're off the brake before you're on the throttle, so the car always knows which axle it's working.",
     "technique": "pedal_overlap"
@@ -761,16 +691,16 @@
       "corner_id": "C01",
       "evidence_ids": [
        "obs:11",
-       "obs:25",
-       "obs:40",
-       "obs:54",
-       "obs:67",
+       "obs:23",
+       "obs:35",
+       "obs:48",
+       "obs:58",
+       "obs:72",
        "obs:84",
-       "obs:98",
-       "obs:111",
-       "obs:126",
-       "obs:140",
-       "obs:155"
+       "obs:95",
+       "obs:106",
+       "obs:118",
+       "obs:130"
       ],
       "n": 11,
       "observed": 381.1881,
@@ -780,34 +710,33 @@
       "corner_id": "C02",
       "evidence_ids": [
        "obs:12",
-       "obs:26",
-       "obs:41",
-       "obs:55",
-       "obs:68",
-       "obs:99",
-       "obs:112",
-       "obs:127",
-       "obs:142",
-       "obs:156"
+       "obs:24",
+       "obs:36",
+       "obs:49",
+       "obs:59",
+       "obs:85",
+       "obs:96",
+       "obs:107",
+       "obs:131"
       ],
-      "n": 10,
-      "observed": 366.8705,
+      "n": 9,
+      "observed": 373.6875,
       "observed_kind": "metric_median"
      },
      {
       "corner_id": "C03",
       "evidence_ids": [
        "obs:13",
-       "obs:27",
-       "obs:42",
-       "obs:56",
-       "obs:69",
-       "obs:87",
-       "obs:100",
-       "obs:113",
-       "obs:128",
-       "obs:143",
-       "obs:157"
+       "obs:25",
+       "obs:37",
+       "obs:50",
+       "obs:60",
+       "obs:74",
+       "obs:86",
+       "obs:97",
+       "obs:108",
+       "obs:120",
+       "obs:132"
       ],
       "n": 11,
       "observed": 400.643,
@@ -817,33 +746,32 @@
       "corner_id": "C04",
       "evidence_ids": [
        "obs:14",
-       "obs:28",
-       "obs:43",
-       "obs:57",
-       "obs:70",
-       "obs:88",
-       "obs:101",
-       "obs:129",
-       "obs:144"
+       "obs:38",
+       "obs:51",
+       "obs:61",
+       "obs:75",
+       "obs:87",
+       "obs:109",
+       "obs:121"
       ],
-      "n": 9,
-      "observed": 204.9773,
+      "n": 8,
+      "observed": 208.4019,
       "observed_kind": "metric_median"
      },
      {
       "corner_id": "C05",
       "evidence_ids": [
        "obs:15",
-       "obs:29",
-       "obs:44",
-       "obs:58",
-       "obs:71",
-       "obs:89",
-       "obs:102",
-       "obs:115",
-       "obs:130",
-       "obs:145",
-       "obs:159"
+       "obs:26",
+       "obs:39",
+       "obs:52",
+       "obs:62",
+       "obs:76",
+       "obs:88",
+       "obs:99",
+       "obs:110",
+       "obs:122",
+       "obs:134"
       ],
       "n": 11,
       "observed": 159.2531,
@@ -853,14 +781,14 @@
       "corner_id": "C06",
       "evidence_ids": [
        "obs:16",
-       "obs:30",
-       "obs:45",
-       "obs:72",
-       "obs:90",
-       "obs:103",
-       "obs:131",
-       "obs:146",
-       "obs:160"
+       "obs:27",
+       "obs:40",
+       "obs:63",
+       "obs:77",
+       "obs:89",
+       "obs:111",
+       "obs:123",
+       "obs:135"
       ],
       "n": 9,
       "observed": 303.3847,
@@ -870,35 +798,35 @@
       "corner_id": "C10",
       "evidence_ids": [
        "obs:20",
-       "obs:35",
-       "obs:49",
-       "obs:61",
-       "obs:77",
-       "obs:93",
-       "obs:106",
-       "obs:119",
-       "obs:134",
-       "obs:150",
-       "obs:164"
+       "obs:31",
+       "obs:44",
+       "obs:55",
+       "obs:67",
+       "obs:80",
+       "obs:92",
+       "obs:103",
+       "obs:114",
+       "obs:126",
+       "obs:139"
       ],
       "n": 11,
       "observed": 153.627,
       "observed_kind": "metric_median"
      },
      {
-      "corner_id": "C14",
+      "corner_id": "C12",
       "evidence_ids": [
-       "obs:24",
-       "obs:39",
-       "obs:53",
-       "obs:66",
-       "obs:82",
-       "obs:97",
-       "obs:110",
-       "obs:125",
-       "obs:139",
-       "obs:154",
-       "obs:168"
+       "obs:22",
+       "obs:34",
+       "obs:47",
+       "obs:57",
+       "obs:70",
+       "obs:83",
+       "obs:94",
+       "obs:105",
+       "obs:117",
+       "obs:129",
+       "obs:141"
       ],
       "n": 11,
       "observed": 456.3917,
@@ -919,16 +847,16 @@
       "corner_id": "C01",
       "evidence_ids": [
        "obs:11",
-       "obs:25",
-       "obs:40",
-       "obs:54",
-       "obs:67",
+       "obs:23",
+       "obs:35",
+       "obs:48",
+       "obs:58",
+       "obs:72",
        "obs:84",
-       "obs:98",
-       "obs:111",
-       "obs:126",
-       "obs:140",
-       "obs:155"
+       "obs:95",
+       "obs:106",
+       "obs:118",
+       "obs:130"
       ],
       "n": 11,
       "observed": 0.2423,
@@ -938,16 +866,16 @@
       "corner_id": "C03",
       "evidence_ids": [
        "obs:13",
-       "obs:27",
-       "obs:42",
-       "obs:56",
-       "obs:69",
-       "obs:87",
-       "obs:100",
-       "obs:113",
-       "obs:128",
-       "obs:143",
-       "obs:157"
+       "obs:25",
+       "obs:37",
+       "obs:50",
+       "obs:60",
+       "obs:74",
+       "obs:86",
+       "obs:97",
+       "obs:108",
+       "obs:120",
+       "obs:132"
       ],
       "n": 11,
       "observed": 0.2372,
@@ -957,16 +885,16 @@
       "corner_id": "C05",
       "evidence_ids": [
        "obs:15",
-       "obs:29",
-       "obs:44",
-       "obs:58",
-       "obs:71",
-       "obs:89",
-       "obs:102",
-       "obs:115",
-       "obs:130",
-       "obs:145",
-       "obs:159"
+       "obs:26",
+       "obs:39",
+       "obs:52",
+       "obs:62",
+       "obs:76",
+       "obs:88",
+       "obs:99",
+       "obs:110",
+       "obs:122",
+       "obs:134"
       ],
       "n": 11,
       "observed": 0.1286,
@@ -976,14 +904,14 @@
       "corner_id": "C06",
       "evidence_ids": [
        "obs:16",
-       "obs:30",
-       "obs:45",
-       "obs:72",
-       "obs:90",
-       "obs:103",
-       "obs:131",
-       "obs:146",
-       "obs:160"
+       "obs:27",
+       "obs:40",
+       "obs:63",
+       "obs:77",
+       "obs:89",
+       "obs:111",
+       "obs:123",
+       "obs:135"
       ],
       "n": 9,
       "observed": 0.0,
@@ -993,35 +921,35 @@
       "corner_id": "C10",
       "evidence_ids": [
        "obs:20",
-       "obs:35",
-       "obs:49",
-       "obs:61",
-       "obs:77",
-       "obs:93",
-       "obs:106",
-       "obs:119",
-       "obs:134",
-       "obs:150",
-       "obs:164"
+       "obs:31",
+       "obs:44",
+       "obs:55",
+       "obs:67",
+       "obs:80",
+       "obs:92",
+       "obs:103",
+       "obs:114",
+       "obs:126",
+       "obs:139"
       ],
       "n": 11,
       "observed": 0.0,
       "observed_kind": "metric_median"
      },
      {
-      "corner_id": "C14",
+      "corner_id": "C12",
       "evidence_ids": [
-       "obs:24",
-       "obs:39",
-       "obs:53",
-       "obs:66",
-       "obs:82",
-       "obs:97",
-       "obs:110",
-       "obs:125",
-       "obs:139",
-       "obs:154",
-       "obs:168"
+       "obs:22",
+       "obs:34",
+       "obs:47",
+       "obs:57",
+       "obs:70",
+       "obs:83",
+       "obs:94",
+       "obs:105",
+       "obs:117",
+       "obs:129",
+       "obs:141"
       ],
       "n": 11,
       "observed": 0.1693,
@@ -1042,16 +970,16 @@
       "corner_id": "C01",
       "evidence_ids": [
        "obs:11",
-       "obs:25",
-       "obs:40",
-       "obs:54",
-       "obs:67",
+       "obs:23",
+       "obs:35",
+       "obs:48",
+       "obs:58",
+       "obs:72",
        "obs:84",
-       "obs:98",
-       "obs:111",
-       "obs:126",
-       "obs:140",
-       "obs:155"
+       "obs:95",
+       "obs:106",
+       "obs:118",
+       "obs:130"
       ],
       "n": 11,
       "observed": 1.256,
@@ -1061,16 +989,16 @@
       "corner_id": "C03",
       "evidence_ids": [
        "obs:13",
-       "obs:27",
-       "obs:42",
-       "obs:56",
-       "obs:69",
-       "obs:87",
-       "obs:100",
-       "obs:113",
-       "obs:128",
-       "obs:143",
-       "obs:157"
+       "obs:25",
+       "obs:37",
+       "obs:50",
+       "obs:60",
+       "obs:74",
+       "obs:86",
+       "obs:97",
+       "obs:108",
+       "obs:120",
+       "obs:132"
       ],
       "n": 11,
       "observed": 0.3981,
@@ -1080,16 +1008,16 @@
       "corner_id": "C05",
       "evidence_ids": [
        "obs:15",
-       "obs:29",
-       "obs:44",
-       "obs:58",
-       "obs:71",
-       "obs:89",
-       "obs:102",
-       "obs:115",
-       "obs:130",
-       "obs:145",
-       "obs:159"
+       "obs:26",
+       "obs:39",
+       "obs:52",
+       "obs:62",
+       "obs:76",
+       "obs:88",
+       "obs:99",
+       "obs:110",
+       "obs:122",
+       "obs:134"
       ],
       "n": 11,
       "observed": 0.4344,
@@ -1099,14 +1027,14 @@
       "corner_id": "C06",
       "evidence_ids": [
        "obs:16",
-       "obs:30",
-       "obs:45",
-       "obs:72",
-       "obs:90",
-       "obs:103",
-       "obs:131",
-       "obs:146",
-       "obs:160"
+       "obs:27",
+       "obs:40",
+       "obs:63",
+       "obs:77",
+       "obs:89",
+       "obs:111",
+       "obs:123",
+       "obs:135"
       ],
       "n": 9,
       "observed": 0.8462,
@@ -1116,35 +1044,35 @@
       "corner_id": "C10",
       "evidence_ids": [
        "obs:20",
-       "obs:35",
-       "obs:49",
-       "obs:61",
-       "obs:77",
-       "obs:93",
-       "obs:106",
-       "obs:119",
-       "obs:134",
-       "obs:150",
-       "obs:164"
+       "obs:31",
+       "obs:44",
+       "obs:55",
+       "obs:67",
+       "obs:80",
+       "obs:92",
+       "obs:103",
+       "obs:114",
+       "obs:126",
+       "obs:139"
       ],
       "n": 11,
       "observed": 0.9679,
       "observed_kind": "metric_median"
      },
      {
-      "corner_id": "C14",
+      "corner_id": "C12",
       "evidence_ids": [
-       "obs:24",
-       "obs:39",
-       "obs:53",
-       "obs:66",
-       "obs:82",
-       "obs:97",
-       "obs:110",
-       "obs:125",
-       "obs:139",
-       "obs:154",
-       "obs:168"
+       "obs:22",
+       "obs:34",
+       "obs:47",
+       "obs:57",
+       "obs:70",
+       "obs:83",
+       "obs:94",
+       "obs:105",
+       "obs:117",
+       "obs:129",
+       "obs:141"
       ],
       "n": 11,
       "observed": 0.4148,
@@ -1165,16 +1093,16 @@
       "corner_id": "C01",
       "evidence_ids": [
        "obs:11",
-       "obs:25",
-       "obs:40",
-       "obs:54",
-       "obs:67",
+       "obs:23",
+       "obs:35",
+       "obs:48",
+       "obs:58",
+       "obs:72",
        "obs:84",
-       "obs:98",
-       "obs:111",
-       "obs:126",
-       "obs:140",
-       "obs:155"
+       "obs:95",
+       "obs:106",
+       "obs:118",
+       "obs:130"
       ],
       "n": 11,
       "observed": 0.2733,
@@ -1184,16 +1112,16 @@
       "corner_id": "C03",
       "evidence_ids": [
        "obs:13",
-       "obs:27",
-       "obs:42",
-       "obs:56",
-       "obs:69",
-       "obs:87",
-       "obs:100",
-       "obs:113",
-       "obs:128",
-       "obs:143",
-       "obs:157"
+       "obs:25",
+       "obs:37",
+       "obs:50",
+       "obs:60",
+       "obs:74",
+       "obs:86",
+       "obs:97",
+       "obs:108",
+       "obs:120",
+       "obs:132"
       ],
       "n": 11,
       "observed": 0.5119,
@@ -1203,16 +1131,16 @@
       "corner_id": "C05",
       "evidence_ids": [
        "obs:15",
-       "obs:29",
-       "obs:44",
-       "obs:58",
-       "obs:71",
-       "obs:89",
-       "obs:102",
-       "obs:115",
-       "obs:130",
-       "obs:145",
-       "obs:159"
+       "obs:26",
+       "obs:39",
+       "obs:52",
+       "obs:62",
+       "obs:76",
+       "obs:88",
+       "obs:99",
+       "obs:110",
+       "obs:122",
+       "obs:134"
       ],
       "n": 11,
       "observed": 0.1606,
@@ -1222,14 +1150,14 @@
       "corner_id": "C06",
       "evidence_ids": [
        "obs:16",
-       "obs:30",
-       "obs:45",
-       "obs:72",
-       "obs:90",
-       "obs:103",
-       "obs:131",
-       "obs:146",
-       "obs:160"
+       "obs:27",
+       "obs:40",
+       "obs:63",
+       "obs:77",
+       "obs:89",
+       "obs:111",
+       "obs:123",
+       "obs:135"
       ],
       "n": 9,
       "observed": 0.1487,
@@ -1239,35 +1167,35 @@
       "corner_id": "C10",
       "evidence_ids": [
        "obs:20",
-       "obs:35",
-       "obs:49",
-       "obs:61",
-       "obs:77",
-       "obs:93",
-       "obs:106",
-       "obs:119",
-       "obs:134",
-       "obs:150",
-       "obs:164"
+       "obs:31",
+       "obs:44",
+       "obs:55",
+       "obs:67",
+       "obs:80",
+       "obs:92",
+       "obs:103",
+       "obs:114",
+       "obs:126",
+       "obs:139"
       ],
       "n": 11,
       "observed": 0.1878,
       "observed_kind": "metric_iqr"
      },
      {
-      "corner_id": "C14",
+      "corner_id": "C12",
       "evidence_ids": [
-       "obs:24",
-       "obs:39",
-       "obs:53",
-       "obs:66",
-       "obs:82",
-       "obs:97",
-       "obs:110",
-       "obs:125",
-       "obs:139",
-       "obs:154",
-       "obs:168"
+       "obs:22",
+       "obs:34",
+       "obs:47",
+       "obs:57",
+       "obs:70",
+       "obs:83",
+       "obs:94",
+       "obs:105",
+       "obs:117",
+       "obs:129",
+       "obs:141"
       ],
       "n": 11,
       "observed": 0.3658,
@@ -1320,7 +1248,7 @@
       "observed_kind": "trigger_rate"
      },
      {
-      "corner_id": "C14",
+      "corner_id": "C12",
       "evidence_ids": [],
       "n": 11,
       "observed": 0.0,
@@ -1341,16 +1269,16 @@
       "corner_id": "C01",
       "evidence_ids": [
        "obs:11",
-       "obs:25",
-       "obs:40",
-       "obs:54",
-       "obs:67",
+       "obs:23",
+       "obs:35",
+       "obs:48",
+       "obs:58",
+       "obs:72",
        "obs:84",
-       "obs:98",
-       "obs:111",
-       "obs:126",
-       "obs:140",
-       "obs:155"
+       "obs:95",
+       "obs:106",
+       "obs:118",
+       "obs:130"
       ],
       "n": 11,
       "observed": 1.6123,
@@ -1360,16 +1288,16 @@
       "corner_id": "C03",
       "evidence_ids": [
        "obs:13",
-       "obs:27",
-       "obs:42",
-       "obs:56",
-       "obs:69",
-       "obs:87",
-       "obs:100",
-       "obs:113",
-       "obs:128",
-       "obs:143",
-       "obs:157"
+       "obs:25",
+       "obs:37",
+       "obs:50",
+       "obs:60",
+       "obs:74",
+       "obs:86",
+       "obs:97",
+       "obs:108",
+       "obs:120",
+       "obs:132"
       ],
       "n": 11,
       "observed": 1.5206,
@@ -1379,33 +1307,32 @@
       "corner_id": "C04",
       "evidence_ids": [
        "obs:14",
-       "obs:28",
-       "obs:43",
-       "obs:57",
-       "obs:70",
-       "obs:88",
-       "obs:101",
-       "obs:129",
-       "obs:144"
+       "obs:38",
+       "obs:51",
+       "obs:61",
+       "obs:75",
+       "obs:87",
+       "obs:109",
+       "obs:121"
       ],
-      "n": 9,
-      "observed": 1.7335,
+      "n": 8,
+      "observed": 1.7701,
       "observed_kind": "metric_median"
      },
      {
       "corner_id": "C05",
       "evidence_ids": [
        "obs:15",
-       "obs:29",
-       "obs:44",
-       "obs:58",
-       "obs:71",
-       "obs:89",
-       "obs:102",
-       "obs:115",
-       "obs:130",
-       "obs:145",
-       "obs:159"
+       "obs:26",
+       "obs:39",
+       "obs:52",
+       "obs:62",
+       "obs:76",
+       "obs:88",
+       "obs:99",
+       "obs:110",
+       "obs:122",
+       "obs:134"
       ],
       "n": 11,
       "observed": 1.4785,
@@ -1415,35 +1342,35 @@
       "corner_id": "C10",
       "evidence_ids": [
        "obs:20",
-       "obs:35",
-       "obs:49",
-       "obs:61",
-       "obs:77",
-       "obs:93",
-       "obs:106",
-       "obs:119",
-       "obs:134",
-       "obs:150",
-       "obs:164"
+       "obs:31",
+       "obs:44",
+       "obs:55",
+       "obs:67",
+       "obs:80",
+       "obs:92",
+       "obs:103",
+       "obs:114",
+       "obs:126",
+       "obs:139"
       ],
       "n": 11,
       "observed": 1.3798,
       "observed_kind": "metric_median"
      },
      {
-      "corner_id": "C14",
+      "corner_id": "C12",
       "evidence_ids": [
-       "obs:24",
-       "obs:39",
-       "obs:53",
-       "obs:66",
-       "obs:82",
-       "obs:97",
-       "obs:110",
-       "obs:125",
-       "obs:139",
-       "obs:154",
-       "obs:168"
+       "obs:22",
+       "obs:34",
+       "obs:47",
+       "obs:57",
+       "obs:70",
+       "obs:83",
+       "obs:94",
+       "obs:105",
+       "obs:117",
+       "obs:129",
+       "obs:141"
       ],
       "n": 11,
       "observed": 1.6608,
@@ -1456,124 +1383,6 @@
     "technique": "exit_acceleration"
    },
    {
-    "coaching_principle_id": "cp.throttle_modulation.one_squeeze",
-    "driving_principle": "The throttle is a commitment, not a question. Each lift-and-stab between pickup and full throttle unloads the rear, then asks it to take load again \u2014 the car never settles, and the exit speed that should carry down the straight is spent managing the weight transfer instead. One progressive squeeze lets the rear load once and stay loaded.",
-    "fundamental": "corner_exit",
-    "instances": [
-     {
-      "corner_id": "C03",
-      "evidence_ids": [
-       "obs:13",
-       "obs:27",
-       "obs:42",
-       "obs:56",
-       "obs:69",
-       "obs:87",
-       "obs:100",
-       "obs:113",
-       "obs:128",
-       "obs:143",
-       "obs:157"
-      ],
-      "n": 11,
-      "observed": 0.0,
-      "observed_kind": "metric_median"
-     },
-     {
-      "corner_id": "C04",
-      "evidence_ids": [
-       "obs:14",
-       "obs:28",
-       "obs:43",
-       "obs:57",
-       "obs:70",
-       "obs:88",
-       "obs:101",
-       "obs:129",
-       "obs:144"
-      ],
-      "n": 9,
-      "observed": 0.0,
-      "observed_kind": "metric_median"
-     },
-     {
-      "corner_id": "C05",
-      "evidence_ids": [
-       "obs:15",
-       "obs:29",
-       "obs:44",
-       "obs:58",
-       "obs:71",
-       "obs:89",
-       "obs:102",
-       "obs:115",
-       "obs:130",
-       "obs:145",
-       "obs:159"
-      ],
-      "n": 11,
-      "observed": 0.0,
-      "observed_kind": "metric_median"
-     },
-     {
-      "corner_id": "C06",
-      "evidence_ids": [
-       "obs:16",
-       "obs:30",
-       "obs:45",
-       "obs:72",
-       "obs:90",
-       "obs:103",
-       "obs:131",
-       "obs:146",
-       "obs:160"
-      ],
-      "n": 9,
-      "observed": 0.0,
-      "observed_kind": "metric_median"
-     },
-     {
-      "corner_id": "C09",
-      "evidence_ids": [
-       "obs:19",
-       "obs:48",
-       "obs:76",
-       "obs:92",
-       "obs:118",
-       "obs:133",
-       "obs:149",
-       "obs:163"
-      ],
-      "n": 8,
-      "observed": 0.0,
-      "observed_kind": "metric_median"
-     },
-     {
-      "corner_id": "C14",
-      "evidence_ids": [
-       "obs:24",
-       "obs:39",
-       "obs:53",
-       "obs:66",
-       "obs:82",
-       "obs:97",
-       "obs:110",
-       "obs:125",
-       "obs:139",
-       "obs:154",
-       "obs:168"
-      ],
-      "n": 11,
-      "observed": 0.0,
-      "observed_kind": "metric_median"
-     }
-    ],
-    "n_corners": 6,
-    "signal_status": "measured",
-    "strength_expression": "Your throttle application is clean \u2014 one progressive squeeze from pickup to full throttle.",
-    "technique": "throttle_modulation"
-   },
-   {
     "coaching_principle_id": "cp.trail_braking.carry_the_brake",
     "driving_principle": "Braking and steering draw on one front-tire budget. Releasing the brake completely before turn-in unloads the nose at the exact moment it needs load to bite and rotate; carrying a shrinking brake pressure past turn-in keeps the front planted while the steering takes over the budget.",
     "fundamental": "braking",
@@ -1582,16 +1391,16 @@
       "corner_id": "C01",
       "evidence_ids": [
        "obs:11",
-       "obs:25",
-       "obs:40",
-       "obs:54",
-       "obs:67",
+       "obs:23",
+       "obs:35",
+       "obs:48",
+       "obs:58",
+       "obs:72",
        "obs:84",
-       "obs:98",
-       "obs:111",
-       "obs:126",
-       "obs:140",
-       "obs:155"
+       "obs:95",
+       "obs:106",
+       "obs:118",
+       "obs:130"
       ],
       "n": 11,
       "observed": 1.9333,
@@ -1601,16 +1410,16 @@
       "corner_id": "C03",
       "evidence_ids": [
        "obs:13",
-       "obs:27",
-       "obs:42",
-       "obs:56",
-       "obs:69",
-       "obs:87",
-       "obs:100",
-       "obs:113",
-       "obs:128",
-       "obs:143",
-       "obs:157"
+       "obs:25",
+       "obs:37",
+       "obs:50",
+       "obs:60",
+       "obs:74",
+       "obs:86",
+       "obs:97",
+       "obs:108",
+       "obs:120",
+       "obs:132"
       ],
       "n": 11,
       "observed": 1.9,
@@ -1620,16 +1429,16 @@
       "corner_id": "C05",
       "evidence_ids": [
        "obs:15",
-       "obs:29",
-       "obs:44",
-       "obs:58",
-       "obs:71",
-       "obs:89",
-       "obs:102",
-       "obs:115",
-       "obs:130",
-       "obs:145",
-       "obs:159"
+       "obs:26",
+       "obs:39",
+       "obs:52",
+       "obs:62",
+       "obs:76",
+       "obs:88",
+       "obs:99",
+       "obs:110",
+       "obs:122",
+       "obs:134"
       ],
       "n": 11,
       "observed": 1.6667,
@@ -1639,14 +1448,14 @@
       "corner_id": "C06",
       "evidence_ids": [
        "obs:16",
-       "obs:30",
-       "obs:45",
-       "obs:72",
-       "obs:90",
-       "obs:103",
-       "obs:131",
-       "obs:146",
-       "obs:160"
+       "obs:27",
+       "obs:40",
+       "obs:63",
+       "obs:77",
+       "obs:89",
+       "obs:111",
+       "obs:123",
+       "obs:135"
       ],
       "n": 9,
       "observed": 0.6167,
@@ -1656,35 +1465,35 @@
       "corner_id": "C10",
       "evidence_ids": [
        "obs:20",
-       "obs:35",
-       "obs:49",
-       "obs:61",
-       "obs:77",
-       "obs:93",
-       "obs:106",
-       "obs:119",
-       "obs:134",
-       "obs:150",
-       "obs:164"
+       "obs:31",
+       "obs:44",
+       "obs:55",
+       "obs:67",
+       "obs:80",
+       "obs:92",
+       "obs:103",
+       "obs:114",
+       "obs:126",
+       "obs:139"
       ],
       "n": 11,
       "observed": 0.4167,
       "observed_kind": "metric_median"
      },
      {
-      "corner_id": "C14",
+      "corner_id": "C12",
       "evidence_ids": [
-       "obs:24",
-       "obs:39",
-       "obs:53",
-       "obs:66",
-       "obs:82",
-       "obs:97",
-       "obs:110",
-       "obs:125",
-       "obs:139",
-       "obs:154",
-       "obs:168"
+       "obs:22",
+       "obs:34",
+       "obs:47",
+       "obs:57",
+       "obs:70",
+       "obs:83",
+       "obs:94",
+       "obs:105",
+       "obs:117",
+       "obs:129",
+       "obs:141"
       ],
       "n": 11,
       "observed": 2.8833,
@@ -1697,6 +1506,107 @@
     "technique": "trail_braking"
    },
    {
+    "coaching_principle_id": "cp.throttle_modulation.one_squeeze",
+    "driving_principle": "The throttle is a commitment, not a question. Each lift-and-stab between pickup and full throttle unloads the rear, then asks it to take load again \u2014 the car never settles, and the exit speed that should carry down the straight is spent managing the weight transfer instead. One progressive squeeze lets the rear load once and stay loaded.",
+    "fundamental": "corner_exit",
+    "instances": [
+     {
+      "corner_id": "C03",
+      "evidence_ids": [
+       "obs:13",
+       "obs:25",
+       "obs:37",
+       "obs:50",
+       "obs:60",
+       "obs:74",
+       "obs:86",
+       "obs:97",
+       "obs:108",
+       "obs:120",
+       "obs:132"
+      ],
+      "n": 11,
+      "observed": 0.0,
+      "observed_kind": "metric_median"
+     },
+     {
+      "corner_id": "C04",
+      "evidence_ids": [
+       "obs:14",
+       "obs:38",
+       "obs:51",
+       "obs:61",
+       "obs:75",
+       "obs:87",
+       "obs:109",
+       "obs:121"
+      ],
+      "n": 8,
+      "observed": 0.0,
+      "observed_kind": "metric_median"
+     },
+     {
+      "corner_id": "C05",
+      "evidence_ids": [
+       "obs:15",
+       "obs:26",
+       "obs:39",
+       "obs:52",
+       "obs:62",
+       "obs:76",
+       "obs:88",
+       "obs:99",
+       "obs:110",
+       "obs:122",
+       "obs:134"
+      ],
+      "n": 11,
+      "observed": 0.0,
+      "observed_kind": "metric_median"
+     },
+     {
+      "corner_id": "C06",
+      "evidence_ids": [
+       "obs:16",
+       "obs:27",
+       "obs:40",
+       "obs:63",
+       "obs:77",
+       "obs:89",
+       "obs:111",
+       "obs:123",
+       "obs:135"
+      ],
+      "n": 9,
+      "observed": 0.0,
+      "observed_kind": "metric_median"
+     },
+     {
+      "corner_id": "C12",
+      "evidence_ids": [
+       "obs:22",
+       "obs:34",
+       "obs:47",
+       "obs:57",
+       "obs:70",
+       "obs:83",
+       "obs:94",
+       "obs:105",
+       "obs:117",
+       "obs:129",
+       "obs:141"
+      ],
+      "n": 11,
+      "observed": 0.0,
+      "observed_kind": "metric_median"
+     }
+    ],
+    "n_corners": 5,
+    "signal_status": "measured",
+    "strength_expression": "Your throttle application is clean \u2014 one progressive squeeze from pickup to full throttle.",
+    "technique": "throttle_modulation"
+   },
+   {
     "coaching_principle_id": "cp.coasting.always_working",
     "driving_principle": "Neither pedal working means neither axle is doing anything useful \u2014 the car coasts through time that braking, turning, or driving could have used.",
     "fundamental": "rotation",
@@ -1705,10 +1615,10 @@
       "corner_id": "C01",
       "evidence_ids": [
        "obs:11",
-       "obs:67",
-       "obs:111",
-       "obs:126",
-       "obs:140"
+       "obs:58",
+       "obs:95",
+       "obs:106",
+       "obs:118"
       ],
       "n": 11,
       "observed": 0.4545,
@@ -1717,11 +1627,11 @@
      {
       "corner_id": "C03",
       "evidence_ids": [
-       "obs:42",
-       "obs:56",
-       "obs:87",
-       "obs:143",
-       "obs:157"
+       "obs:37",
+       "obs:50",
+       "obs:74",
+       "obs:120",
+       "obs:132"
       ],
       "n": 11,
       "observed": 0.4545,
@@ -1730,9 +1640,9 @@
      {
       "corner_id": "C06",
       "evidence_ids": [
-       "obs:30",
-       "obs:72",
-       "obs:103"
+       "obs:27",
+       "obs:63",
+       "obs:89"
       ],
       "n": 9,
       "observed": 0.3333,
@@ -1741,11 +1651,11 @@
      {
       "corner_id": "C10",
       "evidence_ids": [
-       "obs:35",
-       "obs:77",
-       "obs:106",
-       "obs:119",
-       "obs:150"
+       "obs:31",
+       "obs:67",
+       "obs:92",
+       "obs:103",
+       "obs:126"
       ],
       "n": 11,
       "observed": 0.4545,
@@ -1758,92 +1668,6 @@
     "technique": "coasting"
    },
    {
-    "coaching_principle_id": "cp.rotation_efficiency.carry_the_middle",
-    "driving_principle": "Mid-corner speed compounds down the following straight; an entry-braking gain rarely does. A real, repeatable gap between your faster and slower laps through the middle of a corner is where the lap time actually is.",
-    "fundamental": "rotation",
-    "instances": [
-     {
-      "corner_id": "C02",
-      "evidence_ids": [
-       "obs:12",
-       "obs:26",
-       "obs:41",
-       "obs:55",
-       "obs:68",
-       "obs:99",
-       "obs:112",
-       "obs:127",
-       "obs:142",
-       "obs:156"
-      ],
-      "n": 10,
-      "observed": 0.006,
-      "observed_kind": "seconds_lost"
-     },
-     {
-      "corner_id": "C03",
-      "evidence_ids": [
-       "obs:13",
-       "obs:27",
-       "obs:42",
-       "obs:56",
-       "obs:69",
-       "obs:87",
-       "obs:100",
-       "obs:113",
-       "obs:128",
-       "obs:143",
-       "obs:157"
-      ],
-      "n": 11,
-      "observed": -0.1778,
-      "observed_kind": "seconds_lost"
-     },
-     {
-      "corner_id": "C10",
-      "evidence_ids": [
-       "obs:20",
-       "obs:35",
-       "obs:49",
-       "obs:61",
-       "obs:77",
-       "obs:93",
-       "obs:106",
-       "obs:119",
-       "obs:134",
-       "obs:150",
-       "obs:164"
-      ],
-      "n": 11,
-      "observed": 0.0215,
-      "observed_kind": "seconds_lost"
-     },
-     {
-      "corner_id": "C14",
-      "evidence_ids": [
-       "obs:24",
-       "obs:39",
-       "obs:53",
-       "obs:66",
-       "obs:82",
-       "obs:97",
-       "obs:110",
-       "obs:125",
-       "obs:139",
-       "obs:154",
-       "obs:168"
-      ],
-      "n": 11,
-      "observed": -0.3342,
-      "observed_kind": "seconds_lost"
-     }
-    ],
-    "n_corners": 4,
-    "signal_status": "measured",
-    "strength_expression": "Your mid-corner speed holds up \u2014 there's no repeatable gap between your quicker and slower laps through the middle.",
-    "technique": "rotation_efficiency"
-   },
-   {
     "coaching_principle_id": "cp.turn_in.one_commitment",
     "driving_principle": "Every extra steering correction between turn-in and apex is the car negotiating a line you haven't committed to \u2014 each one scrubs speed the corner didn't need to lose.",
     "fundamental": "rotation",
@@ -1851,10 +1675,10 @@
      {
       "corner_id": "C03",
       "evidence_ids": [
-       "obs:56",
-       "obs:69",
-       "obs:113",
-       "obs:128"
+       "obs:50",
+       "obs:60",
+       "obs:97",
+       "obs:108"
       ],
       "n": 11,
       "observed": 0.3636,
@@ -1863,18 +1687,18 @@
      {
       "corner_id": "C04",
       "evidence_ids": [
-       "obs:70"
+       "obs:61"
       ],
-      "n": 9,
-      "observed": 0.1111,
+      "n": 8,
+      "observed": 0.125,
       "observed_kind": "trigger_rate"
      },
      {
       "corner_id": "C05",
       "evidence_ids": [
        "obs:15",
-       "obs:44",
-       "obs:145"
+       "obs:39",
+       "obs:122"
       ],
       "n": 11,
       "observed": 0.2727,
@@ -1883,8 +1707,8 @@
      {
       "corner_id": "C10",
       "evidence_ids": [
-       "obs:119",
-       "obs:150"
+       "obs:103",
+       "obs:126"
       ],
       "n": 11,
       "observed": 0.1818,
@@ -1895,6 +1719,74 @@
     "signal_status": "measured",
     "strength_expression": "You're committing to the line \u2014 turn-in to apex on one input, with no mid-corner renegotiation.",
     "technique": "turn_in"
+   },
+   {
+    "coaching_principle_id": "cp.rotation_efficiency.carry_the_middle",
+    "driving_principle": "Mid-corner speed compounds down the following straight; an entry-braking gain rarely does. A real, repeatable gap between your faster and slower laps through the middle of a corner is where the lap time actually is.",
+    "fundamental": "rotation",
+    "instances": [
+     {
+      "corner_id": "C03",
+      "evidence_ids": [
+       "obs:13",
+       "obs:25",
+       "obs:37",
+       "obs:50",
+       "obs:60",
+       "obs:74",
+       "obs:86",
+       "obs:97",
+       "obs:108",
+       "obs:120",
+       "obs:132"
+      ],
+      "n": 11,
+      "observed": -0.1778,
+      "observed_kind": "seconds_lost"
+     },
+     {
+      "corner_id": "C10",
+      "evidence_ids": [
+       "obs:20",
+       "obs:31",
+       "obs:44",
+       "obs:55",
+       "obs:67",
+       "obs:80",
+       "obs:92",
+       "obs:103",
+       "obs:114",
+       "obs:126",
+       "obs:139"
+      ],
+      "n": 11,
+      "observed": 0.0215,
+      "observed_kind": "seconds_lost"
+     },
+     {
+      "corner_id": "C12",
+      "evidence_ids": [
+       "obs:22",
+       "obs:34",
+       "obs:47",
+       "obs:57",
+       "obs:70",
+       "obs:83",
+       "obs:94",
+       "obs:105",
+       "obs:117",
+       "obs:129",
+       "obs:141"
+      ],
+      "n": 11,
+      "observed": -0.3342,
+      "observed_kind": "seconds_lost"
+     }
+    ],
+    "n_corners": 3,
+    "signal_status": "measured",
+    "strength_expression": "Your mid-corner speed holds up \u2014 there's no repeatable gap between your quicker and slower laps through the middle.",
+    "technique": "rotation_efficiency"
    }
   ],
   "tendencies": []
@@ -2095,31 +1987,9 @@
    }
   },
   {
-   "apex_pct": 83.96,
-   "class": "fast",
-   "corner_id": "C12",
-   "windows": {
-    "apex": 0.83963,
-    "entry_start": null,
-    "exit_end": 0.83963,
-    "turn_in": 0.83963
-   }
-  },
-  {
-   "apex_pct": 89.6,
-   "class": "fast",
-   "corner_id": "C13",
-   "windows": {
-    "apex": 0.896039,
-    "entry_start": null,
-    "exit_end": 0.897411,
-    "turn_in": 0.874801
-   }
-  },
-  {
    "apex_pct": 97.35,
    "class": "slow",
-   "corner_id": "C14",
+   "corner_id": "C12",
    "windows": {
     "apex": 0.973454,
     "entry_start": 0.942969,
@@ -2128,20 +1998,9 @@
    }
   },
   {
-   "apex_pct": 75.77,
-   "class": "medium",
-   "corner_id": "C15",
-   "windows": {
-    "apex": 0.757698,
-    "entry_start": null,
-    "exit_end": 0.757698,
-    "turn_in": 0.757698
-   }
-  },
-  {
    "apex_pct": 87.81,
    "class": "fast",
-   "corner_id": "C16",
+   "corner_id": "C13",
    "windows": {
     "apex": 0.878116,
     "entry_start": 0.863957,
@@ -2152,29 +2011,29 @@
  ],
  "cumulative_loss": {
   "by_class": {
-   "fast": 0.194898,
-   "medium": 1.668169,
+   "fast": 0.186877,
+   "medium": 1.660789,
    "slow": 1.494634
   },
   "by_phase": {
-   "entry": 0.6129,
-   "exit": 1.056571,
-   "mid": 1.688231
+   "entry": 0.615981,
+   "exit": 1.083477,
+   "mid": 1.642842
   },
   "outliers_screened": {
    "C01:entry": 1,
    "C01:exit": 3,
    "C02:mid": 1,
    "C03:exit": 1,
+   "C04:entry": 1,
    "C05:exit": 2,
    "C06:exit": 1,
    "C06:mid": 2,
    "C07:entry": 1,
    "C07:mid": 1,
-   "C09:entry": 1,
-   "C13:exit": 3,
-   "C14:exit": 1,
-   "C16:exit": 1
+   "C09:mid": 1,
+   "C12:exit": 1,
+   "C13:exit": 1
   },
   "per_corner": {
    "C01": {
@@ -2183,7 +2042,7 @@
     "mid": 0.269127
    },
    "C02": {
-    "mid": 0.116027
+    "mid": 0.135527
    },
    "C03": {
     "entry": 0.13277,
@@ -2191,9 +2050,9 @@
     "mid": 0.208176
    },
    "C04": {
-    "entry": 0.019137,
-    "exit": 0.070629,
-    "mid": 0.130074
+    "entry": 0.017809,
+    "exit": 0.092423,
+    "mid": 0.100941
    },
    "C05": {
     "entry": 0.08402,
@@ -2213,25 +2072,21 @@
     "exit": 0.110957
    },
    "C09": {
-    "entry": 0.058792,
-    "exit": 0.020108,
-    "mid": 0.149279
+    "entry": 0.063202,
+    "exit": 0.025337,
+    "mid": 0.140929
    },
    "C10": {
     "entry": 0.083274,
     "exit": 0.242774,
     "mid": 0.047823
    },
-   "C13": {
-    "exit": 0.000116,
-    "mid": 0.027404
-   },
-   "C14": {
+   "C12": {
     "entry": 0.153247,
     "exit": 0.052278,
     "mid": 0.590597
    },
-   "C16": {
+   "C13": {
     "entry": 0.022855,
     "exit": 0.026654,
     "mid": 0.001841
@@ -2244,7 +2099,7 @@
     "mid": 11
    },
    "C02": {
-    "mid": 10
+    "mid": 9
    },
    "C03": {
     "entry": 11,
@@ -2252,9 +2107,9 @@
     "mid": 11
    },
    "C04": {
-    "entry": 9,
-    "exit": 9,
-    "mid": 9
+    "entry": 8,
+    "exit": 8,
+    "mid": 8
    },
    "C05": {
     "entry": 11,
@@ -2274,25 +2129,21 @@
     "exit": 10
    },
    "C09": {
-    "entry": 8,
-    "exit": 8,
-    "mid": 8
+    "entry": 7,
+    "exit": 7,
+    "mid": 7
    },
    "C10": {
     "entry": 11,
     "exit": 11,
     "mid": 11
    },
-   "C13": {
-    "exit": 7,
-    "mid": 7
-   },
-   "C14": {
+   "C12": {
     "entry": 11,
     "exit": 11,
     "mid": 11
    },
-   "C16": {
+   "C13": {
     "entry": 4,
     "exit": 4,
     "mid": 4
@@ -2300,18 +2151,17 @@
   },
   "per_corner_total": {
    "C01": 0.45367,
-   "C02": 0.116027,
+   "C02": 0.135527,
    "C03": 0.61819,
-   "C04": 0.219841,
+   "C04": 0.211173,
    "C05": 0.244843,
    "C06": 0.091668,
    "C07": 0.025463,
    "C08": 0.110957,
-   "C09": 0.22818,
+   "C09": 0.229467,
    "C10": 0.37387,
-   "C13": 0.02752,
-   "C14": 0.796121,
-   "C16": 0.05135
+   "C12": 0.796121,
+   "C13": 0.05135
   }
  },
  "driver_model": {
@@ -2320,18 +2170,18 @@
     "basis_reason": null,
     "components": {
      "adherence": {
-      "n": 253,
-      "value": 0.9565,
+      "n": 230,
+      "value": 0.9522,
       "weight": 0.4
      },
      "consistency": {
-      "n": 596,
-      "value": 0.658,
+      "n": 591,
+      "value": 0.6593,
       "weight": 0.25
      },
      "opportunity": {
-      "n": 88,
-      "value": 0.9617,
+      "n": 86,
+      "value": 0.9615,
       "weight": 0.35
      }
     },
@@ -2339,7 +2189,7 @@
     "evidence_count": 12,
     "insufficient_reason": null,
     "label": "Braking",
-    "score": 88.37,
+    "score": 88.22,
     "signal_status": "measured",
     "speculative_guess": null,
     "trend": "unavailable",
@@ -2354,13 +2204,13 @@
       "weight": 0.0
      },
      "consistency": {
-      "n": 94,
-      "value": 0.7292,
+      "n": 95,
+      "value": 0.7186,
       "weight": 0.4167
      },
      "opportunity": {
-      "n": 88,
-      "value": 0.9617,
+      "n": 86,
+      "value": 0.9615,
       "weight": 0.5833
      }
     },
@@ -2368,7 +2218,7 @@
     "evidence_count": 12,
     "insufficient_reason": null,
     "label": "Commitment",
-    "score": 86.48,
+    "score": 86.03,
     "signal_status": "proxy",
     "speculative_guess": null,
     "trend": "unavailable",
@@ -2383,8 +2233,8 @@
       "weight": 0.0
      },
      "consistency": {
-      "n": 2017,
-      "value": 0.6893,
+      "n": 1860,
+      "value": 0.6811,
       "weight": 1.0
      },
      "opportunity": {
@@ -2397,7 +2247,7 @@
     "evidence_count": 12,
     "insufficient_reason": null,
     "label": "Consistency",
-    "score": 68.93,
+    "score": 68.11,
     "signal_status": "measured",
     "speculative_guess": null,
     "trend": "unavailable",
@@ -2407,18 +2257,18 @@
     "basis_reason": null,
     "components": {
      "adherence": {
-      "n": 122,
-      "value": 0.6967,
+      "n": 114,
+      "value": 0.6754,
       "weight": 0.4
      },
      "consistency": {
-      "n": 472,
-      "value": 0.6974,
+      "n": 427,
+      "value": 0.6723,
       "weight": 0.25
      },
      "opportunity": {
-      "n": 116,
-      "value": 0.9497,
+      "n": 107,
+      "value": 0.9458,
       "weight": 0.35
      }
     },
@@ -2426,7 +2276,7 @@
     "evidence_count": 12,
     "insufficient_reason": null,
     "label": "Corner exit",
-    "score": 78.54,
+    "score": 76.93,
     "signal_status": "measured",
     "speculative_guess": null,
     "trend": "unavailable",
@@ -2436,18 +2286,18 @@
     "basis_reason": null,
     "components": {
      "adherence": {
-      "n": 224,
-      "value": 0.4777,
+      "n": 215,
+      "value": 0.4791,
       "weight": 0.4
      },
      "consistency": {
-      "n": 866,
-      "value": 0.7214,
+      "n": 758,
+      "value": 0.7229,
       "weight": 0.25
      },
      "opportunity": {
-      "n": 116,
-      "value": 0.9196,
+      "n": 106,
+      "value": 0.9179,
       "weight": 0.35
      }
     },
@@ -2455,7 +2305,7 @@
     "evidence_count": 12,
     "insufficient_reason": null,
     "label": "Rotation",
-    "score": 69.33,
+    "score": 69.36,
     "signal_status": "measured",
     "speculative_guess": null,
     "trend": "unavailable",
@@ -2470,8 +2320,8 @@
       "weight": 0.0
      },
      "consistency": {
-      "n": 83,
-      "value": 0.7052,
+      "n": 84,
+      "value": 0.7046,
       "weight": 1.0
      },
      "opportunity": {
@@ -2484,7 +2334,7 @@
     "evidence_count": 12,
     "insufficient_reason": null,
     "label": "Vehicle mgmt",
-    "score": 70.52,
+    "score": 70.46,
     "signal_status": "proxy",
     "speculative_guess": null,
     "trend": "unavailable",
@@ -2519,7 +2369,7 @@
      "confidence": 0.6017,
      "evidence_count": 12,
      "fundamental": "braking",
-     "score": 88.37,
+     "score": 88.22,
      "signal_status": "measured"
     },
     {
@@ -2527,7 +2377,7 @@
      "confidence": 0.5,
      "evidence_count": 12,
      "fundamental": "commitment",
-     "score": 86.48,
+     "score": 86.03,
      "signal_status": "proxy"
     },
     {
@@ -2535,7 +2385,7 @@
      "confidence": 0.6017,
      "evidence_count": 12,
      "fundamental": "corner_exit",
-     "score": 78.54,
+     "score": 76.93,
      "signal_status": "measured"
     },
     {
@@ -2543,7 +2393,7 @@
      "confidence": 0.5,
      "evidence_count": 12,
      "fundamental": "vehicle_management",
-     "score": 70.52,
+     "score": 70.46,
      "signal_status": "proxy"
     },
     {
@@ -2551,7 +2401,7 @@
      "confidence": 0.6017,
      "evidence_count": 12,
      "fundamental": "rotation",
-     "score": 69.33,
+     "score": 69.36,
      "signal_status": "measured"
     },
     {
@@ -2559,18 +2409,18 @@
      "confidence": 0.6017,
      "evidence_count": 12,
      "fundamental": "consistency",
-     "score": 68.93,
+     "score": 68.11,
      "signal_status": "measured"
     }
    ],
    "reading_version": "read-v1",
-   "separation_points": 19.44,
+   "separation_points": 20.11,
    "strongest": {
     "basis_reason": null,
     "confidence": 0.6017,
     "evidence_count": 12,
     "fundamental": "braking",
-    "score": 88.37,
+    "score": 88.22,
     "signal_status": "measured"
    },
    "verdict_reason": null,
@@ -2579,7 +2429,7 @@
     "confidence": 0.6017,
     "evidence_count": 12,
     "fundamental": "consistency",
-    "score": 68.93,
+    "score": 68.11,
     "signal_status": "measured"
    }
   },
@@ -2601,16 +2451,16 @@
    },
    "evidence_ids": [
     "obs:11",
-    "obs:25",
-    "obs:40",
-    "obs:54",
-    "obs:67",
+    "obs:23",
+    "obs:35",
+    "obs:48",
+    "obs:58",
+    "obs:72",
     "obs:84",
-    "obs:98",
-    "obs:111",
-    "obs:126",
-    "obs:140",
-    "obs:155"
+    "obs:95",
+    "obs:106",
+    "obs:118",
+    "obs:130"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C01:entry:opportunity",
    "fundamental": "braking",
@@ -2638,16 +2488,16 @@
    },
    "evidence_ids": [
     "obs:11",
-    "obs:25",
-    "obs:40",
-    "obs:54",
-    "obs:67",
+    "obs:23",
+    "obs:35",
+    "obs:48",
+    "obs:58",
+    "obs:72",
     "obs:84",
-    "obs:98",
-    "obs:111",
-    "obs:126",
-    "obs:140",
-    "obs:155"
+    "obs:95",
+    "obs:106",
+    "obs:118",
+    "obs:130"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C01:mid:opportunity",
    "fundamental": "rotation",
@@ -2675,16 +2525,16 @@
    },
    "evidence_ids": [
     "obs:11",
-    "obs:25",
-    "obs:40",
-    "obs:54",
-    "obs:67",
+    "obs:23",
+    "obs:35",
+    "obs:48",
+    "obs:58",
+    "obs:72",
     "obs:84",
-    "obs:98",
-    "obs:111",
-    "obs:126",
-    "obs:140",
-    "obs:155"
+    "obs:95",
+    "obs:106",
+    "obs:118",
+    "obs:130"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C01:exit:opportunity",
    "fundamental": "corner_exit",
@@ -2702,36 +2552,35 @@
    "annotation": null,
    "car": "GR86",
    "corner_id": "C02",
-   "description": "C02 mid-corner: 0.006 s between your fastest and slowest laps",
+   "description": "C02 mid-corner: 0.053 s between your fastest and slowest laps",
    "details": {
     "n_outliers": 1,
     "n_sessions": 3,
-    "opportunity_s": 0.006041,
-    "rank_score": 0.004027,
-    "repeatability": 0.666667
+    "opportunity_s": 0.053163,
+    "rank_score": 0.053163,
+    "repeatability": 1.0
    },
    "evidence_ids": [
     "obs:12",
-    "obs:26",
-    "obs:41",
-    "obs:55",
-    "obs:68",
-    "obs:99",
-    "obs:112",
-    "obs:127",
-    "obs:142",
-    "obs:156"
+    "obs:24",
+    "obs:36",
+    "obs:49",
+    "obs:59",
+    "obs:85",
+    "obs:96",
+    "obs:107",
+    "obs:131"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C02:mid:opportunity",
    "fundamental": "rotation",
-   "gate_reason": "no effect: faster and slower laps do not differ here",
+   "gate_reason": "insufficient data: 9 phase samples < 10",
    "kind": "opportunity",
-   "n": 10,
+   "n": 9,
    "phase": "mid",
-   "seconds": 0.006041,
+   "seconds": 0.053163,
    "shown": false,
    "source": "vs-self",
-   "spread": 0.112729,
+   "spread": 0.116698,
    "track": "Spa-Francorchamps"
   },
   {
@@ -2748,16 +2597,16 @@
    },
    "evidence_ids": [
     "obs:13",
-    "obs:27",
-    "obs:42",
-    "obs:56",
-    "obs:69",
-    "obs:87",
-    "obs:100",
-    "obs:113",
-    "obs:128",
-    "obs:143",
-    "obs:157"
+    "obs:25",
+    "obs:37",
+    "obs:50",
+    "obs:60",
+    "obs:74",
+    "obs:86",
+    "obs:97",
+    "obs:108",
+    "obs:120",
+    "obs:132"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C03:entry:opportunity",
    "fundamental": "braking",
@@ -2785,16 +2634,16 @@
    },
    "evidence_ids": [
     "obs:13",
-    "obs:27",
-    "obs:42",
-    "obs:56",
-    "obs:69",
-    "obs:87",
-    "obs:100",
-    "obs:113",
-    "obs:128",
-    "obs:143",
-    "obs:157"
+    "obs:25",
+    "obs:37",
+    "obs:50",
+    "obs:60",
+    "obs:74",
+    "obs:86",
+    "obs:97",
+    "obs:108",
+    "obs:120",
+    "obs:132"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C03:mid:opportunity",
    "fundamental": "rotation",
@@ -2822,16 +2671,16 @@
    },
    "evidence_ids": [
     "obs:13",
-    "obs:27",
-    "obs:42",
-    "obs:56",
-    "obs:69",
-    "obs:87",
-    "obs:100",
-    "obs:113",
-    "obs:128",
-    "obs:143",
-    "obs:157"
+    "obs:25",
+    "obs:37",
+    "obs:50",
+    "obs:60",
+    "obs:74",
+    "obs:86",
+    "obs:97",
+    "obs:108",
+    "obs:120",
+    "obs:132"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C03:exit:opportunity",
    "fundamental": "corner_exit",
@@ -2849,105 +2698,102 @@
    "annotation": null,
    "car": "GR86",
    "corner_id": "C04",
-   "description": "C04 entry: 0.012 s between your fastest and slowest laps",
+   "description": "C04 entry: -0.002 s between your fastest and slowest laps",
    "details": {
-    "n_outliers": 0,
+    "n_outliers": 1,
     "n_sessions": 3,
-    "opportunity_s": 0.012392,
-    "rank_score": 0.008261,
-    "repeatability": 0.666667
-   },
-   "evidence_ids": [
-    "obs:14",
-    "obs:28",
-    "obs:43",
-    "obs:57",
-    "obs:70",
-    "obs:88",
-    "obs:101",
-    "obs:129",
-    "obs:144"
-   ],
-   "finding_id": "vs-self:GR86:Spa-Francorchamps:C04:entry:opportunity",
-   "fundamental": "braking",
-   "gate_reason": "insufficient data: 9 phase samples < 10",
-   "kind": "opportunity",
-   "n": 9,
-   "phase": "entry",
-   "seconds": 0.012392,
-   "shown": false,
-   "source": "vs-self",
-   "spread": 0.022623,
-   "track": "Spa-Francorchamps"
-  },
-  {
-   "annotation": null,
-   "car": "GR86",
-   "corner_id": "C04",
-   "description": "C04 mid-corner: 0.099 s between your fastest and slowest laps",
-   "details": {
-    "n_outliers": 0,
-    "n_sessions": 3,
-    "opportunity_s": 0.099263,
-    "rank_score": 0.099263,
+    "opportunity_s": -0.002128,
+    "rank_score": -0.002128,
     "repeatability": 1.0
    },
    "evidence_ids": [
     "obs:14",
-    "obs:28",
-    "obs:43",
-    "obs:57",
-    "obs:70",
-    "obs:88",
-    "obs:101",
-    "obs:129",
-    "obs:144"
+    "obs:38",
+    "obs:51",
+    "obs:61",
+    "obs:75",
+    "obs:87",
+    "obs:109",
+    "obs:121"
    ],
-   "finding_id": "vs-self:GR86:Spa-Francorchamps:C04:mid:opportunity",
-   "fundamental": "rotation",
-   "gate_reason": "insufficient data: 9 phase samples < 10",
+   "finding_id": "vs-self:GR86:Spa-Francorchamps:C04:entry:opportunity",
+   "fundamental": "braking",
+   "gate_reason": "insufficient data: 8 phase samples < 10",
    "kind": "opportunity",
-   "n": 9,
-   "phase": "mid",
-   "seconds": 0.099263,
+   "n": 8,
+   "phase": "entry",
+   "seconds": -0.002128,
    "shown": false,
    "source": "vs-self",
-   "spread": 0.09524,
+   "spread": 0.012591,
    "track": "Spa-Francorchamps"
   },
   {
    "annotation": null,
    "car": "GR86",
    "corner_id": "C04",
-   "description": "C04 exit: 0.061 s between your fastest and slowest laps",
+   "description": "C04 mid-corner: 0.052 s between your fastest and slowest laps",
    "details": {
     "n_outliers": 0,
     "n_sessions": 3,
-    "opportunity_s": 0.060654,
-    "rank_score": 0.040436,
+    "opportunity_s": 0.052136,
+    "rank_score": 0.034757,
     "repeatability": 0.666667
    },
    "evidence_ids": [
     "obs:14",
-    "obs:28",
-    "obs:43",
-    "obs:57",
-    "obs:70",
-    "obs:88",
-    "obs:101",
-    "obs:129",
-    "obs:144"
+    "obs:38",
+    "obs:51",
+    "obs:61",
+    "obs:75",
+    "obs:87",
+    "obs:109",
+    "obs:121"
+   ],
+   "finding_id": "vs-self:GR86:Spa-Francorchamps:C04:mid:opportunity",
+   "fundamental": "rotation",
+   "gate_reason": "insufficient data: 8 phase samples < 10",
+   "kind": "opportunity",
+   "n": 8,
+   "phase": "mid",
+   "seconds": 0.052136,
+   "shown": false,
+   "source": "vs-self",
+   "spread": 0.08199,
+   "track": "Spa-Francorchamps"
+  },
+  {
+   "annotation": null,
+   "car": "GR86",
+   "corner_id": "C04",
+   "description": "C04 exit: 0.008 s between your fastest and slowest laps",
+   "details": {
+    "n_outliers": 0,
+    "n_sessions": 3,
+    "opportunity_s": 0.008446,
+    "rank_score": 0.002815,
+    "repeatability": 0.333333
+   },
+   "evidence_ids": [
+    "obs:14",
+    "obs:38",
+    "obs:51",
+    "obs:61",
+    "obs:75",
+    "obs:87",
+    "obs:109",
+    "obs:121"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C04:exit:opportunity",
    "fundamental": "corner_exit",
-   "gate_reason": "insufficient data: 9 phase samples < 10",
+   "gate_reason": "insufficient data: 8 phase samples < 10",
    "kind": "opportunity",
-   "n": 9,
+   "n": 8,
    "phase": "exit",
-   "seconds": 0.060654,
+   "seconds": 0.008446,
    "shown": false,
    "source": "vs-self",
-   "spread": 0.073386,
+   "spread": 0.068246,
    "track": "Spa-Francorchamps"
   },
   {
@@ -2964,16 +2810,16 @@
    },
    "evidence_ids": [
     "obs:15",
-    "obs:29",
-    "obs:44",
-    "obs:58",
-    "obs:71",
-    "obs:89",
-    "obs:102",
-    "obs:115",
-    "obs:130",
-    "obs:145",
-    "obs:159"
+    "obs:26",
+    "obs:39",
+    "obs:52",
+    "obs:62",
+    "obs:76",
+    "obs:88",
+    "obs:99",
+    "obs:110",
+    "obs:122",
+    "obs:134"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C05:entry:opportunity",
    "fundamental": "braking",
@@ -3001,16 +2847,16 @@
    },
    "evidence_ids": [
     "obs:15",
-    "obs:29",
-    "obs:44",
-    "obs:58",
-    "obs:71",
-    "obs:89",
-    "obs:102",
-    "obs:115",
-    "obs:130",
-    "obs:145",
-    "obs:159"
+    "obs:26",
+    "obs:39",
+    "obs:52",
+    "obs:62",
+    "obs:76",
+    "obs:88",
+    "obs:99",
+    "obs:110",
+    "obs:122",
+    "obs:134"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C05:mid:opportunity",
    "fundamental": "rotation",
@@ -3038,16 +2884,16 @@
    },
    "evidence_ids": [
     "obs:15",
-    "obs:29",
-    "obs:44",
-    "obs:58",
-    "obs:71",
-    "obs:89",
-    "obs:102",
-    "obs:115",
-    "obs:130",
-    "obs:145",
-    "obs:159"
+    "obs:26",
+    "obs:39",
+    "obs:52",
+    "obs:62",
+    "obs:76",
+    "obs:88",
+    "obs:99",
+    "obs:110",
+    "obs:122",
+    "obs:134"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C05:exit:opportunity",
    "fundamental": "corner_exit",
@@ -3075,14 +2921,14 @@
    },
    "evidence_ids": [
     "obs:16",
-    "obs:30",
-    "obs:45",
-    "obs:72",
-    "obs:90",
-    "obs:103",
-    "obs:131",
-    "obs:146",
-    "obs:160"
+    "obs:27",
+    "obs:40",
+    "obs:63",
+    "obs:77",
+    "obs:89",
+    "obs:111",
+    "obs:123",
+    "obs:135"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C06:mid:opportunity",
    "fundamental": "rotation",
@@ -3110,14 +2956,14 @@
    },
    "evidence_ids": [
     "obs:16",
-    "obs:30",
-    "obs:45",
-    "obs:72",
-    "obs:90",
-    "obs:103",
-    "obs:131",
-    "obs:146",
-    "obs:160"
+    "obs:27",
+    "obs:40",
+    "obs:63",
+    "obs:77",
+    "obs:89",
+    "obs:111",
+    "obs:123",
+    "obs:135"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C06:exit:opportunity",
    "fundamental": "corner_exit",
@@ -3145,10 +2991,10 @@
    },
    "evidence_ids": [
     "obs:17",
-    "obs:32",
-    "obs:104",
-    "obs:116",
-    "obs:161"
+    "obs:28",
+    "obs:90",
+    "obs:100",
+    "obs:136"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C07:entry:opportunity",
    "fundamental": "braking",
@@ -3176,10 +3022,10 @@
    },
    "evidence_ids": [
     "obs:17",
-    "obs:32",
-    "obs:104",
-    "obs:116",
-    "obs:161"
+    "obs:28",
+    "obs:90",
+    "obs:100",
+    "obs:136"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C07:mid:opportunity",
    "fundamental": "rotation",
@@ -3207,10 +3053,10 @@
    },
    "evidence_ids": [
     "obs:17",
-    "obs:32",
-    "obs:104",
-    "obs:116",
-    "obs:161"
+    "obs:28",
+    "obs:90",
+    "obs:100",
+    "obs:136"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C07:exit:opportunity",
    "fundamental": "corner_exit",
@@ -3238,15 +3084,15 @@
    },
    "evidence_ids": [
     "obs:18",
-    "obs:33",
-    "obs:47",
-    "obs:59",
-    "obs:74",
-    "obs:91",
-    "obs:117",
-    "obs:132",
-    "obs:147",
-    "obs:162"
+    "obs:29",
+    "obs:42",
+    "obs:53",
+    "obs:65",
+    "obs:78",
+    "obs:101",
+    "obs:112",
+    "obs:124",
+    "obs:137"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C08:exit:opportunity",
    "fundamental": "corner_exit",
@@ -3264,102 +3110,99 @@
    "annotation": null,
    "car": "GR86",
    "corner_id": "C09",
-   "description": "C09 entry: -0.017 s between your fastest and slowest laps",
+   "description": "C09 entry: 0.086 s between your fastest and slowest laps",
    "details": {
-    "n_outliers": 1,
+    "n_outliers": 0,
     "n_sessions": 3,
-    "opportunity_s": -0.017083,
-    "rank_score": -0.005694,
-    "repeatability": 0.333333
+    "opportunity_s": 0.085522,
+    "rank_score": 0.057015,
+    "repeatability": 0.666667
    },
    "evidence_ids": [
     "obs:19",
-    "obs:48",
-    "obs:76",
-    "obs:92",
-    "obs:118",
-    "obs:133",
-    "obs:149",
-    "obs:163"
+    "obs:43",
+    "obs:79",
+    "obs:102",
+    "obs:113",
+    "obs:125",
+    "obs:138"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C09:entry:opportunity",
    "fundamental": "braking",
-   "gate_reason": "insufficient data: 8 phase samples < 10",
+   "gate_reason": "insufficient data: 7 phase samples < 10",
    "kind": "opportunity",
-   "n": 8,
+   "n": 7,
    "phase": "entry",
-   "seconds": -0.017083,
+   "seconds": 0.085522,
    "shown": false,
    "source": "vs-self",
-   "spread": 0.0643,
+   "spread": 0.100169,
    "track": "Spa-Francorchamps"
   },
   {
    "annotation": null,
    "car": "GR86",
    "corner_id": "C09",
-   "description": "C09 mid-corner: 0.490 s between your fastest and slowest laps",
+   "description": "C09 mid-corner: 0.257 s between your fastest and slowest laps",
    "details": {
-    "n_outliers": 0,
+    "n_outliers": 1,
     "n_sessions": 3,
-    "opportunity_s": 0.490273,
-    "rank_score": 0.490273,
+    "opportunity_s": 0.256629,
+    "rank_score": 0.256629,
     "repeatability": 1.0
    },
    "evidence_ids": [
     "obs:19",
-    "obs:48",
-    "obs:76",
-    "obs:92",
-    "obs:118",
-    "obs:133",
-    "obs:149",
-    "obs:163"
+    "obs:43",
+    "obs:79",
+    "obs:102",
+    "obs:113",
+    "obs:125",
+    "obs:138"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C09:mid:opportunity",
    "fundamental": "rotation",
-   "gate_reason": "insufficient data: 8 phase samples < 10",
+   "gate_reason": "insufficient data: 7 phase samples < 10",
    "kind": "opportunity",
-   "n": 8,
+   "n": 7,
    "phase": "mid",
-   "seconds": 0.490273,
+   "seconds": 0.256629,
    "shown": false,
    "source": "vs-self",
-   "spread": 0.253636,
+   "spread": 0.178883,
    "track": "Spa-Francorchamps"
   },
   {
    "annotation": null,
    "car": "GR86",
    "corner_id": "C09",
-   "description": "C09 exit: -0.026 s between your fastest and slowest laps",
+   "description": "C09 exit: -0.011 s between your fastest and slowest laps",
    "details": {
     "n_outliers": 0,
     "n_sessions": 3,
-    "opportunity_s": -0.026427,
+    "opportunity_s": -0.011242,
     "rank_score": -0.0,
     "repeatability": 0.0
    },
    "evidence_ids": [
     "obs:19",
-    "obs:48",
-    "obs:76",
-    "obs:92",
-    "obs:118",
-    "obs:133",
-    "obs:149",
-    "obs:163"
+    "obs:43",
+    "obs:79",
+    "obs:102",
+    "obs:113",
+    "obs:125",
+    "obs:138"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C09:exit:opportunity",
    "fundamental": "corner_exit",
-   "gate_reason": "insufficient data: 8 phase samples < 10",
+   "gate_reason": "insufficient data: 7 phase samples < 10",
    "kind": "opportunity",
-   "n": 8,
+   "n": 7,
    "phase": "exit",
-   "seconds": -0.026427,
+   "seconds": -0.011242,
    "shown": false,
    "source": "vs-self",
-   "spread": 0.017656,
+   "spread": 0.017461,
    "track": "Spa-Francorchamps"
   },
   {
@@ -3376,16 +3219,16 @@
    },
    "evidence_ids": [
     "obs:20",
-    "obs:35",
-    "obs:49",
-    "obs:61",
-    "obs:77",
-    "obs:93",
-    "obs:106",
-    "obs:119",
-    "obs:134",
-    "obs:150",
-    "obs:164"
+    "obs:31",
+    "obs:44",
+    "obs:55",
+    "obs:67",
+    "obs:80",
+    "obs:92",
+    "obs:103",
+    "obs:114",
+    "obs:126",
+    "obs:139"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C10:entry:opportunity",
    "fundamental": "braking",
@@ -3413,16 +3256,16 @@
    },
    "evidence_ids": [
     "obs:20",
-    "obs:35",
-    "obs:49",
-    "obs:61",
-    "obs:77",
-    "obs:93",
-    "obs:106",
-    "obs:119",
-    "obs:134",
-    "obs:150",
-    "obs:164"
+    "obs:31",
+    "obs:44",
+    "obs:55",
+    "obs:67",
+    "obs:80",
+    "obs:92",
+    "obs:103",
+    "obs:114",
+    "obs:126",
+    "obs:139"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C10:mid:opportunity",
    "fundamental": "rotation",
@@ -3450,16 +3293,16 @@
    },
    "evidence_ids": [
     "obs:20",
-    "obs:35",
-    "obs:49",
-    "obs:61",
-    "obs:77",
-    "obs:93",
-    "obs:106",
-    "obs:119",
-    "obs:134",
-    "obs:150",
-    "obs:164"
+    "obs:31",
+    "obs:44",
+    "obs:55",
+    "obs:67",
+    "obs:80",
+    "obs:92",
+    "obs:103",
+    "obs:114",
+    "obs:126",
+    "obs:139"
    ],
    "finding_id": "vs-self:GR86:Spa-Francorchamps:C10:exit:opportunity",
    "fundamental": "corner_exit",
@@ -3476,74 +3319,8 @@
   {
    "annotation": null,
    "car": "GR86",
-   "corner_id": "C13",
-   "description": "C13 mid-corner: insufficient laps to compare",
-   "details": {
-    "n_outliers": 0,
-    "n_sessions": 3,
-    "opportunity_s": null,
-    "rank_score": null,
-    "repeatability": null
-   },
-   "evidence_ids": [
-    "obs:23",
-    "obs:38",
-    "obs:52",
-    "obs:65",
-    "obs:109",
-    "obs:124",
-    "obs:167"
-   ],
-   "finding_id": "vs-self:GR86:Spa-Francorchamps:C13:mid:opportunity",
-   "fundamental": "rotation",
-   "gate_reason": "insufficient data: 7 phase samples < 10",
-   "kind": "opportunity",
-   "n": 7,
-   "phase": "mid",
-   "seconds": null,
-   "shown": false,
-   "source": "vs-self",
-   "spread": 0.045284,
-   "track": "Spa-Francorchamps"
-  },
-  {
-   "annotation": null,
-   "car": "GR86",
-   "corner_id": "C13",
-   "description": "C13 exit: insufficient laps to compare",
-   "details": {
-    "n_outliers": 3,
-    "n_sessions": 3,
-    "opportunity_s": null,
-    "rank_score": null,
-    "repeatability": null
-   },
-   "evidence_ids": [
-    "obs:23",
-    "obs:38",
-    "obs:52",
-    "obs:65",
-    "obs:109",
-    "obs:124",
-    "obs:167"
-   ],
-   "finding_id": "vs-self:GR86:Spa-Francorchamps:C13:exit:opportunity",
-   "fundamental": "corner_exit",
-   "gate_reason": "insufficient data: 7 phase samples < 10",
-   "kind": "opportunity",
-   "n": 7,
-   "phase": "exit",
-   "seconds": null,
-   "shown": false,
-   "source": "vs-self",
-   "spread": 0.000284,
-   "track": "Spa-Francorchamps"
-  },
-  {
-   "annotation": null,
-   "car": "GR86",
-   "corner_id": "C14",
-   "description": "C14 entry: 0.204 s between your fastest and slowest laps",
+   "corner_id": "C12",
+   "description": "C12 entry: 0.204 s between your fastest and slowest laps",
    "details": {
     "n_outliers": 0,
     "n_sessions": 3,
@@ -3552,19 +3329,19 @@
     "repeatability": 0.666667
    },
    "evidence_ids": [
-    "obs:24",
-    "obs:39",
-    "obs:53",
-    "obs:66",
-    "obs:82",
-    "obs:97",
-    "obs:110",
-    "obs:125",
-    "obs:139",
-    "obs:154",
-    "obs:168"
+    "obs:22",
+    "obs:34",
+    "obs:47",
+    "obs:57",
+    "obs:70",
+    "obs:83",
+    "obs:94",
+    "obs:105",
+    "obs:117",
+    "obs:129",
+    "obs:141"
    ],
-   "finding_id": "vs-self:GR86:Spa-Francorchamps:C14:entry:opportunity",
+   "finding_id": "vs-self:GR86:Spa-Francorchamps:C12:entry:opportunity",
    "fundamental": "braking",
    "gate_reason": null,
    "kind": "opportunity",
@@ -3579,8 +3356,8 @@
   {
    "annotation": null,
    "car": "GR86",
-   "corner_id": "C14",
-   "description": "C14 mid-corner: -0.334 s between your fastest and slowest laps",
+   "corner_id": "C12",
+   "description": "C12 mid-corner: -0.334 s between your fastest and slowest laps",
    "details": {
     "n_outliers": 0,
     "n_sessions": 3,
@@ -3589,19 +3366,19 @@
     "repeatability": 0.666667
    },
    "evidence_ids": [
-    "obs:24",
-    "obs:39",
-    "obs:53",
-    "obs:66",
-    "obs:82",
-    "obs:97",
-    "obs:110",
-    "obs:125",
-    "obs:139",
-    "obs:154",
-    "obs:168"
+    "obs:22",
+    "obs:34",
+    "obs:47",
+    "obs:57",
+    "obs:70",
+    "obs:83",
+    "obs:94",
+    "obs:105",
+    "obs:117",
+    "obs:129",
+    "obs:141"
    ],
-   "finding_id": "vs-self:GR86:Spa-Francorchamps:C14:mid:opportunity",
+   "finding_id": "vs-self:GR86:Spa-Francorchamps:C12:mid:opportunity",
    "fundamental": "rotation",
    "gate_reason": "no effect: faster and slower laps do not differ here",
    "kind": "opportunity",
@@ -3616,8 +3393,8 @@
   {
    "annotation": null,
    "car": "GR86",
-   "corner_id": "C14",
-   "description": "C14 exit: 0.024 s between your fastest and slowest laps",
+   "corner_id": "C12",
+   "description": "C12 exit: 0.024 s between your fastest and slowest laps",
    "details": {
     "n_outliers": 1,
     "n_sessions": 3,
@@ -3626,19 +3403,19 @@
     "repeatability": 0.666667
    },
    "evidence_ids": [
-    "obs:24",
-    "obs:39",
-    "obs:53",
-    "obs:66",
-    "obs:82",
-    "obs:97",
-    "obs:110",
-    "obs:125",
-    "obs:139",
-    "obs:154",
-    "obs:168"
+    "obs:22",
+    "obs:34",
+    "obs:47",
+    "obs:57",
+    "obs:70",
+    "obs:83",
+    "obs:94",
+    "obs:105",
+    "obs:117",
+    "obs:129",
+    "obs:141"
    ],
-   "finding_id": "vs-self:GR86:Spa-Francorchamps:C14:exit:opportunity",
+   "finding_id": "vs-self:GR86:Spa-Francorchamps:C12:exit:opportunity",
    "fundamental": "corner_exit",
    "gate_reason": "no effect: faster and slower laps do not differ here",
    "kind": "opportunity",
@@ -3653,8 +3430,8 @@
   {
    "annotation": null,
    "car": "GR86",
-   "corner_id": "C16",
-   "description": "C16 entry: insufficient laps to compare",
+   "corner_id": "C13",
+   "description": "C13 entry: insufficient laps to compare",
    "details": {
     "n_outliers": 0,
     "n_sessions": 2,
@@ -3663,12 +3440,12 @@
     "repeatability": null
    },
    "evidence_ids": [
-    "obs:81",
-    "obs:96",
-    "obs:138",
-    "obs:153"
+    "obs:69",
+    "obs:82",
+    "obs:116",
+    "obs:128"
    ],
-   "finding_id": "vs-self:GR86:Spa-Francorchamps:C16:entry:opportunity",
+   "finding_id": "vs-self:GR86:Spa-Francorchamps:C13:entry:opportunity",
    "fundamental": "braking",
    "gate_reason": "insufficient data: 4 phase samples < 10",
    "kind": "opportunity",
@@ -3683,8 +3460,8 @@
   {
    "annotation": null,
    "car": "GR86",
-   "corner_id": "C16",
-   "description": "C16 mid-corner: insufficient laps to compare",
+   "corner_id": "C13",
+   "description": "C13 mid-corner: insufficient laps to compare",
    "details": {
     "n_outliers": 0,
     "n_sessions": 2,
@@ -3693,12 +3470,12 @@
     "repeatability": null
    },
    "evidence_ids": [
-    "obs:81",
-    "obs:96",
-    "obs:138",
-    "obs:153"
+    "obs:69",
+    "obs:82",
+    "obs:116",
+    "obs:128"
    ],
-   "finding_id": "vs-self:GR86:Spa-Francorchamps:C16:mid:opportunity",
+   "finding_id": "vs-self:GR86:Spa-Francorchamps:C13:mid:opportunity",
    "fundamental": "rotation",
    "gate_reason": "insufficient data: 4 phase samples < 10",
    "kind": "opportunity",
@@ -3713,8 +3490,8 @@
   {
    "annotation": null,
    "car": "GR86",
-   "corner_id": "C16",
-   "description": "C16 exit: insufficient laps to compare",
+   "corner_id": "C13",
+   "description": "C13 exit: insufficient laps to compare",
    "details": {
     "n_outliers": 1,
     "n_sessions": 2,
@@ -3723,12 +3500,12 @@
     "repeatability": null
    },
    "evidence_ids": [
-    "obs:81",
-    "obs:96",
-    "obs:138",
-    "obs:153"
+    "obs:69",
+    "obs:82",
+    "obs:116",
+    "obs:128"
    ],
-   "finding_id": "vs-self:GR86:Spa-Francorchamps:C16:exit:opportunity",
+   "finding_id": "vs-self:GR86:Spa-Francorchamps:C13:exit:opportunity",
    "fundamental": "corner_exit",
    "gate_reason": "insufficient data: 4 phase samples < 10",
    "kind": "opportunity",
@@ -3775,10 +3552,10 @@
    },
    "evidence_ids": [
     "obs:11",
-    "obs:67",
-    "obs:111",
-    "obs:126",
-    "obs:140"
+    "obs:58",
+    "obs:95",
+    "obs:106",
+    "obs:118"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C01:-:coast-window",
    "fundamental": "rotation",
@@ -3803,12 +3580,12 @@
     "triggered": 6
    },
    "evidence_ids": [
-    "obs:40",
-    "obs:54",
-    "obs:67",
-    "obs:111",
-    "obs:140",
-    "obs:155"
+    "obs:35",
+    "obs:48",
+    "obs:58",
+    "obs:95",
+    "obs:118",
+    "obs:130"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C01:-:one-steering-input",
    "fundamental": "rotation",
@@ -3833,7 +3610,7 @@
     "triggered": 1
    },
    "evidence_ids": [
-    "obs:84"
+    "obs:72"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C01:-:throttle-brake-overlap",
    "fundamental": "braking",
@@ -3858,13 +3635,13 @@
     "triggered": 7
    },
    "evidence_ids": [
-    "obs:25",
-    "obs:40",
-    "obs:67",
+    "obs:23",
+    "obs:35",
+    "obs:58",
+    "obs:72",
     "obs:84",
-    "obs:98",
-    "obs:140",
-    "obs:155"
+    "obs:118",
+    "obs:130"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C01:-:throttle-monotonic",
    "fundamental": "corner_exit",
@@ -3928,31 +3705,31 @@
    "annotation": null,
    "car": "GR86",
    "corner_id": "C02",
-   "description": "C02: extra steering corrections on 9 of 10 laps",
+   "description": "C02: extra steering corrections on 9 of 9 laps",
    "details": {
     "rationale": "One committed steering input entry to apex; 13 correction(s) beyond the jitter floor suggest the entry (speed, line, or vision) wasn't settled.",
-    "trigger_rate": 0.9,
+    "trigger_rate": 1.0,
     "triggered": 9
    },
    "evidence_ids": [
     "obs:12",
-    "obs:26",
-    "obs:41",
-    "obs:55",
-    "obs:68",
-    "obs:99",
-    "obs:112",
-    "obs:127",
-    "obs:156"
+    "obs:24",
+    "obs:36",
+    "obs:49",
+    "obs:59",
+    "obs:85",
+    "obs:96",
+    "obs:107",
+    "obs:131"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C02:-:one-steering-input",
    "fundamental": "rotation",
-   "gate_reason": null,
+   "gate_reason": "insufficient data: 9 phase samples < 10",
    "kind": "one-steering-input",
-   "n": 10,
+   "n": 9,
    "phase": null,
    "seconds": null,
-   "shown": true,
+   "shown": false,
    "source": "vs-principle",
    "spread": null,
    "track": "Spa-Francorchamps"
@@ -3961,7 +3738,7 @@
    "annotation": null,
    "car": "GR86",
    "corner_id": "C02",
-   "description": "C02: throttle and brake overlapping on 0 of 10 laps",
+   "description": "C02: throttle and brake overlapping on 0 of 9 laps",
    "details": {
     "rationale": "",
     "trigger_rate": 0.0,
@@ -3970,9 +3747,9 @@
    "evidence_ids": [],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C02:-:throttle-brake-overlap",
    "fundamental": "braking",
-   "gate_reason": "below pattern floor: triggers on 0/10 laps",
+   "gate_reason": "insufficient data: 9 phase samples < 10",
    "kind": "throttle-brake-overlap",
-   "n": 10,
+   "n": 9,
    "phase": null,
    "seconds": null,
    "shown": false,
@@ -4037,11 +3814,11 @@
     "triggered": 5
    },
    "evidence_ids": [
-    "obs:42",
-    "obs:56",
-    "obs:87",
-    "obs:143",
-    "obs:157"
+    "obs:37",
+    "obs:50",
+    "obs:74",
+    "obs:120",
+    "obs:132"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C03:-:coast-window",
    "fundamental": "rotation",
@@ -4066,10 +3843,10 @@
     "triggered": 4
    },
    "evidence_ids": [
-    "obs:56",
-    "obs:69",
-    "obs:113",
-    "obs:128"
+    "obs:50",
+    "obs:60",
+    "obs:97",
+    "obs:108"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C03:-:one-steering-input",
    "fundamental": "rotation",
@@ -4094,7 +3871,7 @@
     "triggered": 1
    },
    "evidence_ids": [
-    "obs:69"
+    "obs:60"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C03:-:throttle-brake-overlap",
    "fundamental": "braking",
@@ -4120,9 +3897,9 @@
    },
    "evidence_ids": [
     "obs:13",
-    "obs:27",
-    "obs:42",
-    "obs:128"
+    "obs:25",
+    "obs:37",
+    "obs:108"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C03:-:throttle-monotonic",
    "fundamental": "corner_exit",
@@ -4171,7 +3948,7 @@
    },
    "evidence_ids": [
     "obs:14",
-    "obs:43"
+    "obs:38"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C04:-:coast-window",
    "fundamental": "rotation",
@@ -4189,20 +3966,20 @@
    "annotation": null,
    "car": "GR86",
    "corner_id": "C04",
-   "description": "C04: extra steering corrections on 1 of 9 laps",
+   "description": "C04: extra steering corrections on 1 of 8 laps",
    "details": {
     "rationale": "One committed steering input entry to apex; 3 correction(s) beyond the jitter floor suggest the entry (speed, line, or vision) wasn't settled.",
-    "trigger_rate": 0.111111,
+    "trigger_rate": 0.125,
     "triggered": 1
    },
    "evidence_ids": [
-    "obs:70"
+    "obs:61"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C04:-:one-steering-input",
    "fundamental": "rotation",
-   "gate_reason": "insufficient data: 9 phase samples < 10",
+   "gate_reason": "insufficient data: 8 phase samples < 10",
    "kind": "one-steering-input",
-   "n": 9,
+   "n": 8,
    "phase": null,
    "seconds": null,
    "shown": false,
@@ -4214,7 +3991,7 @@
    "annotation": null,
    "car": "GR86",
    "corner_id": "C04",
-   "description": "C04: throttle and brake overlapping on 0 of 9 laps",
+   "description": "C04: throttle and brake overlapping on 0 of 8 laps",
    "details": {
     "rationale": "",
     "trigger_rate": 0.0,
@@ -4223,9 +4000,9 @@
    "evidence_ids": [],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C04:-:throttle-brake-overlap",
    "fundamental": "braking",
-   "gate_reason": "insufficient data: 9 phase samples < 10",
+   "gate_reason": "insufficient data: 8 phase samples < 10",
    "kind": "throttle-brake-overlap",
-   "n": 9,
+   "n": 8,
    "phase": null,
    "seconds": null,
    "shown": false,
@@ -4237,23 +4014,22 @@
    "annotation": null,
    "car": "GR86",
    "corner_id": "C04",
-   "description": "C04: lifting after throttle pickup on 4 of 9 laps",
+   "description": "C04: lifting after throttle pickup on 3 of 8 laps",
    "details": {
     "rationale": "Once picked up, throttle should build monotonically to full; 1 lift(s)/stab(s) before full throttle mean the pickup came earlier than the car could take.",
-    "trigger_rate": 0.444444,
-    "triggered": 4
+    "trigger_rate": 0.375,
+    "triggered": 3
    },
    "evidence_ids": [
-    "obs:28",
-    "obs:88",
-    "obs:129",
-    "obs:144"
+    "obs:75",
+    "obs:109",
+    "obs:121"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C04:-:throttle-monotonic",
    "fundamental": "corner_exit",
-   "gate_reason": "insufficient data: 9 phase samples < 10",
+   "gate_reason": "insufficient data: 8 phase samples < 10",
    "kind": "throttle-monotonic",
-   "n": 9,
+   "n": 8,
    "phase": null,
    "seconds": null,
    "shown": false,
@@ -4296,16 +4072,16 @@
    },
    "evidence_ids": [
     "obs:15",
-    "obs:29",
-    "obs:44",
-    "obs:58",
-    "obs:71",
-    "obs:89",
-    "obs:102",
-    "obs:115",
-    "obs:130",
-    "obs:145",
-    "obs:159"
+    "obs:26",
+    "obs:39",
+    "obs:52",
+    "obs:62",
+    "obs:76",
+    "obs:88",
+    "obs:99",
+    "obs:110",
+    "obs:122",
+    "obs:134"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C05:-:coast-window",
    "fundamental": "rotation",
@@ -4331,8 +4107,8 @@
    },
    "evidence_ids": [
     "obs:15",
-    "obs:44",
-    "obs:145"
+    "obs:39",
+    "obs:122"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C05:-:one-steering-input",
    "fundamental": "rotation",
@@ -4381,9 +4157,9 @@
    },
    "evidence_ids": [
     "obs:15",
-    "obs:44",
-    "obs:89",
-    "obs:159"
+    "obs:39",
+    "obs:76",
+    "obs:134"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C05:-:throttle-monotonic",
    "fundamental": "corner_exit",
@@ -4431,9 +4207,9 @@
     "triggered": 3
    },
    "evidence_ids": [
-    "obs:30",
-    "obs:72",
-    "obs:103"
+    "obs:27",
+    "obs:63",
+    "obs:89"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C06:-:coast-window",
    "fundamental": "rotation",
@@ -4459,12 +4235,12 @@
    },
    "evidence_ids": [
     "obs:16",
-    "obs:30",
-    "obs:72",
-    "obs:90",
-    "obs:103",
-    "obs:146",
-    "obs:160"
+    "obs:27",
+    "obs:63",
+    "obs:77",
+    "obs:89",
+    "obs:123",
+    "obs:135"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C06:-:one-steering-input",
    "fundamental": "rotation",
@@ -4489,7 +4265,7 @@
     "triggered": 1
    },
    "evidence_ids": [
-    "obs:72"
+    "obs:63"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C06:-:throttle-brake-overlap",
    "fundamental": "braking",
@@ -4514,8 +4290,8 @@
     "triggered": 2
    },
    "evidence_ids": [
-    "obs:90",
-    "obs:160"
+    "obs:77",
+    "obs:135"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C06:-:throttle-monotonic",
    "fundamental": "corner_exit",
@@ -4533,7 +4309,7 @@
    "annotation": null,
    "car": "GR86",
    "corner_id": "C07",
-   "description": "C07: brake released before turn-in on 0 of 4 laps",
+   "description": "C07: brake released before turn-in on 0 of 5 laps",
    "details": {
     "rationale": "",
     "trigger_rate": 0.0,
@@ -4542,9 +4318,9 @@
    "evidence_ids": [],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C07:-:brake-release-taper",
    "fundamental": "braking",
-   "gate_reason": "insufficient data: 4 phase samples < 10",
+   "gate_reason": "insufficient data: 5 phase samples < 10",
    "kind": "brake-release-taper",
-   "n": 4,
+   "n": 5,
    "phase": null,
    "seconds": null,
    "shown": false,
@@ -4556,21 +4332,21 @@
    "annotation": null,
    "car": "GR86",
    "corner_id": "C07",
-   "description": "C07: coasting mid-corner on 2 of 4 laps",
+   "description": "C07: coasting mid-corner on 2 of 5 laps",
    "details": {
     "rationale": "Between brake release and throttle pickup the car should be working, not coasting; 1.37 s with neither pedal is time the corner gives nobody.",
-    "trigger_rate": 0.5,
+    "trigger_rate": 0.4,
     "triggered": 2
    },
    "evidence_ids": [
     "obs:17",
-    "obs:104"
+    "obs:90"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C07:-:coast-window",
    "fundamental": "rotation",
-   "gate_reason": "insufficient data: 4 phase samples < 10",
+   "gate_reason": "insufficient data: 5 phase samples < 10",
    "kind": "coast-window",
-   "n": 4,
+   "n": 5,
    "phase": null,
    "seconds": null,
    "shown": false,
@@ -4590,9 +4366,9 @@
    },
    "evidence_ids": [
     "obs:17",
-    "obs:104",
-    "obs:116",
-    "obs:161"
+    "obs:90",
+    "obs:100",
+    "obs:136"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C07:-:one-steering-input",
    "fundamental": "rotation",
@@ -4633,13 +4409,15 @@
    "annotation": null,
    "car": "GR86",
    "corner_id": "C07",
-   "description": "C07: lifting after throttle pickup on 0 of 5 laps",
+   "description": "C07: lifting after throttle pickup on 1 of 5 laps",
    "details": {
-    "rationale": "",
-    "trigger_rate": 0.0,
-    "triggered": 0
+    "rationale": "Once picked up, throttle should build monotonically to full; 2 lift(s)/stab(s) before full throttle mean the pickup came earlier than the car could take.",
+    "trigger_rate": 0.2,
+    "triggered": 1
    },
-   "evidence_ids": [],
+   "evidence_ids": [
+    "obs:28"
+   ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C07:-:throttle-monotonic",
    "fundamental": "corner_exit",
    "gate_reason": "insufficient data: 5 phase samples < 10",
@@ -4686,10 +4464,10 @@
     "triggered": 4
    },
    "evidence_ids": [
-    "obs:59",
-    "obs:91",
-    "obs:132",
-    "obs:147"
+    "obs:53",
+    "obs:78",
+    "obs:112",
+    "obs:124"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C08:-:coast-window",
    "fundamental": "rotation",
@@ -4714,8 +4492,8 @@
     "triggered": 2
    },
    "evidence_ids": [
-    "obs:59",
-    "obs:91"
+    "obs:53",
+    "obs:78"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C08:-:one-steering-input",
    "fundamental": "rotation",
@@ -4763,7 +4541,7 @@
     "triggered": 1
    },
    "evidence_ids": [
-    "obs:132"
+    "obs:112"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C08:-:throttle-monotonic",
    "fundamental": "corner_exit",
@@ -4812,12 +4590,12 @@
    },
    "evidence_ids": [
     "obs:19",
-    "obs:48",
-    "obs:92",
-    "obs:118",
-    "obs:133",
-    "obs:149",
-    "obs:163"
+    "obs:43",
+    "obs:79",
+    "obs:102",
+    "obs:113",
+    "obs:125",
+    "obs:138"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C09:-:coast-window",
    "fundamental": "rotation",
@@ -4843,9 +4621,9 @@
    },
    "evidence_ids": [
     "obs:19",
-    "obs:92",
-    "obs:149",
-    "obs:163"
+    "obs:79",
+    "obs:125",
+    "obs:138"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C09:-:one-steering-input",
    "fundamental": "rotation",
@@ -4863,7 +4641,7 @@
    "annotation": null,
    "car": "GR86",
    "corner_id": "C09",
-   "description": "C09: throttle and brake overlapping on 0 of 8 laps",
+   "description": "C09: throttle and brake overlapping on 0 of 7 laps",
    "details": {
     "rationale": "",
     "trigger_rate": 0.0,
@@ -4872,9 +4650,9 @@
    "evidence_ids": [],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C09:-:throttle-brake-overlap",
    "fundamental": "braking",
-   "gate_reason": "insufficient data: 8 phase samples < 10",
+   "gate_reason": "insufficient data: 7 phase samples < 10",
    "kind": "throttle-brake-overlap",
-   "n": 8,
+   "n": 7,
    "phase": null,
    "seconds": null,
    "shown": false,
@@ -4886,22 +4664,22 @@
    "annotation": null,
    "car": "GR86",
    "corner_id": "C09",
-   "description": "C09: lifting after throttle pickup on 3 of 8 laps",
+   "description": "C09: lifting after throttle pickup on 3 of 7 laps",
    "details": {
     "rationale": "Once picked up, throttle should build monotonically to full; 2 lift(s)/stab(s) before full throttle mean the pickup came earlier than the car could take.",
-    "trigger_rate": 0.375,
+    "trigger_rate": 0.428571,
     "triggered": 3
    },
    "evidence_ids": [
     "obs:19",
-    "obs:133",
-    "obs:163"
+    "obs:113",
+    "obs:138"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C09:-:throttle-monotonic",
    "fundamental": "corner_exit",
-   "gate_reason": "insufficient data: 8 phase samples < 10",
+   "gate_reason": "insufficient data: 7 phase samples < 10",
    "kind": "throttle-monotonic",
-   "n": 8,
+   "n": 7,
    "phase": null,
    "seconds": null,
    "shown": false,
@@ -4943,11 +4721,11 @@
     "triggered": 5
    },
    "evidence_ids": [
-    "obs:35",
-    "obs:77",
-    "obs:106",
-    "obs:119",
-    "obs:150"
+    "obs:31",
+    "obs:67",
+    "obs:92",
+    "obs:103",
+    "obs:126"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C10:-:coast-window",
    "fundamental": "rotation",
@@ -4972,8 +4750,8 @@
     "triggered": 2
    },
    "evidence_ids": [
-    "obs:119",
-    "obs:150"
+    "obs:103",
+    "obs:126"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C10:-:one-steering-input",
    "fundamental": "rotation",
@@ -5022,11 +4800,11 @@
    },
    "evidence_ids": [
     "obs:20",
-    "obs:49",
-    "obs:61",
-    "obs:106",
-    "obs:134",
-    "obs:164"
+    "obs:44",
+    "obs:55",
+    "obs:92",
+    "obs:114",
+    "obs:139"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C10:-:throttle-monotonic",
    "fundamental": "corner_exit",
@@ -5097,7 +4875,7 @@
     "triggered": 1
    },
    "evidence_ids": [
-    "obs:135"
+    "obs:115"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C11:-:one-steering-input",
    "fundamental": "rotation",
@@ -5122,7 +4900,7 @@
     "triggered": 1
    },
    "evidence_ids": [
-    "obs:135"
+    "obs:115"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C11:-:throttle-brake-overlap",
    "fundamental": "braking",
@@ -5147,7 +4925,7 @@
     "triggered": 1
    },
    "evidence_ids": [
-    "obs:165"
+    "obs:140"
    ],
    "finding_id": "vs-principle:GR86:Spa-Francorchamps:C11:-:throttle-monotonic",
    "fundamental": "corner_exit",
@@ -5165,182 +4943,14 @@
    "annotation": null,
    "car": "GR86",
    "corner_id": "C12",
-   "description": "C12: throttle and brake overlapping on 0 of 10 laps",
+   "description": "C12: brake released before turn-in on 0 of 11 laps",
    "details": {
     "rationale": "",
     "trigger_rate": 0.0,
     "triggered": 0
    },
    "evidence_ids": [],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C12:-:throttle-brake-overlap",
-   "fundamental": "braking",
-   "gate_reason": "below pattern floor: triggers on 0/10 laps",
-   "kind": "throttle-brake-overlap",
-   "n": 10,
-   "phase": null,
-   "seconds": null,
-   "shown": false,
-   "source": "vs-principle",
-   "spread": null,
-   "track": "Spa-Francorchamps"
-  },
-  {
-   "annotation": null,
-   "car": "GR86",
-   "corner_id": "C12",
-   "description": "C12: lifting after throttle pickup on 0 of 1 laps",
-   "details": {
-    "rationale": "",
-    "trigger_rate": 0.0,
-    "triggered": 0
-   },
-   "evidence_ids": [],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C12:-:throttle-monotonic",
-   "fundamental": "corner_exit",
-   "gate_reason": "insufficient data: 1 phase samples < 10",
-   "kind": "throttle-monotonic",
-   "n": 1,
-   "phase": null,
-   "seconds": null,
-   "shown": false,
-   "source": "vs-principle",
-   "spread": null,
-   "track": "Spa-Francorchamps"
-  },
-  {
-   "annotation": null,
-   "car": "GR86",
-   "corner_id": "C13",
-   "description": "C13: brake released before turn-in on 0 of 1 laps",
-   "details": {
-    "rationale": "",
-    "trigger_rate": 0.0,
-    "triggered": 0
-   },
-   "evidence_ids": [],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C13:-:brake-release-taper",
-   "fundamental": "braking",
-   "gate_reason": "insufficient data: 1 phase samples < 10",
-   "kind": "brake-release-taper",
-   "n": 1,
-   "phase": null,
-   "seconds": null,
-   "shown": false,
-   "source": "vs-principle",
-   "spread": null,
-   "track": "Spa-Francorchamps"
-  },
-  {
-   "annotation": null,
-   "car": "GR86",
-   "corner_id": "C13",
-   "description": "C13: coasting mid-corner on 1 of 1 laps",
-   "details": {
-    "rationale": "Between brake release and throttle pickup the car should be working, not coasting; 1.57 s with neither pedal is time the corner gives nobody.",
-    "trigger_rate": 1.0,
-    "triggered": 1
-   },
-   "evidence_ids": [
-    "obs:109"
-   ],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C13:-:coast-window",
-   "fundamental": "rotation",
-   "gate_reason": "insufficient data: 1 phase samples < 10",
-   "kind": "coast-window",
-   "n": 1,
-   "phase": null,
-   "seconds": null,
-   "shown": false,
-   "source": "vs-principle",
-   "spread": null,
-   "track": "Spa-Francorchamps"
-  },
-  {
-   "annotation": null,
-   "car": "GR86",
-   "corner_id": "C13",
-   "description": "C13: extra steering corrections on 4 of 7 laps",
-   "details": {
-    "rationale": "One committed steering input entry to apex; 3 correction(s) beyond the jitter floor suggest the entry (speed, line, or vision) wasn't settled.",
-    "trigger_rate": 0.571429,
-    "triggered": 4
-   },
-   "evidence_ids": [
-    "obs:38",
-    "obs:52",
-    "obs:109",
-    "obs:167"
-   ],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C13:-:one-steering-input",
-   "fundamental": "rotation",
-   "gate_reason": "insufficient data: 7 phase samples < 10",
-   "kind": "one-steering-input",
-   "n": 7,
-   "phase": null,
-   "seconds": null,
-   "shown": false,
-   "source": "vs-principle",
-   "spread": null,
-   "track": "Spa-Francorchamps"
-  },
-  {
-   "annotation": null,
-   "car": "GR86",
-   "corner_id": "C13",
-   "description": "C13: throttle and brake overlapping on 0 of 7 laps",
-   "details": {
-    "rationale": "",
-    "trigger_rate": 0.0,
-    "triggered": 0
-   },
-   "evidence_ids": [],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C13:-:throttle-brake-overlap",
-   "fundamental": "braking",
-   "gate_reason": "insufficient data: 7 phase samples < 10",
-   "kind": "throttle-brake-overlap",
-   "n": 7,
-   "phase": null,
-   "seconds": null,
-   "shown": false,
-   "source": "vs-principle",
-   "spread": null,
-   "track": "Spa-Francorchamps"
-  },
-  {
-   "annotation": null,
-   "car": "GR86",
-   "corner_id": "C13",
-   "description": "C13: lifting after throttle pickup on 0 of 5 laps",
-   "details": {
-    "rationale": "",
-    "trigger_rate": 0.0,
-    "triggered": 0
-   },
-   "evidence_ids": [],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C13:-:throttle-monotonic",
-   "fundamental": "corner_exit",
-   "gate_reason": "insufficient data: 5 phase samples < 10",
-   "kind": "throttle-monotonic",
-   "n": 5,
-   "phase": null,
-   "seconds": null,
-   "shown": false,
-   "source": "vs-principle",
-   "spread": null,
-   "track": "Spa-Francorchamps"
-  },
-  {
-   "annotation": null,
-   "car": "GR86",
-   "corner_id": "C14",
-   "description": "C14: brake released before turn-in on 0 of 11 laps",
-   "details": {
-    "rationale": "",
-    "trigger_rate": 0.0,
-    "triggered": 0
-   },
-   "evidence_ids": [],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C14:-:brake-release-taper",
+   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C12:-:brake-release-taper",
    "fundamental": "braking",
    "gate_reason": "below pattern floor: triggers on 0/11 laps",
    "kind": "brake-release-taper",
@@ -5355,27 +4965,27 @@
   {
    "annotation": null,
    "car": "GR86",
-   "corner_id": "C14",
-   "description": "C14: coasting mid-corner on 11 of 11 laps",
+   "corner_id": "C12",
+   "description": "C12: coasting mid-corner on 11 of 11 laps",
    "details": {
     "rationale": "Between brake release and throttle pickup the car should be working, not coasting; 4.35 s with neither pedal is time the corner gives nobody.",
     "trigger_rate": 1.0,
     "triggered": 11
    },
    "evidence_ids": [
-    "obs:24",
-    "obs:39",
-    "obs:53",
-    "obs:66",
-    "obs:82",
-    "obs:97",
-    "obs:110",
-    "obs:125",
-    "obs:139",
-    "obs:154",
-    "obs:168"
+    "obs:22",
+    "obs:34",
+    "obs:47",
+    "obs:57",
+    "obs:70",
+    "obs:83",
+    "obs:94",
+    "obs:105",
+    "obs:117",
+    "obs:129",
+    "obs:141"
    ],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C14:-:coast-window",
+   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C12:-:coast-window",
    "fundamental": "rotation",
    "gate_reason": null,
    "kind": "coast-window",
@@ -5390,22 +5000,22 @@
   {
    "annotation": null,
    "car": "GR86",
-   "corner_id": "C14",
-   "description": "C14: extra steering corrections on 6 of 11 laps",
+   "corner_id": "C12",
+   "description": "C12: extra steering corrections on 6 of 11 laps",
    "details": {
     "rationale": "One committed steering input entry to apex; 5 correction(s) beyond the jitter floor suggest the entry (speed, line, or vision) wasn't settled.",
     "trigger_rate": 0.545455,
     "triggered": 6
    },
    "evidence_ids": [
-    "obs:24",
-    "obs:39",
-    "obs:53",
-    "obs:66",
-    "obs:82",
-    "obs:97"
+    "obs:22",
+    "obs:34",
+    "obs:47",
+    "obs:57",
+    "obs:70",
+    "obs:83"
    ],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C14:-:one-steering-input",
+   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C12:-:one-steering-input",
    "fundamental": "rotation",
    "gate_reason": null,
    "kind": "one-steering-input",
@@ -5420,21 +5030,21 @@
   {
    "annotation": null,
    "car": "GR86",
-   "corner_id": "C14",
-   "description": "C14: throttle and brake overlapping on 5 of 11 laps",
+   "corner_id": "C12",
+   "description": "C12: throttle and brake overlapping on 5 of 11 laps",
    "details": {
     "rationale": "Throttle and brake should not work against each other; 1.08 s of overlap in this corner wastes both.",
     "trigger_rate": 0.454545,
     "triggered": 5
    },
    "evidence_ids": [
-    "obs:24",
-    "obs:97",
-    "obs:110",
-    "obs:125",
-    "obs:154"
+    "obs:22",
+    "obs:83",
+    "obs:94",
+    "obs:105",
+    "obs:129"
    ],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C14:-:throttle-brake-overlap",
+   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C12:-:throttle-brake-overlap",
    "fundamental": "braking",
    "gate_reason": "below pattern floor: triggers on 5/11 laps",
    "kind": "throttle-brake-overlap",
@@ -5449,19 +5059,19 @@
   {
    "annotation": null,
    "car": "GR86",
-   "corner_id": "C14",
-   "description": "C14: lifting after throttle pickup on 3 of 11 laps",
+   "corner_id": "C12",
+   "description": "C12: lifting after throttle pickup on 3 of 11 laps",
    "details": {
     "rationale": "Once picked up, throttle should build monotonically to full; 2 lift(s)/stab(s) before full throttle mean the pickup came earlier than the car could take.",
     "trigger_rate": 0.272727,
     "triggered": 3
    },
    "evidence_ids": [
-    "obs:39",
-    "obs:97",
-    "obs:168"
+    "obs:34",
+    "obs:83",
+    "obs:141"
    ],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C14:-:throttle-monotonic",
+   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C12:-:throttle-monotonic",
    "fundamental": "corner_exit",
    "gate_reason": "below pattern floor: triggers on 3/11 laps",
    "kind": "throttle-monotonic",
@@ -5476,38 +5086,15 @@
   {
    "annotation": null,
    "car": "GR86",
-   "corner_id": "C15",
-   "description": "C15: throttle and brake overlapping on 0 of 3 laps",
+   "corner_id": "C13",
+   "description": "C13: brake released before turn-in on 0 of 4 laps",
    "details": {
     "rationale": "",
     "trigger_rate": 0.0,
     "triggered": 0
    },
    "evidence_ids": [],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C15:-:throttle-brake-overlap",
-   "fundamental": "braking",
-   "gate_reason": "insufficient data: 3 phase samples < 10",
-   "kind": "throttle-brake-overlap",
-   "n": 3,
-   "phase": null,
-   "seconds": null,
-   "shown": false,
-   "source": "vs-principle",
-   "spread": null,
-   "track": "Spa-Francorchamps"
-  },
-  {
-   "annotation": null,
-   "car": "GR86",
-   "corner_id": "C16",
-   "description": "C16: brake released before turn-in on 0 of 4 laps",
-   "details": {
-    "rationale": "",
-    "trigger_rate": 0.0,
-    "triggered": 0
-   },
-   "evidence_ids": [],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C16:-:brake-release-taper",
+   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C13:-:brake-release-taper",
    "fundamental": "braking",
    "gate_reason": "insufficient data: 4 phase samples < 10",
    "kind": "brake-release-taper",
@@ -5522,15 +5109,15 @@
   {
    "annotation": null,
    "car": "GR86",
-   "corner_id": "C16",
-   "description": "C16: coasting mid-corner on 0 of 4 laps",
+   "corner_id": "C13",
+   "description": "C13: coasting mid-corner on 0 of 4 laps",
    "details": {
     "rationale": "",
     "trigger_rate": 0.0,
     "triggered": 0
    },
    "evidence_ids": [],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C16:-:coast-window",
+   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C13:-:coast-window",
    "fundamental": "rotation",
    "gate_reason": "insufficient data: 4 phase samples < 10",
    "kind": "coast-window",
@@ -5545,15 +5132,15 @@
   {
    "annotation": null,
    "car": "GR86",
-   "corner_id": "C16",
-   "description": "C16: extra steering corrections on 0 of 3 laps",
+   "corner_id": "C13",
+   "description": "C13: extra steering corrections on 0 of 3 laps",
    "details": {
     "rationale": "",
     "trigger_rate": 0.0,
     "triggered": 0
    },
    "evidence_ids": [],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C16:-:one-steering-input",
+   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C13:-:one-steering-input",
    "fundamental": "rotation",
    "gate_reason": "insufficient data: 3 phase samples < 10",
    "kind": "one-steering-input",
@@ -5568,15 +5155,15 @@
   {
    "annotation": null,
    "car": "GR86",
-   "corner_id": "C16",
-   "description": "C16: throttle and brake overlapping on 0 of 4 laps",
+   "corner_id": "C13",
+   "description": "C13: throttle and brake overlapping on 0 of 4 laps",
    "details": {
     "rationale": "",
     "trigger_rate": 0.0,
     "triggered": 0
    },
    "evidence_ids": [],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C16:-:throttle-brake-overlap",
+   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C13:-:throttle-brake-overlap",
    "fundamental": "braking",
    "gate_reason": "insufficient data: 4 phase samples < 10",
    "kind": "throttle-brake-overlap",
@@ -5591,15 +5178,15 @@
   {
    "annotation": null,
    "car": "GR86",
-   "corner_id": "C16",
-   "description": "C16: lifting after throttle pickup on 0 of 4 laps",
+   "corner_id": "C13",
+   "description": "C13: lifting after throttle pickup on 0 of 4 laps",
    "details": {
     "rationale": "",
     "trigger_rate": 0.0,
     "triggered": 0
    },
    "evidence_ids": [],
-   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C16:-:throttle-monotonic",
+   "finding_id": "vs-principle:GR86:Spa-Francorchamps:C13:-:throttle-monotonic",
    "fundamental": "corner_exit",
    "gate_reason": "insufficient data: 4 phase samples < 10",
    "kind": "throttle-monotonic",
@@ -5644,7 +5231,7 @@
     "coaching_expression": "Your brake release is too abrupt. Trail the brake in gracefully; let the fronts bite and finish decelerating before you ask them to steer.",
     "coaching_principle_id": "cp.brake_release.finish_the_front",
     "confidence": "high",
-    "corner_id": "C14",
+    "corner_id": "C12",
     "detail": {
      "brake_at_onset": 1.0,
      "duration_s": 1.567,
@@ -5661,7 +5248,7 @@
     "lap_pk": 11,
     "min_speed_kmh": 21.206254,
     "peak_yaw_rate": 0.979638,
-    "rationale": "This lap: near_stop+spin at corner C14, min speed 21 km/h, peak yaw 0.98 rad/s. still braking (1.00) as the car snapped \u2014 the rear stepped out under trailing brake into the corner.",
+    "rationale": "This lap: near_stop+spin at corner C12, min speed 21 km/h, peak yaw 0.98 rad/s. still braking (1.00) as the car snapped \u2014 the rear stepped out under trailing brake into the corner.",
     "speculative_guess": null
    }
   ],
@@ -5861,10 +5448,10 @@
     "spread": 0.212132
    },
    "apex_dist_pct": {
-    "mean": 18.89245,
-    "median": 18.838726,
-    "n": 10,
-    "spread": 0.239195
+    "mean": 18.906264,
+    "median": 18.84396,
+    "n": 9,
+    "spread": 0.249437
    },
    "brake_application_rate": {
     "mean": 1.528314,
@@ -5903,34 +5490,34 @@
     "spread": 0.0
    },
    "full_throttle_dist_pct": {
-    "mean": 17.185421,
-    "median": 17.813592,
-    "n": 10,
-    "spread": 1.764986
+    "mean": 17.105208,
+    "median": 17.719845,
+    "n": 9,
+    "spread": 1.852617
    },
    "min_speed_kmh": {
-    "mean": 170.321699,
-    "median": 172.997924,
-    "n": 10,
-    "spread": 9.662429
+    "mean": 169.343012,
+    "median": 171.37179,
+    "n": 9,
+    "spread": 9.70862
    },
    "steering_corrections": {
-    "mean": 9.1,
+    "mean": 10.0,
     "median": 9.0,
-    "n": 10,
-    "spread": 5.279941
+    "n": 9,
+    "spread": 4.716991
    },
    "steering_smoothness_dps2": {
-    "mean": 393.508631,
-    "median": 366.870533,
-    "n": 10,
-    "spread": 95.395329
+    "mean": 408.019998,
+    "median": 373.687461,
+    "n": 9,
+    "spread": 88.706144
    },
    "throttle_brake_overlap_s": {
-    "mean": 0.013333,
+    "mean": 0.014815,
     "median": 0.0,
-    "n": 10,
-    "spread": 0.029187
+    "n": 9,
+    "spread": 0.030556
    },
    "throttle_modulation_count": {
     "mean": 0.0,
@@ -5939,10 +5526,10 @@
     "spread": 0.0
    },
    "throttle_pickup_dist_pct": {
-    "mean": 17.011277,
-    "median": 17.727136,
-    "n": 10,
-    "spread": 1.729125
+    "mean": 16.911715,
+    "median": 17.546934,
+    "n": 9,
+    "spread": 1.803355
    },
    "trail_brake_overlap_s": {
     "mean": 0.333333,
@@ -5951,16 +5538,16 @@
     "spread": 0.471405
    },
    "turn_in_dist_pct": {
-    "mean": 15.264417,
-    "median": 14.845332,
-    "n": 10,
-    "spread": 1.041945
+    "mean": 14.970759,
+    "median": 14.832406,
+    "n": 9,
+    "spread": 0.50121
    },
    "yaw_peak_rate": {
-    "mean": 0.44884,
-    "median": 0.456049,
-    "n": 10,
-    "spread": 0.072321
+    "mean": 0.462246,
+    "median": 0.475329,
+    "n": 9,
+    "spread": 0.062146
    }
   },
   "C03": {
@@ -6081,10 +5668,10 @@
     "spread": 0.125988
    },
    "apex_dist_pct": {
-    "mean": 37.649959,
-    "median": 37.57729,
-    "n": 9,
-    "spread": 0.290209
+    "mean": 37.627038,
+    "median": 37.515309,
+    "n": 8,
+    "spread": 0.301412
    },
    "brake_application_rate": {
     "mean": 1.219892,
@@ -6117,52 +5704,52 @@
     "spread": 0.670327
    },
    "exit_accel_ms2": {
-    "mean": 1.633248,
-    "median": 1.733513,
-    "n": 9,
-    "spread": 0.548834
+    "mean": 1.744526,
+    "median": 1.770128,
+    "n": 8,
+    "spread": 0.465708
    },
    "full_throttle_dist_pct": {
-    "mean": 38.284985,
-    "median": 38.274014,
-    "n": 9,
-    "spread": 0.089516
+    "mean": 38.287323,
+    "median": 38.301694,
+    "n": 8,
+    "spread": 0.095403
    },
    "min_speed_kmh": {
-    "mean": 104.548193,
-    "median": 106.488036,
-    "n": 9,
-    "spread": 8.826611
+    "mean": 102.711595,
+    "median": 102.065629,
+    "n": 8,
+    "spread": 7.371856
    },
    "steering_corrections": {
-    "mean": 0.333333,
+    "mean": 0.375,
     "median": 0.0,
-    "n": 9,
-    "spread": 1.0
+    "n": 8,
+    "spread": 1.06066
    },
    "steering_smoothness_dps2": {
-    "mean": 178.396622,
-    "median": 204.97726,
-    "n": 9,
-    "spread": 58.837286
+    "mean": 182.384867,
+    "median": 208.401939,
+    "n": 8,
+    "spread": 61.585447
    },
    "throttle_brake_overlap_s": {
-    "mean": 0.222222,
-    "median": 0.233333,
-    "n": 9,
-    "spread": 0.140683
+    "mean": 0.25,
+    "median": 0.275,
+    "n": 8,
+    "spread": 0.121172
    },
    "throttle_modulation_count": {
-    "mean": 0.444444,
+    "mean": 0.375,
     "median": 0.0,
-    "n": 9,
-    "spread": 0.527046
+    "n": 8,
+    "spread": 0.517549
    },
    "throttle_pickup_dist_pct": {
-    "mean": 37.64034,
-    "median": 37.55095,
-    "n": 9,
-    "spread": 0.317867
+    "mean": 37.676684,
+    "median": 37.63151,
+    "n": 8,
+    "spread": 0.319199
    },
    "trail_brake_overlap_s": {
     "mean": 0.669048,
@@ -6171,16 +5758,16 @@
     "spread": 0.175444
    },
    "turn_in_dist_pct": {
-    "mean": 37.125799,
-    "median": 37.164006,
-    "n": 9,
-    "spread": 0.091973
+    "mean": 37.133215,
+    "median": 37.165658,
+    "n": 8,
+    "spread": 0.095404
    },
    "yaw_peak_rate": {
-    "mean": 0.549249,
-    "median": 0.532049,
-    "n": 9,
-    "spread": 0.074212
+    "mean": 0.551399,
+    "median": 0.53252,
+    "n": 8,
+    "spread": 0.079036
    }
   },
   "C05": {
@@ -6405,52 +5992,52 @@
   },
   "C07": {
    "abs_active_ratio": {
-    "mean": 0.012849,
-    "median": 0.011905,
-    "n": 4,
-    "spread": 0.014917
+    "mean": 0.017855,
+    "median": 0.02381,
+    "n": 5,
+    "spread": 0.017093
    },
    "apex_dist_pct": {
-    "mean": 55.149533,
-    "median": 55.36066,
+    "mean": 54.925277,
+    "median": 54.70383,
     "n": 5,
-    "spread": 0.594544
+    "spread": 0.567277
    },
    "brake_application_rate": {
-    "mean": 0.2635,
-    "median": 0.184614,
-    "n": 4,
-    "spread": 0.170225
+    "mean": 0.283488,
+    "median": 0.189077,
+    "n": 5,
+    "spread": 0.154045
    },
    "brake_peak": {
-    "mean": 0.356726,
-    "median": 0.358513,
-    "n": 4,
-    "spread": 0.080998
+    "mean": 0.333588,
+    "median": 0.303586,
+    "n": 5,
+    "spread": 0.087163
    },
    "brake_point_dist_pct": {
-    "mean": 52.845674,
-    "median": 52.818003,
-    "n": 4,
-    "spread": 0.206739
+    "mean": 52.896943,
+    "median": 52.867347,
+    "n": 5,
+    "spread": 0.212599
    },
    "brake_release_duration_s": {
-    "mean": 0.641667,
-    "median": 0.558333,
-    "n": 4,
-    "spread": 0.463581
+    "mean": 0.79,
+    "median": 0.816667,
+    "n": 5,
+    "spread": 0.520763
    },
    "coast_s": {
-    "mean": 1.104167,
-    "median": 0.808333,
-    "n": 4,
-    "spread": 1.180739
+    "mean": 0.906667,
+    "median": 0.25,
+    "n": 5,
+    "spread": 1.11384
    },
    "exit_accel_ms2": {
-    "mean": 0.793129,
-    "median": 0.976821,
+    "mean": 0.444795,
+    "median": 0.605643,
     "n": 5,
-    "spread": 0.27411
+    "spread": 0.722393
    },
    "full_throttle_dist_pct": {
     "mean": 55.625596,
@@ -6459,10 +6046,10 @@
     "spread": 0.392382
    },
    "min_speed_kmh": {
-    "mean": 140.122158,
+    "mean": 141.432557,
     "median": 141.321809,
     "n": 5,
-    "spread": 2.744826
+    "spread": 4.83676
    },
    "steering_corrections": {
     "mean": 3.0,
@@ -6471,46 +6058,46 @@
     "spread": 2.345208
    },
    "steering_smoothness_dps2": {
-    "mean": 396.848053,
-    "median": 399.718309,
+    "mean": 367.974109,
+    "median": 332.658738,
     "n": 5,
-    "spread": 106.446039
+    "spread": 123.661205
    },
    "throttle_brake_overlap_s": {
-    "mean": 0.123333,
+    "mean": 0.14,
     "median": 0.133333,
     "n": 5,
-    "spread": 0.091742
+    "spread": 0.068313
    },
    "throttle_modulation_count": {
-    "mean": 0.0,
+    "mean": 0.4,
     "median": 0.0,
     "n": 5,
-    "spread": 0.0
+    "spread": 0.894427
    },
    "throttle_pickup_dist_pct": {
-    "mean": 55.073433,
-    "median": 55.30406,
+    "mean": 54.884217,
+    "median": 54.63781,
     "n": 5,
-    "spread": 0.620697
+    "spread": 0.570778
    },
    "trail_brake_overlap_s": {
-    "mean": 0.795833,
-    "median": 0.766667,
-    "n": 4,
-    "spread": 0.228674
+    "mean": 0.84,
+    "median": 0.8,
+    "n": 5,
+    "spread": 0.221297
    },
    "turn_in_dist_pct": {
-    "mean": 53.748239,
+    "mean": 53.515399,
     "median": 53.71352,
     "n": 5,
-    "spread": 0.775053
+    "spread": 0.418433
    },
    "yaw_peak_rate": {
-    "mean": 0.464696,
-    "median": 0.479024,
+    "mean": 0.454874,
+    "median": 0.467528,
     "n": 5,
-    "spread": 0.030714
+    "spread": 0.031473
    }
   },
   "C08": {
@@ -6631,10 +6218,10 @@
     "spread": 0.0
    },
    "apex_dist_pct": {
-    "mean": 65.853035,
-    "median": 66.23696,
-    "n": 8,
-    "spread": 1.446421
+    "mean": 65.87964,
+    "median": 66.76731,
+    "n": 7,
+    "spread": 1.560198
    },
    "brake_application_rate": {
     "mean": 0.612609,
@@ -6667,22 +6254,22 @@
     "spread": 1.428957
    },
    "exit_accel_ms2": {
-    "mean": 0.934996,
-    "median": 0.757096,
-    "n": 8,
-    "spread": 0.340619
+    "mean": 0.970951,
+    "median": 0.768464,
+    "n": 7,
+    "spread": 0.35113
    },
    "full_throttle_dist_pct": {
-    "mean": 67.261536,
-    "median": 67.318023,
-    "n": 8,
-    "spread": 0.147136
+    "mean": 67.255273,
+    "median": 67.324597,
+    "n": 7,
+    "spread": 0.157769
    },
    "min_speed_kmh": {
-    "mean": 111.988163,
-    "median": 114.449404,
-    "n": 8,
-    "spread": 5.854274
+    "mean": 111.449924,
+    "median": 113.142967,
+    "n": 7,
+    "spread": 6.105795
    },
    "steering_corrections": {
     "mean": 2.857143,
@@ -6697,22 +6284,22 @@
     "spread": 96.088344
    },
    "throttle_brake_overlap_s": {
-    "mean": 0.302083,
-    "median": 0.275,
-    "n": 8,
-    "spread": 0.219566
+    "mean": 0.345238,
+    "median": 0.316667,
+    "n": 7,
+    "spread": 0.197136
    },
    "throttle_modulation_count": {
-    "mean": 0.875,
+    "mean": 1.0,
     "median": 0.0,
-    "n": 8,
-    "spread": 1.246423
+    "n": 7,
+    "spread": 1.290994
    },
    "throttle_pickup_dist_pct": {
-    "mean": 66.562959,
-    "median": 66.882345,
-    "n": 8,
-    "spread": 0.666838
+    "mean": 66.521946,
+    "median": 66.914636,
+    "n": 7,
+    "spread": 0.709285
    },
    "trail_brake_overlap_s": {
     "mean": 0.440476,
@@ -6721,16 +6308,16 @@
     "spread": 0.255831
    },
    "turn_in_dist_pct": {
-    "mean": 63.70948,
-    "median": 63.452248,
-    "n": 8,
-    "spread": 0.793612
+    "mean": 63.429864,
+    "median": 63.44395,
+    "n": 7,
+    "spread": 0.071132
    },
    "yaw_peak_rate": {
-    "mean": 0.509464,
-    "median": 0.51936,
-    "n": 8,
-    "spread": 0.030239
+    "mean": 0.516239,
+    "median": 0.522311,
+    "n": 7,
+    "spread": 0.025266
    }
   },
   "C10": {
@@ -6954,172 +6541,6 @@
    }
   },
   "C12": {
-   "apex_dist_pct": {
-    "mean": 83.520808,
-    "median": 83.41776,
-    "n": 10,
-    "spread": 0.409342
-   },
-   "exit_accel_ms2": {
-    "mean": 0.72486,
-    "median": 0.72486,
-    "n": 1,
-    "spread": 0.0
-   },
-   "full_throttle_dist_pct": {
-    "mean": 83.621273,
-    "median": 83.560203,
-    "n": 10,
-    "spread": 0.484999
-   },
-   "min_speed_kmh": {
-    "mean": 182.998599,
-    "median": 183.048356,
-    "n": 10,
-    "spread": 2.556104
-   },
-   "throttle_brake_overlap_s": {
-    "mean": 0.0,
-    "median": 0.0,
-    "n": 10,
-    "spread": 0.0
-   },
-   "throttle_modulation_count": {
-    "mean": 0.0,
-    "median": 0.0,
-    "n": 1,
-    "spread": 0.0
-   },
-   "throttle_pickup_dist_pct": {
-    "mean": 83.604083,
-    "median": 83.560203,
-    "n": 10,
-    "spread": 0.457528
-   },
-   "turn_in_dist_pct": {
-    "mean": 83.469917,
-    "median": 83.37179,
-    "n": 9,
-    "spread": 0.399213
-   },
-   "yaw_peak_rate": {
-    "mean": 0.228772,
-    "median": 0.212532,
-    "n": 10,
-    "spread": 0.039751
-   }
-  },
-  "C13": {
-   "abs_active_ratio": {
-    "mean": 0.0,
-    "median": 0.0,
-    "n": 1,
-    "spread": 0.0
-   },
-   "apex_dist_pct": {
-    "mean": 89.539938,
-    "median": 89.575404,
-    "n": 7,
-    "spread": 0.202683
-   },
-   "brake_application_rate": {
-    "mean": 0.155288,
-    "median": 0.155288,
-    "n": 1,
-    "spread": 0.0
-   },
-   "brake_peak": {
-    "mean": 0.099726,
-    "median": 0.099726,
-    "n": 1,
-    "spread": 0.0
-   },
-   "brake_point_dist_pct": {
-    "mean": 87.04615,
-    "median": 87.04615,
-    "n": 1,
-    "spread": 0.0
-   },
-   "brake_release_duration_s": {
-    "mean": 0.666667,
-    "median": 0.666667,
-    "n": 1,
-    "spread": 0.0
-   },
-   "coast_s": {
-    "mean": 1.566667,
-    "median": 1.566667,
-    "n": 1,
-    "spread": 0.0
-   },
-   "exit_accel_ms2": {
-    "mean": 0.721335,
-    "median": 0.721335,
-    "n": 1,
-    "spread": 0.0
-   },
-   "full_throttle_dist_pct": {
-    "mean": 88.762022,
-    "median": 88.83795,
-    "n": 7,
-    "spread": 0.790093
-   },
-   "min_speed_kmh": {
-    "mean": 182.353274,
-    "median": 185.885363,
-    "n": 7,
-    "spread": 7.262412
-   },
-   "steering_corrections": {
-    "mean": 2.714286,
-    "median": 3.0,
-    "n": 7,
-    "spread": 1.799471
-   },
-   "steering_smoothness_dps2": {
-    "mean": 332.665569,
-    "median": 303.25059,
-    "n": 7,
-    "spread": 109.094417
-   },
-   "throttle_brake_overlap_s": {
-    "mean": 0.080952,
-    "median": 0.0,
-    "n": 7,
-    "spread": 0.21418
-   },
-   "throttle_modulation_count": {
-    "mean": 0.0,
-    "median": 0.0,
-    "n": 5,
-    "spread": 0.0
-   },
-   "throttle_pickup_dist_pct": {
-    "mean": 88.572142,
-    "median": 88.76323,
-    "n": 7,
-    "spread": 0.75841
-   },
-   "trail_brake_overlap_s": {
-    "mean": 0.166667,
-    "median": 0.166667,
-    "n": 1,
-    "spread": 0.0
-   },
-   "turn_in_dist_pct": {
-    "mean": 87.447348,
-    "median": 87.424976,
-    "n": 7,
-    "spread": 0.091533
-   },
-   "yaw_peak_rate": {
-    "mean": 0.373779,
-    "median": 0.374729,
-    "n": 7,
-    "spread": 0.032208
-   }
-  },
-  "C14": {
    "abs_active_ratio": {
     "mean": 0.2104,
     "median": 0.169312,
@@ -7229,57 +6650,7 @@
     "spread": 0.139609
    }
   },
-  "C15": {
-   "apex_dist_pct": {
-    "mean": 75.690194,
-    "median": 75.76975,
-    "n": 3,
-    "spread": 0.177964
-   },
-   "exit_accel_ms2": {
-    "mean": 1.684666,
-    "median": 1.684666,
-    "n": 1,
-    "spread": 0.0
-   },
-   "full_throttle_dist_pct": {
-    "mean": 75.693385,
-    "median": 75.76975,
-    "n": 3,
-    "spread": 0.181361
-   },
-   "min_speed_kmh": {
-    "mean": 142.069931,
-    "median": 143.873161,
-    "n": 3,
-    "spread": 12.275214
-   },
-   "throttle_brake_overlap_s": {
-    "mean": 0.0,
-    "median": 0.0,
-    "n": 3,
-    "spread": 0.0
-   },
-   "throttle_pickup_dist_pct": {
-    "mean": 75.693385,
-    "median": 75.76975,
-    "n": 3,
-    "spread": 0.181361
-   },
-   "turn_in_dist_pct": {
-    "mean": 75.690194,
-    "median": 75.76975,
-    "n": 3,
-    "spread": 0.177964
-   },
-   "yaw_peak_rate": {
-    "mean": 0.254556,
-    "median": 0.270419,
-    "n": 3,
-    "spread": 0.033236
-   }
-  },
-  "C16": {
+  "C13": {
    "abs_active_ratio": {
     "mean": 0.0,
     "median": 0.0,
@@ -7420,12 +6791,12 @@
   },
   "C02": {
    "mid": {
-    "median_s": 5.877597,
-    "n": 9,
+    "median_s": 5.897096,
+    "n": 8,
     "n_outliers": 1,
     "robust_best_s": 5.781069,
     "single_best_s": 5.733333,
-    "spread_s": 0.112729
+    "spread_s": 0.116698
    }
   },
   "C03": {
@@ -7457,27 +6828,27 @@
   "C04": {
    "entry": {
     "median_s": 0.257376,
-    "n": 9,
-    "n_outliers": 0,
-    "robust_best_s": 0.238238,
-    "single_best_s": 0.237341,
-    "spread_s": 0.022623
+    "n": 7,
+    "n_outliers": 1,
+    "robust_best_s": 0.241003,
+    "single_best_s": 0.238238,
+    "spread_s": 0.012591
    },
    "exit": {
-    "median_s": 1.133333,
-    "n": 9,
+    "median_s": 1.155785,
+    "n": 8,
     "n_outliers": 0,
-    "robust_best_s": 1.062704,
-    "single_best_s": 1.042884,
-    "spread_s": 0.073386
+    "robust_best_s": 1.063362,
+    "single_best_s": 1.062704,
+    "spread_s": 0.068246
    },
    "mid": {
-    "median_s": 1.425965,
-    "n": 9,
+    "median_s": 1.435109,
+    "n": 8,
     "n_outliers": 0,
-    "robust_best_s": 1.295891,
-    "single_best_s": 1.245392,
-    "spread_s": 0.09524
+    "robust_best_s": 1.334169,
+    "single_best_s": 1.295891,
+    "spread_s": 0.08199
    }
   },
   "C05": {
@@ -7562,28 +6933,28 @@
   },
   "C09": {
    "entry": {
-    "median_s": 2.111841,
+    "median_s": 2.120659,
     "n": 7,
-    "n_outliers": 1,
+    "n_outliers": 0,
     "robust_best_s": 2.057458,
     "single_best_s": 2.036718,
-    "spread_s": 0.0643
+    "spread_s": 0.100169
    },
    "exit": {
-    "median_s": 0.609179,
-    "n": 8,
+    "median_s": 0.615577,
+    "n": 7,
     "n_outliers": 0,
-    "robust_best_s": 0.589071,
+    "robust_best_s": 0.59024,
     "single_best_s": 0.584572,
-    "spread_s": 0.017656
+    "spread_s": 0.017461
    },
    "mid": {
-    "median_s": 6.965773,
-    "n": 8,
-    "n_outliers": 0,
+    "median_s": 6.949916,
+    "n": 6,
+    "n_outliers": 1,
     "robust_best_s": 6.816494,
     "single_best_s": 6.8,
-    "spread_s": 0.253636
+    "spread_s": 0.178883
    }
   },
   "C10": {
@@ -7612,25 +6983,7 @@
     "spread_s": 0.032987
    }
   },
-  "C13": {
-   "exit": {
-    "median_s": 0.18295,
-    "n": 4,
-    "n_outliers": 3,
-    "robust_best_s": 0.182892,
-    "single_best_s": 0.182649,
-    "spread_s": 0.000284
-   },
-   "mid": {
-    "median_s": 2.827404,
-    "n": 7,
-    "n_outliers": 0,
-    "robust_best_s": 2.8,
-    "single_best_s": 2.786177,
-    "spread_s": 0.045284
-   }
-  },
-  "C14": {
+  "C12": {
    "entry": {
     "median_s": 2.300559,
     "n": 11,
@@ -7656,7 +7009,7 @@
     "spread_s": 0.391441
    }
   },
-  "C16": {
+  "C13": {
    "entry": {
     "median_s": 2.0128,
     "n": 4,

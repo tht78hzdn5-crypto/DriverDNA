@@ -69,6 +69,35 @@ class SegmentationConfig(_Section):
         default=0.7,
         description="Activity spans shorter than this are discarded as noise.",
     )
+    corner_min_brake_peak: float = Field(
+        default=0.10,
+        description="Evidence gate (BUG-057): a span counts as a corner only "
+        "if its brake peak reaches this fraction OR its speed range reaches "
+        "corner_min_speed_range_ms. A flat-out kink (Parabolika: no brake, "
+        "~1 m/s range) is steering activity, not a corner; a lift-only kink "
+        "with a real speed drop still counts.",
+    )
+    corner_min_speed_range_ms: float = Field(
+        default=2.5,
+        description="Evidence gate (BUG-057): minimum in-span speed range "
+        "(max-min, m/s) for a span with no braking evidence to count as a "
+        "corner. Measured: Parabolika ~1 m/s, lift-only T7 kink ~4.7 m/s.",
+    )
+    split_speed_recovery_ms: float = Field(
+        default=8.0,
+        description="A merged activity span splits between two apexes when "
+        "the speed recovery between them (intervening maximum minus the "
+        "higher apex minimum) reaches this many m/s: the car left one "
+        "corner and arrived at another (Sachs -> Südkurve recovers "
+        "~20 m/s; a chicane recovers a few). Below it, the multi-apex "
+        "complex policy stands.",
+    )
+    split_min_apex_separation_s: float = Field(
+        default=3.0,
+        description="Minimum apex-to-apex time for the speed-recovery split "
+        "to apply, so a brief straightening inside one complex never "
+        "splits it.",
+    )
     debounce_s: float = Field(
         default=0.10,
         description="A threshold crossing must persist this long to count "
@@ -133,6 +162,16 @@ class IdentityConfig(_Section):
         description="A consistently unmatched corner must appear on at least "
         "this many laps before it is admitted to the frozen map (admission "
         "is explicit and surfaced, never silent).",
+    )
+    admission_min_separation_m: float = Field(
+        default=150.0,
+        description="A candidate cluster whose centroid sits closer than "
+        "this to an existing corner is never admitted (BUG-057): it is an "
+        "alternate segmentation of that corner's complex whose apex "
+        "wandered outside the match radius, not new geometry. Genuinely "
+        "new corners clear it (Südkurve sits ~250 m from Sachs). Tradeoff: "
+        "a real corner closer than this to a mapped one can only enter by "
+        "founding or rebuild, never by admission.",
     )
     map_check_min_self_observations: int = Field(
         default=2,

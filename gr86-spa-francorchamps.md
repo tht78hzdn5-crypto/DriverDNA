@@ -6,7 +6,7 @@ Laps: 11 · sessions: 3 · payload v15. Grouped by racing fundamental; sources a
 
 11 laps across 3 sessions at GR86 @ Spa-Francorchamps. Best lap 2:51.250.
 
-Most of the typical loss sits in the mid-corner phase (1.688 s/lap). Medium corners carry the largest share (1.668 s/lap). There is no reference comparison for this cohort.
+Most of the typical loss sits in the mid-corner phase (1.643 s/lap). Medium corners carry the largest share (1.661 s/lap). There is no reference comparison for this cohort.
 
 > **You're a passenger in the coasting zone. The car must always be working—either braking, turning, or driving.**
 
@@ -17,7 +17,7 @@ Most of the typical loss sits in the mid-corner phase (1.688 s/lap). Medium corn
 | source | finding | s | n | spread | evidence |
 |---|---|---|---|---|---|
 | vs-self | C05 entry: 0.105 s between your fastest and slowest laps | 0.105 | 11 | 0.072 | 11 refs |
-| vs-self | C14 entry: 0.204 s between your fastest and slowest laps | 0.204 | 11 | 0.138 | 11 refs |
+| vs-self | C12 entry: 0.204 s between your fastest and slowest laps | 0.204 | 11 | 0.138 | 11 refs |
 
 ### Rotation
 
@@ -32,10 +32,9 @@ Most of the typical loss sits in the mid-corner phase (1.688 s/lap). Medium corn
 | vs-self | C01 mid-corner: 0.234 s between your fastest and slowest laps | 0.234 | 11 | 0.205 | 11 refs |
 | vs-self | C05 mid-corner: 0.182 s between your fastest and slowest laps | 0.182 | 11 | 0.101 | 11 refs |
 | vs-principle | C01: extra steering corrections on 6 of 11 laps | — | 11 | — | 6 refs |
-| vs-principle | C02: extra steering corrections on 9 of 10 laps | — | 10 | — | 9 refs |
 | vs-principle | C05: coasting mid-corner on 11 of 11 laps | — | 11 | — | 11 refs |
-| vs-principle | C14: coasting mid-corner on 11 of 11 laps | — | 11 | — | 11 refs |
-| vs-principle | C14: extra steering corrections on 6 of 11 laps | — | 11 | — | 6 refs |
+| vs-principle | C12: coasting mid-corner on 11 of 11 laps | — | 11 | — | 11 refs |
+| vs-principle | C12: extra steering corrections on 6 of 11 laps | — | 11 | — | 6 refs |
 
 ### Corner exit
 
@@ -65,20 +64,20 @@ Most of the typical loss sits in the mid-corner phase (1.688 s/lap). Medium corn
 _No finding clears the evidence gates here yet._
 
 
-Suppressed findings: 91 (each with its stated reason — see the JSON report for the full list).
+Suppressed findings: 82 (each with its stated reason — see the JSON report for the full list).
 
 ## Cumulative typical loss (s/lap vs robust baseline)
 
 | by phase | s |
 |---|---|
-| entry | 0.613 |
-| exit | 1.057 |
-| mid | 1.688 |
+| entry | 0.616 |
+| exit | 1.083 |
+| mid | 1.643 |
 
 | by class | s |
 |---|---|
-| fast | 0.195 |
-| medium | 1.668 |
+| fast | 0.187 |
+| medium | 1.661 |
 | slow | 1.495 |
 
 ## Corner map
@@ -96,11 +95,8 @@ Suppressed findings: 91 (each with its stated reason — see the JSON report for
 | C09 | medium | 66.8 |
 | C10 | medium | 70.1 |
 | C11 | medium | 72.7 |
-| C12 | fast | 84.0 |
-| C13 | fast | 89.6 |
-| C14 | slow | 97.3 |
-| C15 | medium | 75.8 |
-| C16 | fast | 87.8 |
+| C12 | slow | 97.3 |
+| C13 | fast | 87.8 |
 
 ## Data quality
 
