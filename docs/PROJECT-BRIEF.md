@@ -258,6 +258,164 @@ model (M6), carry confidence + evidence count, and are rendered, never computed.
 Durable record of forks and their resolutions (per the Decision-discipline rule
 in `AGENTS.md`). Newest first.
 
+- **2026-11-06 — Coach-v7: no bare percentages (SPEC.md A64, BUG-054, PR pending).**
+  Two live coach-v6 runs for Navarra (gemini-3.6-flash) were rejected by
+  the grounding validator on the same tripwire: the model wrote "squeeze
+  to 100%" for full throttle, and 100.0 is not in the payload number
+  pool. Prompt-side fix only — the validator was right both times and is
+  untouched. Coach prompt v6 → v7, chat v5 → v6: pedal positions are
+  words, never numbers ("full throttle", never "100%"; "full brake",
+  never "100% brake"), and never write a percentage unless that number
+  appears in the payload/bundle. Payload 14, tendency v3, ontology v9,
+  scoring dm-v3 unchanged; deterministic output byte-identical by
+  construction (prompt-only change). Pinned by
+  tests/test_coaching_coachv7.py, including the exact live phrasing
+  still rejected against the fixture cohort (the synthetic payload's
+  beliefs score exactly 100.0, so "100%" passes against it — the test
+  documents that rather than hiding it).
+
+- **2026-10-30 — Coach-v6: history narration + mechanical repetition check (SPEC.md A63, PR pending).**
+  Bob's 2026-10-30 direct statement supersedes plan §9.3 ("shorter beats
+  more descriptive"): descriptive, detailed prose with concrete scenarios
+  and mental models is what he wants to read; length alone is not a
+  defect, repetition and generic filler are. Coach prompt v5 → v6, chat
+  v4 → v5: descriptive style instruction verbatim, history rule
+  rewritten (state each principle's history once, in full, where it
+  matters most; never restate), anti-repetition + anti-filler rules
+  added. Validator gains a mechanical repetition check over
+  model-authored fields only (why, explanation, statement, focus,
+  guess); engine expressions/actions and hypothesis basis excluded by
+  design; entertainment-flag sentence excluded; fragments under four
+  words ignored; no length cap anywhere. Payload 14, tendency v3,
+  ontology v9 (moved by A62), scoring dm-v3 unchanged; deterministic output
+  byte-identical on the owner corpus. Open at PR time: the plan §8
+  acceptance read transfers from v5 (never satisfied by a real model
+  run) — Bob reads one real coach-v6 output before v6 merges.
+
+- **2026-10-30 — Stage 3: narration + session dimension (SPEC.md A61, PR pending).**
+  Coach prompt gains exactly one tendency-acknowledgment instruction class
+  (coach-v4 → v5); chat prompt gains the same class (chat-v3 → v4);
+  validator unchanged — tendency states arrive as payload data, so the
+  "narrate engine-stated history only" rule is constitutional by
+  construction. `focus_history` leaves the coach payload (the prompt never
+  mentioned it; chat/CLI read the `coach_history` table, which is
+  unaffected); the coach payload and chat bundle gain the driver-level
+  `tendencies` section, read-only from the last rollup refresh. The
+  session dimension is a second, state-changing partition: early/late
+  within a session (ceil(n/2) split), first-visit/return-visit across
+  sessions at a track (first session date rule; sessions never split
+  across visit classes); undated and sessionless laps are in no slice.
+  Slice summaries freeze at era close (evidence lists stripped to
+  counts); pre-Stage-3 closed summaries gain exactly the `slices` key on
+  first v3 refresh. Tendency v2 → v3, payload 13 → 14, ontology and
+  scoring unchanged. Corpus effect (885 self laps): full-era states
+  unchanged (27 rows, all persistent); 2 rows diverge on first_visit
+  (`carry_the_middle` fault and strength read null — first-visit slices
+  are thin for CARRY); Driver Model byte-identical; driver payload
+  +1.2%. Open at PR time: the plan §8 acceptance read (Bob reads one real
+  coach output against the new prompt; mocked output is canned).
+
+- **2026-10-30 — Tranche 4 vehicle management + stat banding path (SPEC.md A62, PR pending).**
+  The ABS principle (`cp.abs_usage.stay_off_the_abs`, median ABS ratio
+  floor 0.25) could not file under the shipped taxonomy: stat gates
+  need a band phase, the invariant test requires that phase to be one
+  of the fundamental's phases, and `vehicle_management` has no phases —
+  while `band_phase=None` crashed the engine for stat gates (BUG-052).
+  The `phases=("entry",)` workaround filed cleanly but moved the
+  `vehicle_management` belief 66.15 → 77.1; Bob declined the scoring
+  change on 2026-10-30 ("keep scoring frozen"), so the tranche resumed
+  on an accepted design instead: stat banding via the None dispatch —
+  magnitude is the gate's own statistic, band from multiples of its
+  floor (1.5/2.0), `magnitude_kind="gate_statistic"`, no taxonomy or
+  scoring change, beliefs byte-identical. Presentation growth
+  (entry-banded 30 → stat-banded ~66 items) accepted, not tuned away;
+  bare SPA value. Car-control detector design concluded honest absence
+  (no vehicle model, no sample backfill, incident balance already
+  routed); tire utilization, weight transfer, and slip management stay
+  no_signal.
+
+- **2026-10-30 — Steering/throttle coaching tranche (SPEC.md A60, PR pending).**
+  Three measured techniques gain principles on the A57 `MetricStatGate`
+  pattern, no new gate or metric: `cp.steering_smoothness.smooth_hands`
+  (median `steering_smoothness_dps2` ≥ 500, mid band),
+  `cp.throttle_modulation.one_squeeze` (median `throttle_modulation_count`
+  ≥ 1.0, exit band), `cp.exit_acceleration.commit_early` (median
+  `exit_accel_ms2` ≤ 1.25, exit band); `ONTOLOGY_VERSION` `coach-onto-v7` →
+  `coach-onto-v8`, payload and scoring unchanged. Anchors measured on the
+  851-lap corpus (per-corner medians: dps2 p75 484, modulation p90 1, exit
+  accel p25 1.286). Precedence, A57's shape one pair over: where
+  `one_squeeze` has any verdict at a corner, `cp.throttle_pickup.roll_it_on`
+  is not presented there (both presentation paths; eligibility untouched);
+  the detector's strength voice is fully subsumed (rate < 0.5 implies median
+  0) and its candidate voice survives only in the thin-evidence zone (rollup
+  fault instances 53 → 8, strengths 173 → 0). `smooth_hands` vs
+  `one_commitment` and `commit_early` vs the throttle pair reinforce, no
+  rule. Deliberately not gated: `full_throttle_dist_pct` reads lap position
+  (Brands Hatch 10.2 → 93.8 across C01→C09), so the exit gate reads
+  `exit_accel_ms2` only. Corpus effect (20 cohorts): new candidates 54 / 41
+  / 38, new strengths 160 / 178 / 194; all pre-existing principles identical;
+  16/20 headlines unchanged, the 4 changes all suppression-driven and
+  explained in A60; Driver Model report byte-identical. Rebased onto Stage 2
+  (1fcf332) before review; landing order satisfied (Stage 2 is in).
+
+- **2026-10-30 — Stage 2 tendency persistence (SPEC.md A59, PR pending).**
+  A36's re-cut buckets are replaced by fixed eras (per-driver lap blocks,
+  default 500, never re-cut, frozen summaries on close) and the projection
+  persists in `driver_tendencies` (migration 019), which keeps
+  `first_seen` across upserts — the deliberate departure from beliefs'
+  upsert-amnesia. States extend to improving (full band drop, held 2
+  eras), dormant (1 absent era), regression (full band rise, held 2
+  eras), and resolved via the strength complement at K = 2, anchored on
+  the corpus: 833 dated laps make 2 eras at 500, so K = 2 yields a
+  resolved state within one more era cycle while K = 3 would need 4
+  eras (~2000 laps). Payload v13 carries a `tendencies` section with
+  per-era references, not raw evidence IDs — the full IDs measured
+  44,668 ids / 546KB on the corpus, so the wire format switched while
+  the DB keeps the full lists. Versions: tendency-v2, coach-onto-v7,
+  payload v13; scoring unchanged (dm-v3, belief scores byte-identical).
+  On the corpus all 10 fault and 11 strength patterns read persistent
+  2/2; no dormant/resolved yet, correctly. Left open: raw-lap retention
+  tier (no deletion), era-size CLI/UI, dormant/resolved report listing.
+  Superseded Stage 1 tests replaced, not edited to pass; version pins
+  track the bump.
+
+- **2026-10-29 — BUG-044 coaching migration (SPEC.md A58, PR #76, merged 2026-10-29).**
+  Both CV gates move onto dm-v3's statistic: `same_lap_twice` and
+  `trust_the_proxy` now read `MetricDispersionGate` (per-metric scaled MAD
+  normalized by the A56 reference dispersions, pooled two levels);
+  `MetricCVGate` is deleted and `ONTOLOGY_VERSION` goes `coach-onto-v5` →
+  `coach-onto-v6`. Anchors reused, not re-measured: on the 851-lap corpus
+  per-metric medians run 0.84×–1.27× the A56 anchors, and the pooled
+  distribution stays discriminating (median 1.207; ≥1.15 at 54.5%, ≥1.50 at
+  31.2%, ≥2.00 at 17.1%). Thresholds keep A52's intents on the new scale
+  (moderate 1.15, notable 1.50, major 2.00); the major band's old equality
+  with `consistency_cv_ceiling` is gone — 2.00 is a coaching tone choice,
+  not a cross-layer agreement, since dm-v3 scoring re-based on a 3.0
+  ceiling. Old CV config fields are retained for stored-config
+  compatibility only (pydantic `extra="forbid"`); no gate reads them.
+  Corpus effect (20 cohorts): `same_lap_twice` 292 → 175 candidates,
+  `trust_the_proxy` 24 → 75; all 20 headlines change; Driver Model report
+  byte-identical; non-migrated principles identical. The SPA renders the
+  new kind as "× typical" (rebuilt bundle committed); live click
+  verification is still owed and flagged in the PR, per the PR #66
+  precedent. `STATUS.md` untouched: its 2026-10-08 snapshot describes
+  pre-migration state and stays accurate as history.
+
+- **2026-10-27 — CI quality gates landed (PR #68, 3d2afb4).** mypy is now a
+  required check, and its ratchet is repaired: `ci/mypy-baseline.txt` holds
+  the bare count 58 (it had held a UTF-16 Windows dump, which broke the
+  numeric comparison and let the job pass vacuously). Coverage ratchet at
+  91% (3.12 leg only; fails on a drop or a missing report). Dependabot
+  weekly (uv, npm, github-actions). Advisory audit job (pip-audit on the
+  locked set, `npm audit --audit-level=high`). `uv.lock`, with CI
+  installing from it (`uv sync --frozen`). Concurrency on `tests.yml`
+  only. Vitest job + 26 SPA unit tests (advisory). The audit gate was
+  cleared by upgrading vite 5 → 8.3.5 and vitest 2 → 4.1.12 (React stays
+  18); the audit job reports 0 vulnerabilities. Ruleset "main
+  protection" (20615531) now requires mypy alongside the five existing
+  checks; vitest and audit stay advisory.
+- **2026-10-27 — CLI sync may resolve its Garage61 token from the Muse vault surrogate.** `driverdna sync --use-stored-credential` resolves the bearer value from authd's surrogate endpoint (`custom.garage61`) instead of `GARAGE61_TOKEN`, prompted by the 2026-10-27 full sync dying on a network timeout with its env token dying with the process. The surrogate is not the credential: it resolves to the real key only on approved egress to garage61.net, is carried in memory only, and any resolution failure degrades to the usual no-token error. The opt-in is deliberately explicit and CLI-only: `Garage61Client` defaults to env-only, so the requires-token tests pass on hosts with and without a configured credential, and the web UI's multi-user paths never touch the owner's stored credential (BUG-033 tenancy reasoning unchanged). Outside the Muse runtime the authd socket is absent and behavior is exactly env-only. `AGENTS.md`'s env-only line now reads "bar the CLI sync"; the full rule lives here and in the client docstring.
+
 - **2026-10-26 — Branch/PR hygiene adopted.** The clean state is the norm:
   no open PRs, no branches besides `main`, no worktrees besides the live
   and regression trees. A branch exists only while its work is in flight,

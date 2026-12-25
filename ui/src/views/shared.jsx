@@ -317,10 +317,25 @@ export function SourceLegend() {
 // ranking, and gap-band tone are the deterministic engine's; nothing here
 // computes or rephrases a claim. A no_signal item (self-check) never carries
 // a score, magnitude, or confidence — a hypothesis, labelled as one.
-function magnitudeText(kind, value) {
+export function magnitudeText(kind, value) {
   if (kind === "seconds_lost") return `${fmt(value)} s`;
-  if (kind === "coefficient_of_variation") return `CV ${fmt(value, 2)}`;
+  if (kind === "normalized_dispersion") return `${fmt(value, 2)}× typical`;
+  // A62 stat banding: the statistic is the fault; the principle's
+  // words carry the unit, so the value is bare.
+  if (kind === "gate_statistic") return `${fmt(value)}`;
   return null;
+}
+
+// BUG-053: an incident event's lap_id is null whenever the incident lap's
+// laps.lap_id was never stored, so rendering event.lap_id.slice(0, 6)
+// unguarded blanked the whole cohort page. The payload always carries
+// lap_pk, so a null lap_id falls back to it — the same fallback the
+// engine's own incidents report uses (lap_id or lap_pk) and laps.jsx
+// renders as `#${lap_pk}`. Only a missing lap_pk as well reads as "—".
+export function lapIdShort(lap_id, lap_pk) {
+  if (lap_id) return `${lap_id.slice(0, 6)}…`;
+  if (lap_pk != null) return `#${lap_pk}`;
+  return "—";
 }
 
 // The corner is the actionable part and stays in the clear; the band,
@@ -545,7 +560,7 @@ export function IncidentCard({ event, slug }) {
           <div className="meta num" style={{ marginTop: "0.5rem" }}>
             min <span className="num">{fmt(event.min_speed_kmh, 0)}</span> km/h ·
             peak yaw <span className="num">{fmt(event.peak_yaw_rate)}</span> rad/s ·{" "}
-            <span className="dim" title={event.lap_id}>{event.lap_id.slice(0, 6)}…</span>
+            <span className="dim" title={event.lap_id}>{lapIdShort(event.lap_id, event.lap_pk)}</span>
           </div>
           <div className="reason" style={{ marginTop: "0.3rem" }}>{event.rationale}</div>
         </div>

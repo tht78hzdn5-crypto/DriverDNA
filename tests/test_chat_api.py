@@ -166,7 +166,12 @@ def test_confirm_applies_staged_proposal_and_is_reversible(env):
 
     confirm_resp = client.post(f"/api/chat/sessions/{session_id}/confirm/1")
     assert confirm_resp.status_code == 200, confirm_resp.text
-    assert load_config(env["config_path"]).detectors.max_corrections == 2
+    # A68: a confirmed chat proposal writes the caller's per-user
+    # override, never the instance TOML. The defaults layer still
+    # reads 1; the caller's effective config reads 2.
+    assert load_config(env["config_path"]).detectors.max_corrections == 1
+    effective = client.get("/api/config").json()
+    assert effective["detectors.max_corrections"]["value"] == 2
 
 
 def test_confirm_unknown_index_404s(env):

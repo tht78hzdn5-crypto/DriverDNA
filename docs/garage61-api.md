@@ -60,7 +60,11 @@ as built against a moving target, not a frozen contract.
 ## Base URL, versioning, auth
 
 - Base URL: `https://garage61.net/api/v1`
-- Auth: `Authorization: Bearer <GARAGE61_TOKEN>` on every request.
+- Auth: `Authorization: Bearer <GARAGE61_TOKEN>` on every request. The
+  bearer value may instead be a Muse vault surrogate (CLI `sync
+  --use-stored-credential`): it resolves to the real key only on approved
+  egress to garage61.net and is never persisted. The API sees the real
+  key either way.
 - Missing header → `401 {"message": "Missing authorization: supply a
   Bearer token in the Authorization header."}`
 - Invalid/garbage token → `401 {"message": "Bad authentication: operation
@@ -316,6 +320,23 @@ on a guess. **To confirm:** on a real sync, compare the `pitlane` count against
 the `INCOMPLETE_LAP` quality flag the parser raises for sub-0.97 `LapDistPct`
 coverage. If they coincide, the first reading holds and the default flips. That
 same comparison is the measurement BUG-022 needs.
+
+**Evidence capture (2026-12-24, BUG-061 / issue #103).** Public docs still do
+not define `pitlane`/`pitIn`/`pitOut`. Two captures now make the confirming
+comparison mechanical instead of manual: the parser flags `pit_lane_samples`
+(counts + first/last `LapDistPct`) from the documented `PositionType` enum on
+every ingest path, and sync stores `pitIn`/`pitOut` beside `pitlane` in
+`api_lap_metadata`. One sync containing a known pit lap settles all three
+fields against the trace.
+
+**Trace semantics settled (2026-12-24, A66).** Owner-supplied CSV exports
+(Okayama, Mercedes-AMG GT4) prove the trace side: an in-lap with a stop
+carries type 1 from LapDistPct 0.881 (1616 samples), type 2 from 0.977
+(17061), and type 0 stationary in the box (5791); an out-lap carries type 1
+from 0.00003 to 0.0515 (410). Trace-proven pit laps are now excluded from
+analysis by default (`sync.exclude_pitlane_trace_laps`), stored and
+countable. The API boolean boundary above is unchanged: `pitlane` itself
+is still undefined, so skip-before-fetch stays off.
 
 Note the API's `lapTypes` default already excludes out and in laps (types 3
 and 4) server-side, so declared formation laps never reach the client at all —
