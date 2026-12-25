@@ -120,7 +120,7 @@ def _fault_records(fired_eras, total, bands=None, clearing=None):
 # --- versions ------------------------------------------------------------
 
 
-def test_tendency_version_is_v3_and_ontology_is_v9_and_payload_is_v14():
+def test_tendency_version_is_v3_and_ontology_is_v9_and_payload_is_v15():
     # A60 moves the ontology pin v7 → v8. A61 moves tendency v2 → v3
     # (session dimension is state-changing) and payload v13 → v14
     # (tendencies rows gain session_states; coach payload and chat
@@ -129,7 +129,7 @@ def test_tendency_version_is_v3_and_ontology_is_v9_and_payload_is_v14():
     # are unchanged by this tranche.
     assert TENDENCY_MODEL_VERSION == "tendency-v3"
     assert ONTOLOGY_VERSION == "coach-onto-v9"
-    assert PAYLOAD_VERSION == 14
+    assert PAYLOAD_VERSION == 15
 
 
 # --- migration 019 ---------------------------------------------------------
@@ -551,7 +551,7 @@ def test_driver_payload_tendencies_section():
     cfg = _config()
     set_era_size(db, "owner", 12)
     payload = build_driver_payload(db, cfg)
-    assert payload["payload_version"] == 14
+    assert payload["payload_version"] == 15
     section = payload["tendencies"]
     assert section["tendency_version"] == "tendency-v3"
     assert section["era_size_laps"] == 12

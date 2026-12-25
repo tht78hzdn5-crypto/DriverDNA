@@ -1838,6 +1838,7 @@ def create_app(
             "laps_seen": s.laps_seen,
             "laps_new": s.laps_new,
             "laps_pitlane": s.laps_pitlane,
+            "laps_pitlane_excluded": s.laps_pitlane_excluded,
             "laps_skipped": [
                 {"lap_id": lap_id, "reason": reason} for lap_id, reason in s.laps_skipped
             ],

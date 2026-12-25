@@ -55,7 +55,7 @@ def _era_db(eras, *, config):
     return db
 
 
-def test_payload_version_is_14():
+def test_payload_version_is_15():
     # v14 is the payload that carries session_states on tendencies rows
     # and a top-level tendencies section on the coach payload and chat
     # bundle, with focus_history removed from the coach payload (A61),
@@ -63,7 +63,7 @@ def test_payload_version_is_14():
     # (A55), trend_reason (A56) and speculative_guess (BUG-046). Same
     # reasoning as the scoring regression pin: a literal, not a
     # round-trip, so a silent revert fails loudly.
-    assert PAYLOAD_VERSION == 14
+    assert PAYLOAD_VERSION == 15
 
 
 def test_payload_carries_era_fields_on_every_pattern():

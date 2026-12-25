@@ -1054,13 +1054,23 @@ class SyncConfig(_Section):
     )
     skip_pitlane_laps: bool = Field(
         default=False,
-        description="Skip laps the API flags `pitlane`. A lap that starts in "
-        "the pit lane does not cover the full LapDistPct range, so it is not "
-        "the single lap the rest of the engine assumes. Default off on "
-        "purpose: the field's exact meaning is documented nowhere, and under "
-        "the reading 'touched the pit lane at all' this would discard laps "
-        "whose driving is fine. Until a real sync settles it, sync counts "
-        "these laps and reports them without dropping any.",
+        description="Skip laps the API flags `pitlane` before fetching "
+        "their CSV. Default off on purpose: the boolean's exact meaning "
+        "is documented nowhere, and no sync has settled it against trace "
+        "evidence yet (A49/A66). This knob is only about the API boolean; "
+        "trace-proven pit laps are excluded from analysis by "
+        "exclude_pitlane_trace_laps regardless of this setting.",
+    )
+    exclude_pitlane_trace_laps: bool = Field(
+        default=True,
+        description="Exclude laps whose own trace proves pit involvement "
+        "(pit_lane_samples flag: PositionType 1 pit lane, 2 pit stop, or "
+        "stationary type 0 in the box; A66) from analysis inputs: corner "
+        "maps, observations, tendencies, scoring. Excluded laps stay "
+        "stored and countable in reports; they are never deleted. "
+        "Default on: owner-supplied in/out laps 2026-12-24 settled the "
+        "trace semantics. Turning it off measures pit laps like any "
+        "other lap, for laps imported while it is off.",
     )
 
 
