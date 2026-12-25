@@ -66,7 +66,7 @@ def test_hysteresis(kmh, previous, expected, changed):
 EXPECTED_CLASS_COUNTS = {
     # Laguna's three slow corners: T2 complex, the Corkscrew, T11 hairpin.
     "Garage_61_RH11X7.csv": {"slow": 3, "medium": 7, "fast": 0},
-    "Garage_61_HKWPXX.csv": {"slow": 3, "medium": 7, "fast": 4},
+    "Garage_61_HKWPXX.csv": {"slow": 3, "medium": 7, "fast": 2},  # A71 dropped 2 fast flat-out kinks
 }
 
 

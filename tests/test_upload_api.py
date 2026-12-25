@@ -72,7 +72,8 @@ def test_upload_creates_a_fresh_db_and_imports(client):
     assert body["results"] == [{
         "filename": "Garage_61_HKWPXX.csv", "car": "GR86", "track": "Spa-Francorchamps",
         "auto_detected": False, "status": "imported", "lap_pk": 1,
-        "corners_matched": 14, "corners_total": 14, "admitted": [], "class_changes": [],
+        # A71 evidence gate: 14 -> 12, two flat-out Spa kinks dropped.
+        "corners_matched": 12, "corners_total": 12, "admitted": [], "class_changes": [],
     }]
     assert db_path.exists()  # the cold-start path: no CLI ever touched
 

@@ -156,9 +156,9 @@ def test_cohorts_and_corners(env):
     cohorts = env["client"].get("/api/cohorts").json()
     assert {c["slug"] for c in cohorts} == {SPA_SLUG, "mustang-laguna-seca"}
     corners = env["client"].get(f"/api/cohorts/{SPA_SLUG}/corners").json()
-    # 14 frozen from the first lap + corners admitted from later laps'
+    # 12 frozen from the first lap (A71 dropped 2 flat-out kinks) + admitted
     # consistently-unmatched observations (surfaced, never silent).
-    assert len(corners) >= 14
+    assert len(corners) == 13  # 12 founding + 1 admitted from later laps
     assert corners[0]["corner_id"] == "C01" and corners[0]["class"] == "slow"
     assert all("lat" in c and "windows" in c for c in corners)
 

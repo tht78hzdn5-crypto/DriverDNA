@@ -47,7 +47,7 @@ def test_import_fixtures_and_render_metrics(tmp_path):
     )
     assert result.exit_code == 0, result.output
     assert "10/10 matched" in result.output  # Laguna
-    assert "14/14 matched" in result.output  # Spa (first lap builds the map)
+    assert "12/12 matched" in result.output  # Spa (first lap builds map; A71 dropped 2 flat-out kinks)
     assert "DUPLICATE" not in result.output  # fixtures are all distinct laps
 
     # Re-import is a no-op, loudly — one skip line per manifest fixture.
