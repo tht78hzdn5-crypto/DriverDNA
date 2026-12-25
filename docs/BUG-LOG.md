@@ -246,7 +246,18 @@ Newest first. The amendment named in each entry carries the full narrative.
   3. (Backend) Cached the `_CohortCache` across the date-bucketed `_trend` calls in `compute_all_beliefs`.
   4. (Frontend) Implemented a module-level `useDriverPayload` hook with ref-counting, `AbortController`, and invalidation.
   5. (Frontend) Fixed `readSSE` to drain the buffer and throw if the stream ends without `"complete"`.
-- **Pinned by**: nothing. The fix is unpinned: the pin tests named in the original entry (`test_suppression_uses_precomputed_rollups`, `test_trend_uses_prebuilt_caches`) were never written and do not exist. Tracked as issue #104.
+- **Pinned by**: `tests/test_census.py::test_suppression_uses_precomputed_rollups`
+  (every cohort payload built with `_skip_driver_model=True`, exactly one
+  `compute_all_beliefs` per census, zero `build_driver_payload` calls when
+  rollups are handed in precomputed) and
+  `tests/test_scoring.py::test_trend_uses_prebuilt_caches` (exactly three
+  `_CohortCache` builds — full history plus earlier/recent trend buckets —
+  with per-cohort detector/metric tables fetched once per cache, not once
+  per fundamental). History kept honest: these tests were named in the
+  original entry but never written; the Dec 23, 2026 verification found
+  them missing and filed issue #104, and the tests were added Dec 24, 2026
+  under those names, each red-checked by temporarily bypassing its half of
+  the fix.
 - **How it was caught**: Live user report of UI hanging after syncing 27 cohorts.
 - **How it was missed**: Local test accounts had 1-3 cohorts where the query explosion completed fast enough to mask the exponential scaling.
 
